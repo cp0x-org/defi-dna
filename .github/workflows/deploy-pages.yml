@@ -45,6 +45,8 @@ jobs:
         run: |
           npm run build
           cp configs/config.json apps/web/dist/config.json
+          # GitHub Pages has no rewrite rule; 404.html is how deep links reach the SPA.
+          cp apps/web/dist/index.html apps/web/dist/404.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

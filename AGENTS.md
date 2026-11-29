@@ -42,7 +42,7 @@ adapters/metrics/<id>/         metric.json (+ mapping.json) + index.ts → TVL, 
 packages/core/src/             types, HTTP cache, registry loader, collect, bundle, pull
 packages/data-client/src/      runtime JSON reader for the frontend (@defi-dna/data)
 apps/pipeline/src/cli.ts       collect | bundle | run | pull
-apps/web/src/                  React + Vite dashboard (hash router)
+apps/web/src/                  React + Vite dashboard (BrowserRouter)
 schemas/                       JSON Schema of the generated record (documentation)
 data/, apps/web/public/data/   generated, git-ignored; published to cp0x-org/defi-dna-data
 docs/refactoring-report.md     current refactoring plan and database analysis

@@ -25,7 +25,7 @@ RUN npm ci
 
 COPY . .
 
-# "/" for a domain root, "/defi-dna/" for a project path, "./" for IPFS.
+# "/" for a domain root, "/defi-dna/" for a GitHub Pages project path.
 ARG DEFI_DNA_BASE=/
 ENV DEFI_DNA_BASE=$DEFI_DNA_BASE
 RUN npm run build

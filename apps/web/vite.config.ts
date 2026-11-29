@@ -3,8 +3,9 @@ import react from '@vitejs/plugin-react'
 import { mockups } from './vite-plugin-mockups.ts'
 
 /**
- * Base path is configurable so the same build works on a custom domain, on a
- * GitHub Pages project path, and from an IPFS gateway (`--base ./`).
+ * Base path is configurable so the same build works on a custom domain or on a
+ * GitHub Pages project path. Relative `./` bases are for asset URLs only;
+ * deep links need a host that serves index.html for unknown paths.
  */
 export default defineConfig({
   plugins: [react(), mockups()],
