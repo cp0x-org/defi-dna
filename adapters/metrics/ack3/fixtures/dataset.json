@@ -1,0 +1,803 @@
+{
+  "schema_version": "1.0",
+  "title": "DeFi hacks H1 2026: audit coverage and incident data",
+  "version": "1.0",
+  "generated": "2026-07-01",
+  "window": {
+    "from": "2026-01-01",
+    "to": "2026-06-29"
+  },
+  "record_count": 12,
+  "total_lost_usd": 30294895,
+  "incidents": [
+    {
+      "id": "H142",
+      "protocol": "SwapNet (DEX aggregator integrated into Matcha Meta / 0x)",
+      "hack_date": "2026-01-25",
+      "amount_usd": 16800000,
+      "chains": ["Base", "BSC", "Arbitrum"],
+      "victim_type": "other",
+      "attack_type": "arbitrary external call / approvals abuse (unvalidated call target -> transferFrom of pre-approved user funds)",
+      "audit_status": "unaudited",
+      "auditors": [],
+      "verification": "confirmed",
+      "independent_source_count": 6,
+      "sources": [
+        {
+          "publisher": "BlockSec",
+          "kind": "security_firm",
+          "url": "https://blocksec.com/blog/17m-closed-source-smart-contract-exploit-arbitrary-call-swapnet-aperture"
+        },
+        {
+          "publisher": "Verichains",
+          "kind": "security_firm",
+          "url": "https://blog.verichains.io/p/swapnet-exploit-analysis"
+        },
+        {
+          "publisher": "Matcha Meta (official SwapNet incident post-mortem)",
+          "kind": "protocol",
+          "url": "https://meta.matcha.xyz/SwapNet-Incident-Post-Mortem"
+        },
+        {
+          "publisher": "The Block",
+          "kind": "news",
+          "url": "https://www.theblock.co/post/386986/matcha-meta-swapnet-incident"
+        },
+        {
+          "publisher": "DL News",
+          "kind": "news",
+          "url": "https://www.dlnews.com/articles/defi/matcha-meta-users-lose-millions-after-security-breach-at-integrated-protocol/"
+        },
+        {
+          "publisher": "BeInCrypto",
+          "kind": "news",
+          "url": "https://beincrypto.com/matcha-meta-swapnet-defi-exploit-loss/"
+        },
+        {
+          "publisher": "@Harvesto12 (original candidate lead)",
+          "kind": "x",
+          "url": "https://x.com/Harvesto12/status/2017178965320884349"
+        },
+        {
+          "publisher": "DefiLlama",
+          "kind": "defillama",
+          "url": "https://api.llama.fi/protocol/matcha"
+        },
+        {
+          "publisher": "CoinGecko (X)",
+          "kind": "x",
+          "url": "https://x.com/coingecko/status/2015744320419070166"
+        },
+        {
+          "publisher": "PeckShield",
+          "kind": "security_firm",
+          "url": "https://x.com/PeckShieldAlert/status/2015608261119217671"
+        },
+        {
+          "publisher": "SolidityScan",
+          "kind": "security_firm",
+          "url": "https://blog.solidityscan.com/aperture-finance-hack-analysis-22dca439ff33/"
+        },
+        {
+          "publisher": "AMLBot",
+          "kind": "security_firm",
+          "url": "https://blog.amlbot.com/13-5m-lost-in-aperture-finance-swapnet-exploit-full-on-chain-breakdown/"
+        },
+        {
+          "publisher": "Cryptopolitan",
+          "kind": "news",
+          "url": "https://www.cryptopolitan.com/matcha-meta-security-breach-16-8m-drained/"
+        },
+        {
+          "publisher": "BlockThreat",
+          "kind": "security_firm",
+          "url": "https://blockthreat.com/blockthreat-week-4-2026/"
+        },
+        {
+          "publisher": "SwapNet",
+          "kind": "protocol",
+          "url": "https://www.swap-net.xyz/"
+        }
+      ]
+    },
+    {
+      "id": "H014",
+      "protocol": "CrossCurve (formerly EYWA)",
+      "hack_date": "2026-02-01",
+      "amount_usd": 3000000,
+      "chains": ["Ethereum", "Arbitrum"],
+      "victim_type": "bridge",
+      "attack_type": "spoofed cross-chain message / missing source validation (access control)",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "MixBytes",
+          "audit_date": "2024/10/10",
+          "scope": "out",
+          "source_url": "https://github.com/mixbytes/audits_public/tree/master/EYWA/CLP"
+        },
+        {
+          "firm": "Hexens",
+          "audit_date": "2026/03/19",
+          "scope": "out",
+          "source_url": "https://hexens.io/audit-reports/eywa-crosscurve-oft-protocol-mar-2026"
+        },
+        {
+          "firm": "SmartState",
+          "audit_date": "2025/08/29",
+          "scope": "out",
+          "source_url": "https://smartstate.tech/sites/default/files/reports/crosscurve_metalayer_clp_smart_contract_audit_report_ver_1_2_august-2.pdf"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 8,
+      "sources": [
+        {
+          "publisher": "Cantina",
+          "kind": "security_firm",
+          "url": "https://cantina.xyz/blog/crosscurve-bridge-hack-axelar-expressexecute"
+        },
+        {
+          "publisher": "Halborn",
+          "kind": "security_firm",
+          "url": "https://www.halborn.com/blog/post/explained-the-crosscurve-hack-february-2026"
+        },
+        {
+          "publisher": "QuillAudits",
+          "kind": "security_firm",
+          "url": "https://www.quillaudits.com/blog/hack-analysis/cross-curve-exploit"
+        },
+        {
+          "publisher": "Olympix",
+          "kind": "security_firm",
+          "url": "https://olympixai.medium.com/crosscurve-exploit-post-mortem-1-4m-lost-to-a-missing-access-control-check-c128e0aeb360"
+        },
+        {
+          "publisher": "The Block",
+          "kind": "news",
+          "url": "https://www.theblock.co/post/387939/crosscurve-bridge-exploited-for-approximately-3-million-across-multiple-chains-via-spoofed-messages"
+        },
+        {
+          "publisher": "CCN",
+          "kind": "news",
+          "url": "https://www.ccn.com/news/crypto/crosscurve-bridge-exploit-3m-cross-chain-risk-hack/"
+        },
+        {
+          "publisher": "The Cyber Express",
+          "kind": "news",
+          "url": "https://thecyberexpress.com/crosscurve-bridge-3m-cyberattack/"
+        },
+        {
+          "publisher": "CrossCurve (EYWA)",
+          "kind": "protocol",
+          "url": "https://crosscurve.medium.com/eywa-clp-security-audit-by-mixbytes-c4e966070103"
+        },
+        {
+          "publisher": "DefiLlama",
+          "kind": "defillama",
+          "url": "https://api.llama.fi/protocol/crosscurve"
+        }
+      ]
+    },
+    {
+      "id": "H022",
+      "protocol": "Curve LlamaLend (sDOLA-long2)",
+      "hack_date": "2026-03-02",
+      "amount_usd": 240567,
+      "chains": ["Ethereum"],
+      "victim_type": "lending",
+      "attack_type": "Oracle manipulation via donation attack (flash loan + DolaSavings.stake() to inflate sDOLA spot price, triggering hard liquidations)",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "Statemind",
+          "audit_date": "2024/02/02",
+          "scope": "out",
+          "source_url": "https://github.com/statemindio/public-audits/blob/main/Curve/2024-02-02_Curve_Lending.pdf"
+        },
+        {
+          "firm": "MixBytes",
+          "audit_date": "2024/09/02",
+          "scope": "out",
+          "source_url": "https://github.com/mixbytes/audits_public/blob/master/Curve%20Finance/Curve%20Lending/Curve%20Lending%20Security%20Audit%20Report.pdf"
+        },
+        {
+          "firm": "ChainSecurity",
+          "audit_date": "2025/02/21",
+          "scope": "out",
+          "source_url": "https://www.chainsecurity.com/reports/Curve/ChainSecurity_Curve_CurveStablecoin_Audit.pdf"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 3,
+      "sources": [
+        {
+          "publisher": "Curve Finance Governance (official post-mortem)",
+          "kind": "protocol",
+          "url": "https://gov.curve.finance/t/llamalend-sdola-long2-post-mortem/11020"
+        },
+        {
+          "publisher": "DarkNavy",
+          "kind": "security_firm",
+          "url": "https://www.darknavy.org/web3/exploits/sdola-llamalend-oracle-manipulation/"
+        },
+        {
+          "publisher": "CryptoRank",
+          "kind": "news",
+          "url": "https://cryptorank.io/news/feed/b396e-dola-price-manipulation-causes-240k-llamalend-users-loss-inverse-finance-unaffected"
+        },
+        {
+          "publisher": "Phemex News",
+          "kind": "news",
+          "url": "https://phemex.com/news/article/curve-investigates-attack-on-sdola-llamalend-market-63826"
+        }
+      ]
+    },
+    {
+      "id": "H027",
+      "protocol": "Aave V3",
+      "hack_date": "2026-03-10",
+      "amount_usd": 862000,
+      "chains": ["Ethereum"],
+      "victim_type": "lending",
+      "attack_type": "CAPO Oracle Misconfiguration (configuration error by Chaos Labs risk oracle operator; not a deliberate external exploit)",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "Certora",
+          "audit_date": "2024/03",
+          "scope": "probable",
+          "source_url": "https://github.com/aave-dao/aave-price-feeds/blob/main/security/Certora/CAPO%20report.pdf"
+        },
+        {
+          "firm": "Trail of Bits",
+          "audit_date": "2021/11/29",
+          "scope": "out",
+          "source_url": "https://github.com/aave/aave-v3-core/blob/master/audits/07-01-2022_TrailOfBits_AaveV3.pdf"
+        },
+        {
+          "firm": "OpenZeppelin",
+          "audit_date": "2020/01/15",
+          "scope": "out",
+          "source_url": "https://www.openzeppelin.com/news/aave-protocol-audit"
+        },
+        {
+          "firm": "Oxorio",
+          "audit_date": "2025/01/29",
+          "scope": "out",
+          "source_url": "https://oxor-io.github.io/public_audits/Aave/Aave-v3.3.0-Audit-Report.pdf"
+        },
+        {
+          "firm": "Sherlock",
+          "audit_date": "2025/01/22",
+          "scope": "out",
+          "source_url": "https://github.com/sherlock-audit/2025-01-aave-v3-3"
+        },
+        {
+          "firm": "Pashov Audit Group",
+          "audit_date": "2025/11/29",
+          "scope": "out",
+          "source_url": "https://github.com/pashov/audits/blob/master/team/md/Aave-security-review_2025-11-29.md"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 4,
+      "sources": [
+        {
+          "publisher": "Aave Governance",
+          "kind": "protocol",
+          "url": "https://governance.aave.com/t/post-mortem-exchange-rate-misallignment-on-wsteth-core-and-prime-instances/24269"
+        },
+        {
+          "publisher": "Rekt News",
+          "kind": "rekt",
+          "url": "https://rekt.news/aave-rekt"
+        },
+        {
+          "publisher": "The Block",
+          "kind": "news",
+          "url": "https://www.theblock.co/amp/post/393121/aave-oracle-glitch-wsteth"
+        },
+        {
+          "publisher": "Yahoo Finance / CryptoNews",
+          "kind": "news",
+          "url": "https://finance.yahoo.com/news/aave-oracle-glitch-causes-27m-123639335.html"
+        }
+      ]
+    },
+    {
+      "id": "H031",
+      "protocol": "dTRINITY dLEND",
+      "hack_date": "2026-03-17",
+      "amount_usd": 257328,
+      "chains": ["Ethereum"],
+      "victim_type": "lending",
+      "attack_type": "liquidity-index inflation via flash-loan premium accrual on an empty reserve (Aave V3 fork)",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "Verichains",
+          "audit_date": "2024/06/17",
+          "scope": "out",
+          "source_url": "https://drive.google.com/file/d/1Q58ewyXYxWTpbUoGct6Rdl4PuvJQD1N9/view"
+        },
+        {
+          "firm": "Halborn",
+          "audit_date": "2024/10/04",
+          "scope": "out",
+          "source_url": "https://drive.google.com/file/d/1WJSIYMoLZLeQ5ix9gxKYqRrzePowU2BO/view"
+        },
+        {
+          "firm": "Cyberscope",
+          "audit_date": "2024/10/21",
+          "scope": "out",
+          "source_url": "https://drive.google.com/file/d/13K-vwkwb3NJKhSa3eaBf1rVeSscHxAxY/view"
+        },
+        {
+          "firm": "Hats Finance",
+          "audit_date": "2025/08/22",
+          "scope": "out",
+          "source_url": "https://github.com/hats-finance/dTRINITY-0xee5c6f15e8d0b55a5eff84bb66beeee0e6140ffe/blob/report-update-20250822T111243728Z/report.md"
+        },
+        {
+          "firm": "Hashlock",
+          "audit_date": "2025/10",
+          "scope": "out",
+          "source_url": "https://drive.google.com/file/d/1iVIOl8xwNr__d9J_gArV-xZlHidBDst3/view"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 6,
+      "sources": [
+        {
+          "publisher": "dTRINITY (official docs)",
+          "kind": "protocol",
+          "url": "https://docs.dtrinity.org/developer-guide/audits-and-security"
+        },
+        {
+          "publisher": "Verichains",
+          "kind": "security_firm",
+          "url": "https://blog.verichains.io/p/deep-dive-into-the-dtribity-cbbtc"
+        },
+        {
+          "publisher": "DARKNAVY",
+          "kind": "security_firm",
+          "url": "https://www.darknavy.org/web3/exploits/dtrinity-dlend-index-manipulation/"
+        },
+        {
+          "publisher": "BlockSec",
+          "kind": "security_firm",
+          "url": "https://blocksec.com/blog/weekly-web3-security-incident-roundup-mar-16-mar-22-2026"
+        },
+        {
+          "publisher": "NomosLabs",
+          "kind": "security_firm",
+          "url": "https://nomoslabs.io/archive/dtrinity-2026"
+        },
+        {
+          "publisher": "dTRINITY (official X)",
+          "kind": "protocol",
+          "url": "https://x.com/dTRINITY_DeFi/status/2036267791733477788"
+        },
+        {
+          "publisher": "Phemex News",
+          "kind": "news",
+          "url": "https://phemex.com/news/article/defi-lending-protocol-dtrinity-suffers-260000-exploit-67152"
+        },
+        {
+          "publisher": "KuCoin News",
+          "kind": "news",
+          "url": "https://www.kucoin.com/news/flash/dtrinity-dlend-on-ethereum-hit-by-deposit-inflation-attack-causing-257-000-bad-debt"
+        },
+        {
+          "publisher": "DefiLlama",
+          "kind": "defillama",
+          "url": "https://defillama.com/protocol/dtrinity-dlend"
+        }
+      ]
+    },
+    {
+      "id": "H032",
+      "protocol": "Neutrl",
+      "hack_date": "2026-03-18",
+      "amount_usd": null,
+      "chains": ["Ethereum"],
+      "victim_type": "stablecoin",
+      "attack_type": "DNS / frontend hijack (Permit2 wallet-approval phishing via redirected domain)",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "Spearbit",
+          "audit_date": "2025/08/04",
+          "scope": "out",
+          "source_url": "https://docs.neutrl.finance/pdf/report-cantinacode-neutrl-2407.pdf"
+        },
+        {
+          "firm": "Cantina",
+          "audit_date": "2025/07/17",
+          "scope": "out",
+          "source_url": "https://cantina.xyz/portfolio/8595495c-8763-42d2-baaa-d2b9bc7d7ab0"
+        },
+        {
+          "firm": "Sherlock",
+          "audit_date": "2025/09/12",
+          "scope": "out",
+          "source_url": "https://audits.sherlock.xyz/contests/1065"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 5,
+      "sources": [
+        {
+          "publisher": "Smart Contract Hacking",
+          "kind": "rekt",
+          "url": "https://smartcontractshacking.com/hacks/neutrl-hack-2026"
+        },
+        {
+          "publisher": "The Crypto Times",
+          "kind": "news",
+          "url": "https://www.cryptotimes.io/2026/03/19/neutrl-defi-pauses-smart-contracts-amid-suspected-dns-frontend-hijack/"
+        },
+        {
+          "publisher": "CryptoNewsZ",
+          "kind": "news",
+          "url": "https://www.cryptonewsz.com/neutrl-front-end-attack-update-urgent-security/"
+        },
+        {
+          "publisher": "PANews",
+          "kind": "news",
+          "url": "https://www.panewslab.com/en/articles/019d0f98-33ac-76cd-9ed3-35fdc6ef1292"
+        },
+        {
+          "publisher": "DefiLlama (hacks API)",
+          "kind": "defillama",
+          "url": "https://api.llama.fi/hacks"
+        },
+        {
+          "publisher": "Neutrl (official docs - audits)",
+          "kind": "protocol",
+          "url": "https://docs.neutrl.finance/resources-and-ecosystem/audits"
+        },
+        {
+          "publisher": "bitcoinearly (X)",
+          "kind": "x",
+          "url": "https://x.com/bitcoinearly/status/2034893837190246614"
+        },
+        {
+          "publisher": "AnchoredFi (X)",
+          "kind": "x",
+          "url": "https://x.com/AnchoredFi/status/2039089299484778738"
+        }
+      ]
+    },
+    {
+      "id": "H148",
+      "protocol": "CoW Swap (CoW Protocol) cow.fi domain hijack",
+      "hack_date": "2026-04-14",
+      "amount_usd": 1200000,
+      "chains": ["Ethereum"],
+      "victim_type": "other",
+      "attack_type": "DNS / domain hijack (registrar-level) leading to frontend phishing / wallet-drainer; NOT a smart-contract exploit",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "Gnosis / G0 Group",
+          "audit_date": "2021/05",
+          "scope": "out",
+          "source_url": "https://github.com/cowprotocol/contracts/blob/main/audits/GnosisProtocolV2May2021.pdf"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 6,
+      "sources": [
+        {
+          "publisher": "CoW Swap / CoW DAO (official post-mortem)",
+          "kind": "protocol",
+          "url": "https://x.com/CoWSwap/article/2044924940886163780"
+        },
+        {
+          "publisher": "The Block",
+          "kind": "news",
+          "url": "https://www.theblock.co/post/397432/cow-swap-pauses-protocol-amid-domain-hijacking"
+        },
+        {
+          "publisher": "The Cryptonomist",
+          "kind": "news",
+          "url": "https://en.cryptonomist.ch/2026/04/17/cow-swap-domain-hijack/"
+        },
+        {
+          "publisher": "Cryptopolitan",
+          "kind": "news",
+          "url": "https://www.cryptopolitan.com/cow-swap-experienced-dns-hijacking/"
+        },
+        {
+          "publisher": "Domain Name Wire",
+          "kind": "news",
+          "url": "https://domainnamewire.com/2026/04/17/domain-hijack-led-to-crypto-heist/"
+        },
+        {
+          "publisher": "CryptoRank",
+          "kind": "news",
+          "url": "https://cryptorank.io/news/feed/264ca-cow-swap-domain-hijacking-attack-loss"
+        },
+        {
+          "publisher": "AMBCrypto",
+          "kind": "news",
+          "url": "https://ambcrypto.com/cow-swap-frontend-flagged-in-potential-attack-users-warned-to-avoid-platform/"
+        },
+        {
+          "publisher": "FabianoSolana (X)",
+          "kind": "x",
+          "url": "https://x.com/FabianoSolana/status/2049825541352509929"
+        }
+      ]
+    },
+    {
+      "id": "H070",
+      "protocol": "INK Finance",
+      "hack_date": "2026-05-11",
+      "amount_usd": 140000,
+      "chains": ["Polygon"],
+      "victim_type": "protocol",
+      "attack_type": "Whitelisted Address Impersonation via logic flaw in Workspace Treasury Proxy authentication; attacker deployed a malicious contract mimicking a whitelisted claimer, used a ~$25K Balancer V2 flash loan to inflate balance, and triggered an authorized treasury transfer",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "Salus Security",
+          "audit_date": "2023/08/15",
+          "scope": "out",
+          "source_url": "https://github.com/Ink-Finance-Inc/contract-audit/tree/main/salus-security"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 5,
+      "sources": [
+        {
+          "publisher": "CryptoTimes",
+          "kind": "news",
+          "url": "https://www.cryptotimes.io/2026/05/11/ink-finance-exploited-on-polygon-140k-usdt-drained-in-flash-loan-attack/"
+        },
+        {
+          "publisher": "AMBCrypto",
+          "kind": "news",
+          "url": "https://ambcrypto.com/ink-finance-loses-140k-as-whitelist-bypass-exploit-targets-treasury-infrastructure-details/"
+        },
+        {
+          "publisher": "KuCoin (citing Blockaid alert)",
+          "kind": "news",
+          "url": "https://www.kucoin.com/news/insight/POL/6a01d7fad064730007b4dfd2"
+        },
+        {
+          "publisher": "PANews",
+          "kind": "news",
+          "url": "https://www.panewslab.com/en/articles/019e161a-c19d-71db-b6b8-56c49ad72eaa"
+        }
+      ]
+    },
+    {
+      "id": "C-TAC",
+      "protocol": "TAC Protocol (TON-EVM cross-chain bridge)",
+      "hack_date": "2026-05-12",
+      "amount_usd": 2800000,
+      "chains": ["TON", "TAC"],
+      "victim_type": "bridge",
+      "attack_type": "cross-chain bridge exploit (TON side)",
+      "audit_status": "unknown",
+      "auditors": [],
+      "verification": "confirmed",
+      "independent_source_count": 3,
+      "sources": [
+        {
+          "publisher": "Cryptopolitan",
+          "kind": "news",
+          "url": "https://www.cryptopolitan.com/tac-white-hat-incident-hacker-refund/"
+        },
+        {
+          "publisher": "Global Ledger (May 2026 recap)",
+          "kind": "security_firm",
+          "url": "https://blog.globalledger.io/research-investigations/crypto-hacks-may-2026"
+        },
+        {
+          "publisher": "PeckShield via Bitcoin.com",
+          "kind": "security_firm",
+          "url": "https://news.bitcoin.com/crypto-bridge-exploits-328-million-may-2026-peckshield/"
+        }
+      ]
+    },
+    {
+      "id": "H133",
+      "protocol": "SquidRouterModule (third-party Gnosis Safe module impersonating Squid)",
+      "hack_date": "2026-05-25",
+      "amount_usd": 3200000,
+      "chains": ["Ethereum", "Base"],
+      "victim_type": "wallet",
+      "attack_type": "Access-control / authorization bypass in a malicious third-party Gnosis Safe module (executeSameChainActions accepted a publicly-visible hardcoded constant string as proof of authorization), letting the attacker impersonate a trusted caller and execute arbitrary calldata to drain wallets that had approved the module; stolen assets routed through attacker-controlled Uniswap V3 pools into DAI.",
+      "audit_status": "unaudited",
+      "auditors": [],
+      "verification": "confirmed",
+      "independent_source_count": 5,
+      "sources": [
+        {
+          "publisher": "Squid (official @squidrouter)",
+          "kind": "protocol",
+          "url": "https://x.com/squidrouter/status/2058890710611276238"
+        },
+        {
+          "publisher": "Halborn",
+          "kind": "security_firm",
+          "url": "https://www.halborn.com/blog/post/explained-the-squidroutermodule-hack-may-2026"
+        },
+        {
+          "publisher": "crypto.news (citing Blockaid)",
+          "kind": "news",
+          "url": "https://crypto.news/blockaid-flags-3m-squidroutermodule-exploit-across-86-safes/"
+        },
+        {
+          "publisher": "Cryptopolitan (citing Blockaid + PeckShield)",
+          "kind": "news",
+          "url": "https://www.cryptopolitan.com/3-2m-drained-gnosis-safes-hack-base-ethereum/"
+        },
+        {
+          "publisher": "BeInCrypto",
+          "kind": "news",
+          "url": "https://beincrypto.com/squid-disowns-3-2m-squidroutermodule-exploit/"
+        },
+        {
+          "publisher": "PeckShield",
+          "kind": "security_firm",
+          "url": "https://x.com/PeckShieldAlert/status/2058887446268645747"
+        },
+        {
+          "publisher": "crypto.news",
+          "kind": "news",
+          "url": "https://crypto.news/squid-rushes-to-separate-brand-from-3-million-gnosis-safe-module-exploit/"
+        },
+        {
+          "publisher": "Coin Edition",
+          "kind": "news",
+          "url": "https://coinedition.com/hackers-drain-3-million-from-86-gnosis-safes-in-squidroutermodule-exploit/"
+        },
+        {
+          "publisher": "Yahoo Finance / CoinDesk",
+          "kind": "news",
+          "url": "https://finance.yahoo.com/markets/crypto/articles/squid-distances-itself-3-2-044207127.html"
+        }
+      ]
+    },
+    {
+      "id": "H096",
+      "protocol": "Fluid (Instadapp) — off-chain merkle rewards infrastructure compromise",
+      "hack_date": "2026-05-27",
+      "amount_usd": 215000,
+      "chains": ["Ethereum"],
+      "victim_type": "lending",
+      "attack_type": "off-chain operational/private key compromise of merkle rewards distribution infrastructure (fraudulent merkle root / empty-proof reward claims)",
+      "audit_status": "audited",
+      "auditors": [
+        {
+          "firm": "PeckShield",
+          "audit_date": "2023/11/10",
+          "scope": "out",
+          "source_url": "https://docs.fluid.instadapp.io/Peckshield_Fluid_Audit.pdf"
+        },
+        {
+          "firm": "StateMind",
+          "audit_date": "2023/12/29",
+          "scope": "out",
+          "source_url": "https://docs.fluid.instadapp.io/Statemind_Fluid_Audit.pdf"
+        },
+        {
+          "firm": "MixBytes",
+          "audit_date": "2024/06/21",
+          "scope": "out",
+          "source_url": "https://github.com/mixbytes/audits_public/tree/master/Instadapp/Fluid"
+        },
+        {
+          "firm": "Cantina",
+          "audit_date": "2025/01/07",
+          "scope": "out",
+          "source_url": "https://docs.fluid.instadapp.io/cantina-audit-dex.pdf"
+        }
+      ],
+      "verification": "confirmed",
+      "independent_source_count": 5,
+      "sources": [
+        {
+          "publisher": "Bitget News (relaying Fluid's official @0xfluid X disclosure)",
+          "kind": "protocol",
+          "url": "https://www.bitget.com/amp/news/detail/12560605437313"
+        },
+        {
+          "publisher": "Fluid (@0xfluid) official X account",
+          "kind": "protocol",
+          "url": "https://x.com/0xfluid/status/2061124908277538827"
+        },
+        {
+          "publisher": "The Crypto Times",
+          "kind": "news",
+          "url": "https://www.cryptotimes.io/2026/05/31/fluid-protocol-loses-125k-fluid-51-9k-gho-in-key-compromise-attack/"
+        },
+        {
+          "publisher": "CryptoRank (citing BlackHart DeFi risk intelligence analysis)",
+          "kind": "news",
+          "url": "https://cryptorank.io/news/feed/0bcbc-fluid-loses-215k-reward-system-exploit-key-compromise"
+        },
+        {
+          "publisher": "ETH Daily",
+          "kind": "news",
+          "url": "https://ethdaily.io/958"
+        },
+        {
+          "publisher": "Today in DeFi",
+          "kind": "news",
+          "url": "https://news.todayindefi.com/p/exponent-launches-v2-fluid-incentives"
+        },
+        {
+          "publisher": "Fluid / Instadapp official docs (audit list)",
+          "kind": "protocol",
+          "url": "https://docs.fluid.instadapp.io/audits-and-security.html"
+        },
+        {
+          "publisher": "DefiLlama Hacks database",
+          "kind": "defillama",
+          "url": "https://defillama.com/hacks"
+        }
+      ]
+    },
+    {
+      "id": "H107",
+      "protocol": "Token of Power (TOP)",
+      "hack_date": "2026-06-09",
+      "amount_usd": 1580000,
+      "chains": ["Ethereum"],
+      "victim_type": "token",
+      "attack_type": "Governance takeover via malicious Aragon DAO proposal (no-timelock single-tx mint), drained TOP/WETH Balancer V1 pool",
+      "audit_status": "unaudited",
+      "auditors": [],
+      "verification": "confirmed",
+      "independent_source_count": 6,
+      "sources": [
+        {
+          "publisher": "Cyvers (CyversAlerts)",
+          "kind": "security_firm",
+          "url": "https://x.com/CyversAlerts/status/2064335152440844753"
+        },
+        {
+          "publisher": "crypto.news",
+          "kind": "news",
+          "url": "https://crypto.news/token-of-power-exploit-drains-1-58m-from-balancer-pool/"
+        },
+        {
+          "publisher": "Cryptopolitan",
+          "kind": "news",
+          "url": "https://www.cryptopolitan.com/token-of-power-top-aragon-dao-exploit/"
+        },
+        {
+          "publisher": "AMBCrypto",
+          "kind": "news",
+          "url": "https://ambcrypto.com/governance-takeover-lets-attacker-mint-10b-top-tokens-in-1-5m-exploit/"
+        },
+        {
+          "publisher": "TRM Labs",
+          "kind": "security_firm",
+          "url": "https://www.trmlabs.com/resources/blog/the-top-takeover-tornado-cashs-latest-chapter"
+        },
+        {
+          "publisher": "The Crypto Times",
+          "kind": "news",
+          "url": "https://www.cryptotimes.io/2026/06/10/one-vote-1-58m-gone-top-token-hit-by-alleged-governance-attack/"
+        },
+        {
+          "publisher": "Bitcoinist",
+          "kind": "news",
+          "url": "https://bitcoinist.com/token-of-power-governance-exploit-drains-1-58-million-in-weth-trm-says/"
+        },
+        {
+          "publisher": "KuCoin News",
+          "kind": "news",
+          "url": "https://www.kucoin.com/news/flash/token-of-power-governance-attack-drains-1-58m-via-balancer-pool"
+        }
+      ]
+    }
+  ]
+}

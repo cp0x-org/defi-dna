@@ -73,7 +73,11 @@ const render = (
 
 describe('IncidentSources', () => {
   it('reads every metric of kind "incidents", the dashboard source first', () => {
-    expect(incidentSources.map((metric) => metric.id)).toEqual(['incidents', 'defihacklabs'])
+    expect(incidentSources.map((metric) => metric.id)).toEqual([
+      'incidents',
+      'ack3',
+      'defihacklabs',
+    ])
   })
 
   it('gives each source its own tab and count, and shows one source at a time', () => {
@@ -173,6 +177,53 @@ describe('IncidentSources', () => {
     // Never read at all: the failure is the note, and nothing else is shown.
     const unread = render({ incidents: { value: null, fetchedAt, note: 'HTTP 503' } })
     expect(unread).toContain('could not be read for this version: HTTP 503')
+  })
+
+  it('shows a dated release with its own publication date, id, chains and evidence grade', () => {
+    const ack3 = incidentSources.find((metric) => metric.id === 'ack3')!
+    const html = render(
+      {
+        ack3: {
+          ...listed(
+            [
+              incident({
+                id: 'H027',
+                date: '2026-03-10',
+                name: 'Aave V3',
+                amountUsd: 862_000,
+                classification: 'CAPO Oracle Misconfiguration',
+                details: [
+                  { name: 'ack3 id', value: 'H027' },
+                  { name: 'Chains', value: 'Ethereum' },
+                  { name: 'Verification', value: 'confirmed' },
+                  { name: 'Independent sources', value: '4' },
+                ],
+              }),
+            ],
+            'A versioned historical dataset, not a live feed: ack3 version 1.0, published 2026-07-24, lists incidents dated 2026-01-01 to 2026-06-29.',
+          ),
+          updatedAt: '2026-07-24',
+        },
+      },
+      undefined,
+      [ack3, llama],
+    )
+    expect(html).toContain('ack3 <em>1</em>')
+    // The source's date and ours are two facts, never one.
+    expect(html).toContain('Published by ack3</dt><dd>2026-07-24')
+    expect(html).toContain('Collected by defidna</dt><dd>28 Nov 2026')
+    expect(html).toContain(
+      'ack3 id: H027 · Chains: Ethereum · Verification: confirmed · Independent sources: 4',
+    )
+    expect(html).toContain('$862K')
+    expect(html).toContain('not a live feed')
+    expect(html).toContain('Version 1.0')
+    expect(html).toContain('https://creativecommons.org/licenses/by/4.0/')
+    expect(html).toContain('ack3 · H1 2026 incident dataset, version 1.0')
+    // No audit history is shown: the dataset's audit labels are not stored.
+    expect(html).not.toMatch(/audited|auditors|in scope/i)
+    // A source without a publication date keeps the three facts.
+    expect(render({ incidents: listed([curveLlama]) })).toContain('facts three inc-facts')
   })
 
   it('prints no stored JSON and needs at least one source', () => {

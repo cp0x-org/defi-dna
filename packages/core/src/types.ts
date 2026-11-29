@@ -175,6 +175,11 @@ export interface ExtraIncident {
   id?: string
   /** The loss as the source wrote it ("~$2M", "3,008 USDT"), when that is short. */
   lossText?: string
+  /**
+   * Short labels the source gives this incident, verbatim: its own id, the
+   * chains it lists, its evidence grade. Never a label of ours.
+   */
+  details?: Detail[]
 }
 
 export interface ExtraTvlComponent {

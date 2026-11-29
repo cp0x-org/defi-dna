@@ -1,0 +1,4 @@
+{
+  "_comment": "Our protocol id -> ack3 incident ids ('H027'), matched exactly; nothing is matched by name. An id is listed only when the incident hit the protocol version the registry row covers, on Ethereum mainnet, as the protocol's own post-mortem or deployment lists show (research/incident-phase-2-ack3-results.md). Everything else waits in review.json.",
+  "aave-v3": ["H027"]
+}

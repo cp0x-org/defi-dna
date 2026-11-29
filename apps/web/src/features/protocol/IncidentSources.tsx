@@ -46,11 +46,18 @@ const SourcePanel = ({
       tabIndex={0}
       className="inc-panel"
     >
-      <dl className="facts three inc-facts">
+      {/* A dated release shows its own publication date beside ours, so the two are never confused. */}
+      <dl className={data?.updatedAt ? 'facts inc-facts' : 'facts three inc-facts'}>
         <div>
           <dt>Incidents {name} lists</dt>
           <dd>{data?.value ?? '—'}</dd>
         </div>
+        {data?.updatedAt ? (
+          <div>
+            <dt>Published by {name}</dt>
+            <dd>{data.updatedAt}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>Collected by defidna</dt>
           <dd>{timeLabel(data?.fetchedAt) ?? '—'}</dd>

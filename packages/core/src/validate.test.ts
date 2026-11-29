@@ -57,6 +57,14 @@ describe('validateMetricData', () => {
     expect(stored({ ...base, lossText: 'x'.repeat(81) })).toContain('80')
     expect(stored({ ...base, id: '' })).toContain('fewer than 1')
     expect(stored({ ...base, poc: 'src/test/x.sol' })).toContain('additional properties')
+    const details = [{ name: 'Verification', value: 'confirmed' }]
+    expect(stored({ ...base, id: 'H027', details })).toBeNull()
+    expect(stored({ ...base, details: [{ name: 'Verification', value: '' }] })).toContain(
+      'fewer than 1',
+    )
+    expect(stored({ ...base, details: [{ name: 'Audit', value: 'x'.repeat(121) }] })).toContain(
+      '120',
+    )
     const withoutClassification: Partial<typeof base> = { ...base }
     delete withoutClassification.classification
     expect(stored(withoutClassification)).toContain('classification')

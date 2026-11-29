@@ -142,7 +142,11 @@ distinct from a collection error; a failed refresh retains the previous value.
 Incident lists come from DefiLlama and from
 [DeFiHackLabs](https://github.com/SunWeb3Sec/DeFiHackLabs) (its README
 files, matched to a protocol version only by the entry names in
-`adapters/metrics/defihacklabs/mapping.json`). The protocol page shows each
+`adapters/metrics/defihacklabs/mapping.json`) and from the
+[ack3 H1 2026 DeFi Incident Dataset](https://doi.org/10.5281/zenodo.21906487),
+version 1.0 (a dated release covering incidents from 1 January to 29 June
+2026, matched only by the incident ids in `adapters/metrics/ack3/mapping.json`;
+it is not a live feed). The protocol page shows each
 source in its own tab, with its own count and figures; the dashboard counts
 DefiLlama's list only. Incident lists are never merged or added together.
 
@@ -162,3 +166,10 @@ The incident data taken from DeFiHackLabs (date, name, label, loss and
 reference link of each entry; no proof-of-concept code) is SunWeb3Sec's work,
 licensed under the
 [Apache License 2.0](https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/LICENSE).
+The incident data taken from the ack3 dataset is: ack3. (2026). _The ack3 H1
+2026 DeFi Incident Dataset: Audit Coverage and Incident Data_ (Version 1.0)
+[Data set]. ACK3 LTD. https://doi.org/10.5281/zenodo.21906487, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). defidna keeps each
+listed incident's id, date, name, chains, loss estimate, short attack
+description, evidence grade, source count and one source link, and leaves out
+the audit history and descriptions longer than 120 characters.

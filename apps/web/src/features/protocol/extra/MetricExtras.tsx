@@ -66,7 +66,16 @@ export const IncidentsExtra = ({
             incidents.map((incident, k) => (
               <tr key={incident.id ?? `${incident.date}-${incident.name}-${k}`}>
                 <td className="mono">{incident.date}</td>
-                <td>{incident.name}</td>
+                <td className="wrap">
+                  {incident.name}
+                  {incident.details?.length ? (
+                    <small className="inc-details">
+                      {incident.details
+                        .map((detail) => `${detail.name}: ${detail.value}`)
+                        .join(' · ')}
+                    </small>
+                  ) : null}
+                </td>
                 <td className="num mono">
                   {formatUsd(incident.amountUsd) ?? '—'}
                   {incident.lossText ? (
@@ -75,7 +84,7 @@ export const IncidentsExtra = ({
                     </small>
                   ) : null}
                 </td>
-                <td>{incident.classification || '—'}</td>
+                <td className="wrap">{incident.classification || '—'}</td>
                 <td className="muted">{incident.technique || '—'}</td>
                 <td className="num mono">{formatUsd(incident.returnedFunds) ?? '—'}</td>
                 <td>

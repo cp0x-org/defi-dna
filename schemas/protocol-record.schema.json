@@ -320,6 +320,28 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80
+        },
+        "details": {
+          "description": "Short labels the source gives the incident, verbatim (its id, chains, evidence grade).",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
         }
       }
     },
