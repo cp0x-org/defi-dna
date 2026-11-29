@@ -1,7 +1,6 @@
 {
   "_comment": "Read by the adapter for its --verbose log only; nothing here attributes an incident. `pending` lists DeFiHackLabs entries that name a tracked protocol but are not mapped, with why; a person decides and moves an entry to mapping.json. `watch` lists name fragments: an entry whose name contains one and that is neither mapped nor pending is logged as unreviewed, so new entries get looked at.",
   "pending": {
-    "yETH": "Reviewed: Yearn's yETH pool (yearn-devdocs ypools-contracts). The 'yearn' row is defined as v2 and v3 vaults, and Yearn's disclosure of 2025-12-01 says 'Yearn v2/v3 vaults and other Yearn products were not affected'; 'yETH is self-governed by its depositors'. Not mapped unless the row's definition changes.",
     "20261118 sBOLD": "A third-party vault built on Liquity v2: a dependency incident, not Liquity's own.",
     "20250612 AAVEBoost": "A third-party integration of Aave: a dependency incident.",
     "20260419 AaveRebalancerCreditDelegation": "A third-party contract using Aave credit delegation: a dependency incident.",

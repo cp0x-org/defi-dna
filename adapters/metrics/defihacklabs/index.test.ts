@@ -117,7 +117,9 @@ describe('parseReadme', () => {
       'https://github.com/yearn/yearn-security/blob/master/disclosures/2021-02-04.md',
     )
     const y2025 = parseReadme(fixture('past-2025.md'), page)
-    expect(y2025.incidents[0]?.source).toBe('https://x.com/BlockSecTeam/status/1986057732810518640')
+    expect(y2025.incidents.find((i) => i.name === 'BalancerV2')?.source).toBe(
+      'https://x.com/BlockSecTeam/status/1986057732810518640',
+    )
 
     // No Lost line, no reference: null loss, the file page as the source.
     const noLoss = parseReadme(
@@ -130,7 +132,7 @@ describe('parseReadme', () => {
 
   it('keeps no long description and stops at the next section', () => {
     const parsed = parseReadme(fixture('README.md'), 'https://example.com')
-    expect(parsed.stated).toBe(19)
+    expect(parsed.stated).toBe(20)
     const sbold = parsed.incidents.find((i) => i.name === 'sBOLD')
     expect(sbold).toMatchObject({ classification: '', amountUsd: null })
     expect(sbold).not.toHaveProperty('lossText')
@@ -239,7 +241,7 @@ describe('defihacklabs', () => {
 
   it('merges every file, newest first, and gives the same payload on every run', async () => {
     const first = await run()
-    expect(first.prepared.incidents).toHaveLength(19)
+    expect(first.prepared.incidents).toHaveLength(20)
     const days = first.prepared.incidents.map((i) => i.day)
     expect(days).toEqual([...days].sort().reverse())
     const again = await run()
@@ -267,7 +269,7 @@ describe('defihacklabs', () => {
     expect(log).toContain(
       `past/2024/README.md: skipped a malformed entry at ${lineOf(fixture('past-2024.md'), '### 20240924-MARA')}`,
     )
-    expect(log.some((line) => line.startsWith('review: "yETH"'))).toBe(true)
+    expect(log.some((line) => line.startsWith('review: "20250612 AAVEBoost"'))).toBe(true)
     expect(
       log.some(
         (line) =>
@@ -282,12 +284,12 @@ describe('defihacklabs', () => {
     const now = new Date('2027-01-05T00:00:00Z')
     const notArchived = { ...files(), [`${RAW}/past/2026/README.md`]: null }
     const { prepared, log } = await run(notArchived, {}, now)
-    expect(prepared.incidents).toHaveLength(19)
+    expect(prepared.incidents).toHaveLength(20)
     expect(log).toContain('past/2026/README.md: not published yet')
 
     // Moved: the year is in the archive and still in README.md — one copy each.
     const moved = { ...files(), [`${RAW}/past/2026/README.md`]: fixture('README.md') }
-    expect((await run(moved, {}, now)).prepared.incidents).toHaveLength(19)
+    expect((await run(moved, {}, now)).prepared.incidents).toHaveLength(20)
 
     // README.md no longer lists 2026 and the archive is missing: a dropped year.
     const dropped = {
@@ -321,7 +323,7 @@ describe('defihacklabs', () => {
     await expect(
       run({
         ...files(),
-        [`${RAW}/README.md`]: fixture('README.md').replace('19 incidents', '400 incidents'),
+        [`${RAW}/README.md`]: fixture('README.md').replace('20 incidents', '400 incidents'),
       }),
     ).rejects.toThrow('README.md states 400')
   })
