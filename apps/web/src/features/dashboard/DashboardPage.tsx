@@ -28,6 +28,7 @@ import { StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FilterDrawer } from './FilterDrawer.tsx'
 import { GroupRow } from './GroupRow.tsx'
 import { MatrixHead } from './MatrixHead.tsx'
+import { PinnedHead } from './PinnedHead.tsx'
 import { PopCard } from './PopCard.tsx'
 import { POP_LABELS, usePopover } from './usePopover.ts'
 import { VersionRow } from './VersionRow.tsx'
@@ -106,6 +107,7 @@ export const DashboardPage = ({
   const [columnsMenu, setColumnsMenu] = useState<HTMLElement | null>(null)
   const columnsCard = useRef<HTMLDivElement | null>(null)
   const search = useRef<HTMLInputElement>(null)
+  const tableScroll = useRef<HTMLDivElement>(null)
   const { pop, cardRef, target, keepOpen, hideSoon, close } = usePopover(() => {
     setDrawer(false)
     setColumnsMenu(null)
@@ -311,7 +313,13 @@ export const DashboardPage = ({
           />
         ) : null}
 
-        <div className="table-scroll" role="region" aria-label="Protocols" tabIndex={0}>
+        <div
+          className="table-scroll"
+          role="region"
+          aria-label="Protocols"
+          tabIndex={0}
+          ref={tableScroll}
+        >
           <table className="grid">
             <caption className="sr-only">
               {index
@@ -340,6 +348,12 @@ export const DashboardPage = ({
             </tbody>
           </table>
         </div>
+        <PinnedHead
+          scroller={tableScroll}
+          query={query}
+          onSort={(sort) => setQuery({ ...query, sort })}
+          show={show}
+        />
 
         {!index ? (
           // The table stays empty and says why: an empty table must never read as "no risk found".

@@ -858,6 +858,21 @@ button.hit:hover {
 .table-scroll {
   position: relative;
 }
+/* Column names stay under the site header while the page scrolls: a copy of
+   the header in a fixed block (see PinnedHead.tsx). It sits above the rows and
+   below the site header and the popovers. Its position, width and sideways
+   offset are set by the script; it stays hidden until the real header leaves. */
+.pinned-head {
+  position: fixed;
+  z-index: 25;
+  display: none;
+  overflow: hidden;
+  background: var(--subtle);
+}
+.pinned-head table.grid {
+  width: auto;
+  table-layout: fixed;
+}
 .grid .th-sub {
   white-space: normal;
 }

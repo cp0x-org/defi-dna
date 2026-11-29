@@ -23,6 +23,13 @@ describe('pages without the dataset', () => {
     expect(html).not.toContain('No protocols match')
   })
 
+  it('pins a copy of the column names that assistive technology skips', () => {
+    const html = render(<DashboardPage index={null} error={null} onRetry={retry} />)
+    expect(html).toContain('<div class="pinned-head" aria-hidden="true">')
+    // One real header, one picture of it.
+    expect(html.match(/<thead>/g)).toHaveLength(2)
+  })
+
   it('shows a loading state while the dataset is on its way', () => {
     const html = render(<DashboardPage index={null} error={null} onRetry={retry} />)
     expect(html).toContain('Loading the latest collected data')
