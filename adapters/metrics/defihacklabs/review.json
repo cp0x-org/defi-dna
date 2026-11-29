@@ -20,7 +20,14 @@
     "20260831 BalancerV1BPool": "Balancer v1; the registry tracks v2 and v3.",
     "20230802 CurveBurner": "Curve DAO's UnderlyingBurner (curve-dao-contracts deployments.json): a periphery fee contract, not a pool. Removed from the main list; a related-incidents candidate.",
     "Yearn YDai": "Yearn v1 yDAI vault (Yearn disclosure 2021-02-04); the 'yearn' row covers v2 and v3 vaults. Removed from the main list; a related-incidents candidate.",
-    "yearnFinance": "The iearn yUSDT token (yearn-exporter iearn.py), not a Yearn vault; outside the 'yearn' row (v2 and v3). Removed from the main list; a related-incidents candidate."
+    "yearnFinance": "The iearn yUSDT token (yearn-exporter iearn.py), not a Yearn vault; outside the 'yearn' row (v2 and v3). Removed from the main list; a related-incidents candidate.",
+    "20260827 CashCowCoin": "Reviewed: a BNB Chain token and PancakeSwap pair; nothing ties it to CoW Protocol. Do not map.",
+    "20250716 StrategyLlamaLendConvex": "Reviewed: a Yearn v3 strategy (management is Yearn's strategist multisig) lending into Curve LlamaLend market 30. Third-party integration; do not map.",
+    "20250705 ActivePoolScrvUsd": "Reviewed: the scrvUSD branch ActivePool of Asymmetry's USDaf, a Liquity v2 fork (docs.asymmetry.finance). Unrelated fork; do not map.",
+    "20241026 CompoundFork": "Reviewed: an unknown Compound fork on Base, not in Compound's Base deployments. Do not map.",
+    "20231211 GoodCompound": "Reviewed: the funds lost were GoodDollar's staking contract's (GoodProtocol deployment.json); Compound v2's Comptroller only paid a normal reward claim. Third-party integration; do not map.",
+    "20231107 RBalancer": "Reviewed: StakeStone's StoneVault, not in Balancer's deployment list; a Balancer v2 pool was only the venue. Third-party integration; do not map.",
+    "20230607 CompounderFinance": "Reviewed: Compounder Finance's StrategyDAICurve; its cDAI is 'Compounder Dai Stablecoin', not Compound's. Unrelated project; do not map."
   },
   "watch": [
     "aave",
