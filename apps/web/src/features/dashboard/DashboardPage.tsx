@@ -81,8 +81,8 @@ export const DataGaps = ({
 /**
  * The dashboard: one row per protocol version — its size, which feeds publish
  * data about it and how each characterizes it on its own scale, when a feed's
- * value last moved, and what DefiLlama records as incidents. A segment is
- * coloured only where the feed's own scale says how to read its value (see
+ * value last moved, and what DefiLlama records as incidents. Each feed column
+ * is coloured only where that feed's own scale says how to read its value (see
  * lib/status.ts); data without such a reading is neutral, no data is grey.
  * The values themselves stay on the protocol page, in each feed's own words.
  */
@@ -346,7 +346,7 @@ export const DashboardPage = ({
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, which of ${feeds.length} risk feeds publish data about each and how each feed characterizes it, and incidents recorded by DefiLlama.`
+                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
             <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
@@ -414,10 +414,10 @@ export const DashboardPage = ({
 
         <div className="table-foot">
           <div className="legend">
-            <span className="lg-title">Coverage ring</span>
+            <span className="lg-title">Feed columns</span>
             <span>
-              One segment per risk feed, clockwise from 12 o’clock:{' '}
-              {feeds.map((feed, k) => `${k + 1} ${feed.name}`).join(' · ')}.
+              One column per risk feed ({feeds.map((feed) => feed.name).join(' · ')}). Hover a
+              coloured dot for that feed’s reading; Details opens its section on the protocol page.
             </span>
           </div>
           <div className="legend">

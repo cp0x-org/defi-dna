@@ -27,6 +27,19 @@ export const TONE_LABELS: Record<Tone, string> = {
   error: 'Collection error',
 }
 
+/**
+ * Order for a single feed’s column: that feed’s own positive first, then its
+ * weaker readings, then absence. Never a composite across feeds.
+ */
+export const TONE_RANK: Record<Tone, number> = {
+  pos: 0,
+  neu: 1,
+  inf: 2,
+  neg: 3,
+  error: 4,
+  none: 5,
+}
+
 const FROM_READING: Record<Reading, Tone> = { positive: 'pos', neutral: 'neu', negative: 'neg' }
 
 /** The feed's own word or band in a headline, when its rule finds one there. */

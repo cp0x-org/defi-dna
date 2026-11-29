@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
 export const POP_LABELS = {
-  coverage: 'Feed coverage',
   timelock: 'Governance timelock',
   incidents: 'Incidents',
   changes: 'Recent changes',

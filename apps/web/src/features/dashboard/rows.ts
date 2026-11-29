@@ -65,6 +65,21 @@ export interface Group {
   feeds: Record<string, boolean>
 }
 
+/**
+ * One feed’s colour on a group row: none when no version has data; the shared
+ * tone when every version with data agrees; otherwise informational (data
+ * exists, but versions do not share one reading).
+ */
+export const groupTone = (group: Group, feedId: string): Tone => {
+  if (!group.feeds[feedId]) return 'none'
+  const tones = group.rows
+    .map((row) => row.tones[feedId] ?? 'none')
+    .filter((tone) => tone !== 'none')
+  const first = tones[0]
+  if (!first) return 'none'
+  return tones.every((tone) => tone === first) ? first : 'inf'
+}
+
 /** Read beside the index. Either may still be loading, or have failed: rows then carry no such facts. */
 export interface RowSources {
   metrics?: MetricsFile | null

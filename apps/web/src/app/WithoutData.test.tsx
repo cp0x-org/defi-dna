@@ -62,18 +62,22 @@ describe('the feeds page', () => {
 
 describe('the dashboard with the dataset', () => {
   it('shows whether feeds have data and never a feed’s value', () => {
+    const first = feeds[0]
     const html = render(
       <DashboardPage
         index={{
           generatedAt: '2026-10-11T00:00:00.000Z',
-          rows: [{ id: 'curve', tvl: 2e9, feeds: { [feeds[0]?.id ?? '']: true } }],
+          rows: [{ id: 'curve', tvl: 2e9, feeds: { [first?.id ?? '']: true } }],
         }}
         error={null}
         onRetry={retry}
       />,
     )
     expect(html).toContain('Curve')
-    expect(html).toContain(`aria-label="1 of ${feeds.length} feeds have data`)
+    expect(first && html).toContain(`aria-label="${first?.name}: Data available"`)
+    for (const feed of feeds.slice(1)) {
+      expect(html).toContain(`aria-label="${feed.name}: No data"`)
+    }
     expect(html).not.toContain('Loading the latest collected data')
   })
 

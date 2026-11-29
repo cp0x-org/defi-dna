@@ -1,16 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom'
 import type { ColumnKey } from '../../shared/lib/prefs.ts'
 import { feeds } from '../../shared/lib/registry.ts'
-import { changedWithinDay, dataCount, type Row } from './rows.ts'
-import type { Tone } from '../../shared/lib/status.ts'
+import { changedWithinDay, type Row } from './rows.ts'
 import { categoryLabel, dateInfo, formatUsd } from '../../shared/lib/view.ts'
-import { CoverageRing } from '../../shared/ui/Coverage.tsx'
 import { ProtocolAvatar } from '../../shared/ui/UI.tsx'
+import { FeedReadingCell } from './FeedReadingCell.tsx'
 import { GovernanceCell, TimelockCell } from './GovernanceCells.tsx'
 import type { PopKind, PopTarget } from './usePopover.ts'
-
-const feedIds = feeds.map((feed) => feed.id)
-const tonesOf = (row: Row): Tone[] => feeds.map((feed) => row.tones[feed.id] ?? 'none')
 
 /** One protocol version. The whole row opens the protocol page; the buttons open cards instead. */
 export const VersionRow = ({
@@ -34,8 +30,6 @@ export const VersionRow = ({
   const navigate = useNavigate()
   const { protocol, incidents } = row
   const href = `/protocol/${protocol.id}`
-  const states = tonesOf(row)
-  const covered = dataCount(row.feeds, feedIds)
   const today = changedWithinDay(row, now)
   return (
     <tr className={nested ? 'version-row' : undefined} onClick={() => navigate(href)}>
@@ -85,22 +79,17 @@ export const VersionRow = ({
           <GovernanceCell governance={row.governance} absent={noGovernanceTitle} />
         </td>
       ) : null}
-      {show('coverage') ? (
-        <td>
-          <button
-            type="button"
-            className="hit"
-            aria-label={`${covered} of ${feeds.length} feeds have data — show the list`}
-            {...popTarget('coverage', protocol.id)}
-          >
-            <CoverageRing states={states} />
-            <span className="cov-count">
-              {covered}
-              <span>/{feeds.length}</span>
-            </span>
-          </button>
-        </td>
-      ) : null}
+      {show('coverage')
+        ? feeds.map((feed) => (
+            <td key={feed.id} className="feed-col">
+              <FeedReadingCell
+                protocolId={protocol.id}
+                feed={feed}
+                tone={row.tones[feed.id] ?? 'none'}
+              />
+            </td>
+          ))
+        : null}
       {show('incidents') ? (
         <td>
           {incidents == null ? (

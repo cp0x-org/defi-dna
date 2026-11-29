@@ -1,6 +1,8 @@
-import type { MatrixQuery, SortKey } from './matrix.ts'
+import { feedSortDir, feedSortKey, isFeedSort, type MatrixQuery, type SortKey } from './matrix.ts'
 import type { ColumnKey } from '../../shared/lib/prefs.ts'
-import { Info } from '../../shared/ui/UI.tsx'
+import { feeds } from '../../shared/lib/registry.ts'
+import { Info, SourceMark } from '../../shared/ui/UI.tsx'
+import { FeedTip } from './FeedTip.tsx'
 
 /** The header row: one sortable column per fact, each with its definition behind a "?". */
 export const MatrixHead = ({
@@ -13,13 +15,14 @@ export const MatrixHead = ({
   /** Whether the visitor keeps a column in the table; the protocol column always stays. */
   show: (key: ColumnKey) => boolean
 }) => {
-  const sortButton = (key: SortKey, label: string, alternate?: SortKey) => {
+  /** First click applies `key`; a second click on the same column flips to `alternate`. */
+  const sortButton = (key: SortKey, label: string, alternate: SortKey) => {
     const active = query.sort === key || query.sort === alternate
     return (
       <button
         type="button"
         className={`th-sort${active ? ' sorted' : ''}`}
-        onClick={() => onSort(query.sort === key && alternate ? alternate : key)}
+        onClick={() => onSort(query.sort === key ? alternate : key)}
       >
         {label}{' '}
         <span className="arr" aria-hidden="true">
@@ -30,7 +33,7 @@ export const MatrixHead = ({
   }
   const ariaSort = (...keys: SortKey[]) =>
     keys.includes(query.sort)
-      ? query.sort.endsWith('asc')
+      ? query.sort.endsWith('asc') || (isFeedSort(query.sort) && feedSortDir(query.sort) === 'asc')
         ? ('ascending' as const)
         : ('descending' as const)
       : undefined
@@ -38,7 +41,9 @@ export const MatrixHead = ({
   return (
     <thead>
       <tr className="cols">
-        <th aria-sort={ariaSort('name-asc')}>{sortButton('name-asc', 'Protocol')}</th>
+        <th aria-sort={ariaSort('name-asc', 'name-desc')}>
+          {sortButton('name-asc', 'Protocol', 'name-desc')}
+        </th>
         {show('category') ? <th>Category</th> : null}
         {show('tvl') ? (
           <th className="num" aria-sort={ariaSort('tvl-desc', 'tvl-asc')}>
@@ -69,17 +74,37 @@ export const MatrixHead = ({
             </Info>
           </th>
         ) : null}
-        {show('coverage') ? (
-          <th aria-sort={ariaSort('coverage-desc')}>
-            {sortButton('coverage-desc', 'Coverage')}
-            <Info label="Coverage">
-              How many feeds have data for this version. Hover a cell for the list.
-            </Info>
-          </th>
-        ) : null}
+        {show('coverage')
+          ? feeds.map((feed) => {
+              const primary = feedSortKey(feed.id, 'desc')
+              const reverse = feedSortKey(feed.id, 'asc')
+              const active = query.sort === primary || query.sort === reverse
+              const reversed = query.sort === reverse
+              return (
+                <th
+                  key={feed.id}
+                  className="feed-col"
+                  aria-sort={active ? (reversed ? 'ascending' : 'descending') : undefined}
+                >
+                  <FeedTip
+                    label={`Sort by ${feed.name}${reversed ? ', no data first' : ', positive first'}`}
+                    triggerClassName={`th-sort feed-head${active ? ' sorted' : ''}`}
+                    tip={<strong>{feed.name}</strong>}
+                    placement="above"
+                    onTriggerClick={() => onSort(query.sort === primary ? reverse : primary)}
+                  >
+                    <SourceMark id={feed.id} />
+                    <span className="arr" aria-hidden="true">
+                      {reversed ? '↑' : active ? '↓' : '↕'}
+                    </span>
+                  </FeedTip>
+                </th>
+              )
+            })
+          : null}
         {show('incidents') ? (
-          <th aria-sort={ariaSort('incidents-desc')}>
-            {sortButton('incidents-desc', 'Incidents')}
+          <th aria-sort={ariaSort('incidents-desc', 'incidents-asc')}>
+            {sortButton('incidents-desc', 'Incidents', 'incidents-asc')}
             <Info label="Incidents">Incidents recorded by DefiLlama for this version.</Info>
           </th>
         ) : null}

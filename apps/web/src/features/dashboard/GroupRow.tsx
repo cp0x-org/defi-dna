@@ -1,12 +1,13 @@
 import type { ColumnKey } from '../../shared/lib/prefs.ts'
 import { feeds } from '../../shared/lib/registry.ts'
-import { dataCount, type Group } from './rows.ts'
+import { TONE_LABELS } from '../../shared/lib/status.ts'
+import { groupTone, type Group } from './rows.ts'
 import { categoryLabel, formatUsd } from '../../shared/lib/view.ts'
+import { StatusDot } from '../../shared/ui/Coverage.tsx'
 import { ProtocolAvatar } from '../../shared/ui/UI.tsx'
 import { GovernanceCell, TimelockCell } from './GovernanceCells.tsx'
 import type { PopKind, PopTarget } from './usePopover.ts'
 
-const feedIds = feeds.map((feed) => feed.id)
 /** The group row repeats a governance reading only when every version shares it. */
 const NO_GOVERNANCE = 'Differs by version, or not read'
 
@@ -60,16 +61,21 @@ export const GroupRow = ({
           <GovernanceCell governance={group.governance} absent={NO_GOVERNANCE} />
         </td>
       ) : null}
-      {show('coverage') ? (
-        <td>
-          {/* Versions can read differently in one feed; the group row shows only how many have data. */}
-          <span className="cov-count" title="Feeds with data for at least one version">
-            {dataCount(group.feeds, feedIds)}
-            <span>/{feeds.length}</span>
-            <small>any version</small>
-          </span>
-        </td>
-      ) : null}
+      {show('coverage')
+        ? feeds.map((feed) => {
+            const tone = groupTone(group, feed.id)
+            return (
+              <td key={feed.id} className="feed-col">
+                <span
+                  className="feed-group-dot"
+                  title={`${feed.name}: ${TONE_LABELS[tone]} (across versions)`}
+                >
+                  <StatusDot tone={tone} />
+                </span>
+              </td>
+            )
+          })
+        : null}
       {show('incidents') ? (
         <td>
           {group.incidents == null ? (

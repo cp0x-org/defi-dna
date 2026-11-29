@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { feedName, feeds } from '../../shared/lib/registry.ts'
-import { changedWithinDay, dataCount, type Row } from './rows.ts'
+import { feedName } from '../../shared/lib/registry.ts'
+import { changedWithinDay, type Row } from './rows.ts'
 import { ageLabel, dateInfo, formatDuration } from '../../shared/lib/view.ts'
-import { FeedStatusList } from './FeedStatusList.tsx'
 import type { PopKind } from './usePopover.ts'
 
-const feedIds = feeds.map((feed) => feed.id)
 /** Facts shown on the card before the rest is left to the Governance tab. */
 const FACTS_SHOWN = 6
 /** A contract address read as a fact: on the card it is noise, on the tab a link. */
@@ -31,26 +29,6 @@ const Foot = ({
       {link}
     </Link>
   </div>
-)
-
-const CoverageCard = ({ row, pinned, onClose }: CardProps) => (
-  <>
-    <div className="pop-h">
-      <strong>{row.protocol.name}</strong>
-      <span className="mono">
-        {dataCount(row.feeds, feedIds)} / {feeds.length} feeds
-      </span>
-    </div>
-    <div className="pop-sub">Status as each feed characterizes its own data</div>
-    <FeedStatusList feeds={feeds} tones={row.tones} />
-    <Foot
-      pinned={pinned}
-      text="Click to pin"
-      to={`/protocol/${row.protocol.id}/risk`}
-      link="Risk intelligence →"
-      onClose={onClose}
-    />
-  </>
 )
 
 /**
@@ -166,7 +144,6 @@ interface CardProps {
 }
 
 const CARDS: Record<PopKind, (props: CardProps) => ReactNode> = {
-  coverage: CoverageCard,
   timelock: TimelockCard,
   incidents: IncidentsCard,
   changes: ChangesCard,
