@@ -840,6 +840,20 @@
   font: 600 14px/1.35 var(--mono);
   text-align: right;
 }
+/* A bar column inside a table: the track and the feed's own figure side by side. */
+.t-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 120px;
+}
+.t-bar .b-bar-track {
+  flex: 1;
+  min-width: 60px;
+}
+.t-bar .mono {
+  font-weight: 600;
+}
 @media (max-width: 640px) {
   .b-bars li {
     grid-template-columns: minmax(0, 1fr) auto;

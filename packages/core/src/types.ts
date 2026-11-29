@@ -192,8 +192,17 @@ export interface TableColumn {
   /** Names the field of each row this column shows. */
   key: string
   label: string
-  /** `usd`: the number is dollars, shown compact. Without it a number is shown as it is. */
-  format?: 'usd'
+  /**
+   * `usd`: the number is dollars, shown compact. `bar`: the number is shown as
+   * it is, with a bar beside it. Without a format a number is shown as it is.
+   */
+  format?: 'usd' | 'bar'
+  /**
+   * `bar` only: the top of the feed's own scale, so a bar's length reads against
+   * the scale the feed publishes. Without it the bars are drawn against the
+   * largest value in the column.
+   */
+  max?: number
   /** The key of the row field that holds the URL this column's text links to. */
   href?: string
 }

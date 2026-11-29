@@ -142,6 +142,59 @@ describe('FeedBlocks', () => {
       expect(html).toContain('<th>Date</th>')
     })
 
+    it('leaves out a column the feed filled for no row, folded rows included', () => {
+      const rows = [
+        ...Array.from({ length: 10 }, (_, index) => ({ author: `A${index}`, date: null })),
+        { author: 'Late', date: '2022-01' },
+      ]
+      const html = render([{ ...table, rows } as FeedBlock])
+      expect(html).toContain('<th>Date</th>') // filled only in a folded row, still a column
+      expect(html).not.toContain('<th class="num">TVL</th>')
+      expect(html).toContain('<th>Auditor</th>')
+    })
+
+    describe('bar column', () => {
+      const scored = (max?: number): FeedBlock => ({
+        type: 'table',
+        columns: [
+          { key: 'name', label: 'Vault' },
+          { key: 'score', label: 'Score', format: 'bar', ...(max ? { max } : {}) },
+        ],
+        rows: [
+          { name: 'A', score: 8 },
+          { name: 'B', score: 4 },
+          { name: 'C', score: null },
+        ],
+      })
+
+      it('prints the figure as published with a neutral bar against the feed’s own scale', () => {
+        const html = render([scored(10)])
+        expect(html).toContain('width:80%')
+        expect(html).toContain('width:40%')
+        expect(html).toContain('<span class="mono">8</span>')
+        // The header and cells stay left-aligned; the missing score is a dash with no bar.
+        expect(html).toContain('<th>Score</th>')
+        expect(html.match(/b-bar-track/g)?.length).toBe(2)
+        expect(html.match(/—/g)?.length).toBe(1)
+      })
+
+      it('draws against the largest value in the column when the feed names no scale', () => {
+        const html = render([scored()])
+        expect(html).toContain('width:100%')
+        expect(html).toContain('width:50%')
+      })
+
+      it('keeps the scale of the whole column when the table folds', () => {
+        const rows = [
+          ...Array.from({ length: 10 }, (_, index) => ({ name: `N${index}`, score: 2 })),
+          { name: 'Big', score: 8 },
+        ]
+        const html = render([{ ...scored(), rows } as FeedBlock])
+        expect(html).toContain('width:25%')
+        expect(html).not.toContain('width:100%')
+      })
+    })
+
     it('folds a long table to ten rows and offers the rest', () => {
       const rows = Array.from({ length: 12 }, (_, index) => ({ author: `Auditor ${index}` }))
       const html = render([{ ...table, rows } as FeedBlock])

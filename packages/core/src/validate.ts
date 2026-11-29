@@ -47,6 +47,15 @@ const blockProblem = (data: { blocks?: FeedBlock[] }): string | null => {
       const stray = Object.keys(fields).find((key) => !known.has(key))
       if (stray) return `${where}.rows[${row}]: "${stray}" is not a column of this table`
     }
+    for (const column of block.columns) {
+      if (column.max == null) continue
+      if (column.format !== 'bar') return `${where}: "${column.key}" has a max but is not a bar`
+      const over = block.rows.findIndex((fields) => {
+        const value = fields[column.key]
+        return typeof value === 'number' && value > (column.max as number)
+      })
+      if (over >= 0) return `${where}.rows[${over}]: "${column.key}" is above the column's max`
+    }
   }
   return null
 }

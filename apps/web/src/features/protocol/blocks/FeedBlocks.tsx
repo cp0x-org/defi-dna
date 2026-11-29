@@ -10,9 +10,31 @@ const ROWS_SHOWN = 10
 
 /** A number's column is right-aligned; a column that holds any text is not. */
 const isNumeric = (column: TableColumn, rows: TableBlock['rows']): boolean =>
-  column.format === 'usd' ||
-  (rows.some((row) => typeof row[column.key] === 'number') &&
-    rows.every((row) => typeof row[column.key] !== 'string'))
+  column.format !== 'bar' &&
+  (column.format === 'usd' ||
+    (rows.some((row) => typeof row[column.key] === 'number') &&
+      rows.every((row) => typeof row[column.key] !== 'string')))
+
+/**
+ * The top a bar column is drawn against: the feed's own scale when it names
+ * one, else the largest value of the whole column, folded rows included.
+ */
+const barMax = (column: TableColumn, rows: TableBlock['rows']): number =>
+  column.max ??
+  rows.reduce((largest, row) => {
+    const value = row[column.key]
+    return typeof value === 'number' ? Math.max(largest, value) : largest
+  }, 0)
+
+/** The number as the feed published it, with a neutral bar of its length beside it. */
+const BarCell = ({ value, max }: { value: number; max: number }) => (
+  <span className="t-bar">
+    <span className="b-bar-track" aria-hidden="true">
+      <i style={{ width: `${max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0}%` }} />
+    </span>
+    <span className="mono">{value}</span>
+  </span>
+)
 
 const cellText = (column: TableColumn, value: TableCell | undefined): string => {
   if (value == null) return '—'
@@ -25,6 +47,16 @@ const cellText = (column: TableColumn, value: TableCell | undefined): string => 
 const TableView = ({ block }: { block: TableBlock }) => {
   const [all, setAll] = useState(false)
   const shown = all ? block.rows : block.rows.slice(0, ROWS_SHOWN)
+  // A column the feed filled for no row (a curator nobody names) is a column of
+  // dashes and says nothing; judged over every row, folded ones included.
+  const columns = block.columns.filter((column) =>
+    block.rows.some((row) => row[column.key] != null),
+  )
+  const maxes = new Map(
+    columns.flatMap((column) =>
+      column.format === 'bar' ? [[column.key, barMax(column, block.rows)] as const] : [],
+    ),
+  )
   return (
     <Block>
       {block.title ? <h4 className="b-title">{block.title}</h4> : null}
@@ -33,7 +65,7 @@ const TableView = ({ block }: { block: TableBlock }) => {
         <table className="tbl">
           <thead>
             <tr>
-              {block.columns.map((column) => (
+              {columns.map((column) => (
                 <th key={column.key} className={isNumeric(column, block.rows) ? 'num' : undefined}>
                   {column.label}
                 </th>
@@ -43,9 +75,16 @@ const TableView = ({ block }: { block: TableBlock }) => {
           <tbody>
             {shown.map((row, index) => (
               <tr key={index}>
-                {block.columns.map((column) => {
+                {columns.map((column) => {
                   const text = cellText(column, row[column.key])
                   const href = column.href ? row[column.href] : null
+                  const value = row[column.key]
+                  if (column.format === 'bar' && typeof value === 'number')
+                    return (
+                      <td key={column.key}>
+                        <BarCell value={value} max={maxes.get(column.key) ?? 0} />
+                      </td>
+                    )
                   return (
                     <td
                       key={column.key}

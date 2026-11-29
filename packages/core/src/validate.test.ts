@@ -100,6 +100,18 @@ describe('validateFeedData blocks', () => {
     expect(validateFeedData(cell([twice]))).toContain('unique')
   })
 
+  it('takes a bar column with the scale of the feed, and no value above it', () => {
+    const scored = (max: number | undefined, score: number, format: 'bar' | 'usd' = 'bar') => ({
+      type: 'table',
+      columns: [{ key: 'score', label: 'Score', format, ...(max ? { max } : {}) }],
+      rows: [{ score }],
+    })
+    expect(validateFeedData(cell([scored(10, 9)]))).toBeNull()
+    expect(validateFeedData(cell([scored(undefined, 9)]))).toBeNull()
+    expect(validateFeedData(cell([scored(10, 11)]))).toContain('above the column')
+    expect(validateFeedData(cell([scored(10, 1, 'usd')]))).toContain('not a bar')
+  })
+
   it('caps a block at 100 rows', () => {
     const rows = Array.from({ length: 101 }, (_, index) => ({ author: `A${index}` }))
     expect(validateFeedData(cell([{ ...table, rows }]))).toContain('oneOf')

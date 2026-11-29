@@ -196,7 +196,8 @@
       "properties": {
         "key": { "type": "string", "minLength": 1 },
         "label": { "type": "string", "minLength": 1 },
-        "format": { "enum": ["usd"] },
+        "format": { "enum": ["usd", "bar"] },
+        "max": { "type": "number", "exclusiveMinimum": 0 },
         "href": { "type": "string", "minLength": 1 }
       }
     },
