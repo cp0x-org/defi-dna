@@ -90,7 +90,7 @@ describe('parseReadme', () => {
   it('reads each header and loss variant and skips malformed entries', () => {
     const page = 'https://example.com/page'
     const y2024 = parseReadme(fixture('past-2024.md'), page)
-    expect(y2024.incidents.map((i) => i.name)).toEqual(['CoW', 'MorphoBlue', 'AAVE'])
+    expect(y2024.incidents.map((i) => i.name)).toEqual(['CoW', 'MorphoBlue', 'AAVE', 'CompoundUni'])
     expect(y2024.malformed).toEqual([lineOf(fixture('past-2024.md'), '### 20240924-MARA')])
 
     const y2023 = parseReadme(fixture('past-2023.md'), page)
@@ -130,7 +130,7 @@ describe('parseReadme', () => {
 
   it('keeps no long description and stops at the next section', () => {
     const parsed = parseReadme(fixture('README.md'), 'https://example.com')
-    expect(parsed.stated).toBe(18)
+    expect(parsed.stated).toBe(19)
     const sbold = parsed.incidents.find((i) => i.name === 'sBOLD')
     expect(sbold).toMatchObject({ classification: '', amountUsd: null })
     expect(sbold).not.toHaveProperty('lossText')
@@ -239,7 +239,7 @@ describe('defihacklabs', () => {
 
   it('merges every file, newest first, and gives the same payload on every run', async () => {
     const first = await run()
-    expect(first.prepared.incidents).toHaveLength(18)
+    expect(first.prepared.incidents).toHaveLength(19)
     const days = first.prepared.incidents.map((i) => i.day)
     expect(days).toEqual([...days].sort().reverse())
     const again = await run()
@@ -282,12 +282,12 @@ describe('defihacklabs', () => {
     const now = new Date('2027-01-05T00:00:00Z')
     const notArchived = { ...files(), [`${RAW}/past/2026/README.md`]: null }
     const { prepared, log } = await run(notArchived, {}, now)
-    expect(prepared.incidents).toHaveLength(18)
+    expect(prepared.incidents).toHaveLength(19)
     expect(log).toContain('past/2026/README.md: not published yet')
 
     // Moved: the year is in the archive and still in README.md — one copy each.
     const moved = { ...files(), [`${RAW}/past/2026/README.md`]: fixture('README.md') }
-    expect((await run(moved, {}, now)).prepared.incidents).toHaveLength(18)
+    expect((await run(moved, {}, now)).prepared.incidents).toHaveLength(19)
 
     // README.md no longer lists 2026 and the archive is missing: a dropped year.
     const dropped = {
@@ -321,7 +321,7 @@ describe('defihacklabs', () => {
     await expect(
       run({
         ...files(),
-        [`${RAW}/README.md`]: fixture('README.md').replace('18 incidents', '400 incidents'),
+        [`${RAW}/README.md`]: fixture('README.md').replace('19 incidents', '400 incidents'),
       }),
     ).rejects.toThrow('README.md states 400')
   })

@@ -5,7 +5,6 @@
     "20241013 MorphoBlue": "A third-party market's oracle on Morpho Blue: the protocol itself or a market created on it?",
     "Curve LlamaLend": "Is LlamaLend part of the 'curve' row? DefiLlama files it separately (id 4321).",
     "20241107 CoW": "A solver contract: the protocol itself or a third-party solver?",
-    "20240223 CompoundUni": "Compound itself or a fork, and which version: the entry does not say.",
     "20220322 CompoundTUSDSweepTokenBypass": "No loss recorded; reported as an integration issue. Incident or disclosed vulnerability?",
     "yETH": "Is Yearn's yETH part of the 'yearn' row? DefiLlama files it separately (Yearn Ether, id 3973).",
     "20261118 sBOLD": "A third-party vault built on Liquity v2: a dependency incident, not Liquity's own.",
@@ -27,7 +26,8 @@
     "20241026 CompoundFork": "Reviewed: an unknown Compound fork on Base, not in Compound's Base deployments. Do not map.",
     "20231211 GoodCompound": "Reviewed: the funds lost were GoodDollar's staking contract's (GoodProtocol deployment.json); Compound v2's Comptroller only paid a normal reward claim. Third-party integration; do not map.",
     "20231107 RBalancer": "Reviewed: StakeStone's StoneVault, not in Balancer's deployment list; a Balancer v2 pool was only the venue. Third-party integration; do not map.",
-    "20230607 CompounderFinance": "Reviewed: Compounder Finance's StrategyDAICurve; its cDAI is 'Compounder Dai Stablecoin', not Compound's. Unrelated project; do not map."
+    "20230607 CompounderFinance": "Reviewed: Compounder Finance's StrategyDAICurve; its cDAI is 'Compounder Dai Stablecoin', not Compound's. Unrelated project; do not map.",
+    "20230207 CowSwap": "Funds were drained from GPv2Settlement's fee buffers through the Barter solver's SwapGuard contract; the flaw was in the third-party solver, which refunded the loss (CoW post-mortem, CIP-22). Removed from the main list; a related-incidents candidate."
   },
   "watch": [
     "aave",

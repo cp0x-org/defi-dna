@@ -2,7 +2,7 @@
 
 **Reproduce DeFi hack incidents using Foundry.**
 
-18 incidents included.
+19 incidents included.
 
 ## List of DeFi Hacks & POCs
 
