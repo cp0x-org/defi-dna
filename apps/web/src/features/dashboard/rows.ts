@@ -3,6 +3,7 @@ import type {
   Detail,
   ExtraIncident,
   ExtraGovernanceBody,
+  FeedBrief,
   IndexBundle,
   MetricData,
   MetricsFile,
@@ -38,6 +39,8 @@ export interface Row {
   feeds: Record<string, boolean>
   /** feed id -> the feed's own reading of its value, as the bundle copied it; neutral when none. */
   tones: Record<string, Tone>
+  /** feed id -> a short quote of the feed's cell for the hover tip, as the bundle copied it. */
+  briefs: Record<string, FeedBrief>
   /** null when DefiLlama's incident list was not collected for this version, or not loaded. */
   incidents: Incidents | null
   /**
@@ -132,6 +135,7 @@ export const buildRows = (index: IndexBundle, sources: RowSources = {}): Row[] =
       tones: Object.fromEntries(
         feeds.map((feed) => [feed.id, generated ? toneFromIndex(generated, feed.id) : 'none']),
       ),
+      briefs: generated?.briefs ?? {},
       incidents:
         incidents?.value == null ? null : { count: incidents.value, latest: list[0] ?? null },
       changes: log ? changesFor(log, protocol.id) : null,

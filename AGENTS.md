@@ -88,12 +88,17 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
   (that word, lower-case → `positive`, `neutral` or `negative`). Anything that
   does not match stays neutral. The registry rejects a rule it cannot apply;
   `readStatus` (`packages/core/src/status.ts`) applies it, and `bundle` copies
-  the reading — never the value — into `index.json` as `readings`. Add the
-  feed's real headlines to `apps/web/src/shared/lib/status.test.ts`.
+  the reading into `index.json` as `readings`. Add the feed's real headlines to
+  `apps/web/src/shared/lib/status.test.ts`.
+- `bundle` also copies a short quote of each cell into `index.json` as `briefs`
+  (`FeedBrief`): the headline, the first six `details` as name and value, and
+  the start of `summary`, all verbatim. The dashboard's hover tip shows it under
+  its own feed; the tip words nothing itself and adds nothing up.
 - `detailStatus` in `feed.json`: the same shape, applied to the `value` of each
-  `details` entry on the protocol page, for a feed that grades parts of its
-  assessment on its own scale (DeFiPunk’d's slices). It colours that entry's
-  name only; it never feeds the headline, the dashboard or `readings`.
+  `details` entry on the protocol page and in the dashboard's hover tip, for a
+  feed that grades parts of its assessment on its own scale (DeFiPunk’d's
+  slices). It colours that entry's name only; it never feeds the headline, the
+  dashboard's dot or `readings`.
 - Shape of what `collect()` returns: `adapters/feeds/feed-output.schema.json`.
   The runner validates every result against the schema before storing it.
   `extra` holds only the shapes in `ExtraData` (`packages/core/src/types.ts`):

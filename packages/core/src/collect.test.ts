@@ -208,11 +208,22 @@ describe('bundle', () => {
     const web = path.join(dir, 'web')
     const { bundle: index } = await bundle({ dataDir: dir, webDir: web, registry: reg })
     expect(index.rows).toEqual([
-      { id: 'p1', tvl: 5, feeds: { f1: true, f2: true }, readings: { f2: 'negative' } },
-      { id: 'p2', tvl: null, feeds: { f1: false, f2: true }, readings: {} },
+      {
+        id: 'p1',
+        tvl: 5,
+        feeds: { f1: true, f2: true },
+        readings: { f2: 'negative' },
+        // The tip quotes each feed's own headline, under that feed's id.
+        briefs: { f1: { value: 'A' }, f2: { value: 'Band C · 12' } },
+      },
+      {
+        id: 'p2',
+        tvl: null,
+        feeds: { f1: false, f2: true },
+        readings: {},
+        briefs: { f2: { value: 'Band X' } },
+      },
     ])
-    // The reading is copied, never the value.
-    expect(JSON.stringify(index)).not.toContain('Band C')
     expect(index.sources?.['f1']?.lastOkAt).toBe(index.generatedAt)
     expect((await fs.readdir(web)).sort()).toEqual([
       'changelog.json',

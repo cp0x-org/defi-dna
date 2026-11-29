@@ -18,6 +18,7 @@ export type {
   ExtraTvlComponent,
   ExtraVault,
   Feed,
+  FeedBrief,
   FeedData,
   IndexBundle,
   IndexRow,
@@ -88,7 +89,7 @@ const load = <T>(file: string): Promise<T> => {
   return promise
 }
 
-/** Coverage for every protocol: one request, no values in it. */
+/** Coverage for every protocol, with a short quote of each feed's cell: one request. */
 export const loadIndex = (): Promise<IndexBundle> => load<IndexBundle>('index.json')
 
 /** Measured quantities for every protocol: one small file that moves every day. */

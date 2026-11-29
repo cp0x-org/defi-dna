@@ -397,6 +397,53 @@ button.hit:hover {
   gap: 6px;
   color: var(--ink);
 }
+/* The quote of a feed's cell needs more room than a one-line tip. */
+.feed-tip-panel:has(.feed-brief, .feed-brief-quote) {
+  max-width: min(300px, calc(100vw - 32px));
+}
+.feed-brief {
+  display: grid;
+  gap: 6px;
+}
+.feed-brief-value {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.feed-brief-quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.feed-brief-parts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feed-brief-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.feed-brief-parts li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.feed-brief-parts b {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.feed-brief small {
+  color: var(--muted);
+}
 .feed-reading-link {
   justify-self: start;
   font-weight: 600;

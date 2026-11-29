@@ -86,6 +86,7 @@ export const VersionRow = ({
                 protocolId={protocol.id}
                 feed={feed}
                 tone={row.tones[feed.id] ?? 'none'}
+                brief={row.briefs[feed.id]}
               />
             </td>
           ))

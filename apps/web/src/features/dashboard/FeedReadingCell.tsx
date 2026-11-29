@@ -1,22 +1,92 @@
 import { Link } from 'react-router-dom'
-import type { Feed } from '@defi-dna/data'
-import { TONE_LABELS, type Tone } from '../../shared/lib/status.ts'
+import type { Feed, FeedBrief } from '@defi-dna/data'
+import { TONE_LABELS, detailToneOf, type Tone } from '../../shared/lib/status.ts'
 import { StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FeedTip } from './FeedTip.tsx'
 
 /**
- * One feed’s coloured reading on a version row. Hover shows that feed’s own
- * characterization; a click opens its section on the protocol page — never a
- * summary of the feed’s prose (values stay there).
+ * What the hover tip quotes, in the feed's own words.
+ *
+ * - A feed that publishes an overall reading (`status` in its feed.json): its
+ *   colour word, the headline it published and the first parts of its breakdown.
+ * - A feed that grades only the parts (`detailStatus`): each part with the
+ *   colour the feed gives it. It has no overall, so none is shown.
+ * - A feed that states no scale, only data: the start of its own text, or its
+ *   headline when it has no text. The dot stays neutral.
+ *
+ * Nothing here is worded by us and nothing is added up: the bundle copied these
+ * strings from the feed's cell, and the protocol page has the rest.
+ */
+export const FeedBriefBody = ({
+  feed,
+  tone,
+  brief,
+}: {
+  feed: Feed
+  tone: Tone
+  brief?: FeedBrief | undefined
+}) => {
+  if (!brief) {
+    return (
+      <span className={`feed-reading-tone st-${tone}`}>
+        <StatusDot tone={tone} />
+        {TONE_LABELS[tone]}
+      </span>
+    )
+  }
+
+  const parts = feed.status || feed.detailStatus ? brief.details : undefined
+  if (!feed.status && !parts) {
+    return <span className="feed-brief-quote">{brief.summary ?? brief.value}</span>
+  }
+
+  return (
+    <span className="feed-brief">
+      {feed.status ? (
+        <>
+          <span className={`feed-reading-tone st-${tone}`}>
+            <StatusDot tone={tone} />
+            {TONE_LABELS[tone]}
+          </span>
+          <span className="feed-brief-value">{brief.value}</span>
+        </>
+      ) : null}
+      {parts ? (
+        <ul className="feed-brief-parts">
+          {parts.map((part) => {
+            const partTone = detailToneOf(feed, part.value)
+            return (
+              <li key={part.name}>
+                <span>
+                  {partTone ? <StatusDot tone={partTone} /> : null}
+                  {part.name}
+                </span>
+                <b>{part.value}</b>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+      {brief.more ? <small>+{brief.more} more on the page</small> : null}
+    </span>
+  )
+}
+
+/**
+ * One feed’s coloured reading on a version row. Hover quotes why the dot has
+ * its colour, as the feed itself published it; a click opens its section on the
+ * protocol page, where the whole assessment is.
  */
 export const FeedReadingCell = ({
   protocolId,
   feed,
   tone,
+  brief,
 }: {
   protocolId: string
   feed: Feed
   tone: Tone
+  brief?: FeedBrief | undefined
 }) => {
   const href = `/protocol/${protocolId}/risk/${feed.id}`
   const label = `${feed.name}: ${TONE_LABELS[tone]}`
@@ -29,10 +99,7 @@ export const FeedReadingCell = ({
       tip={(close) => (
         <>
           <strong>{feed.name}</strong>
-          <span className={`feed-reading-tone st-${tone}`}>
-            <StatusDot tone={tone} />
-            {TONE_LABELS[tone]}
-          </span>
+          <FeedBriefBody feed={feed} tone={tone} brief={brief} />
           <Link className="feed-reading-link" to={href} onClick={close}>
             Details →
           </Link>

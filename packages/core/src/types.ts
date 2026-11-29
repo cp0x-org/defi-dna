@@ -272,12 +272,30 @@ export interface RunStatus {
 }
 
 /**
+ * The few lines of one feed's cell that the dashboard's hover tip quotes, so
+ * the tip can say why a dot has its colour without loading the protocol file.
+ * Every string is the feed's own, copied as published (the summary cut at a
+ * word, never reworded); nothing here is computed from it.
+ */
+export interface FeedBrief {
+  /** The feed's headline value: its overall reading where it publishes one. */
+  value: string
+  /** The first parts of its assessment, in the feed's order: name and value as published. */
+  details?: Pick<Detail, 'name' | 'value'>[]
+  /** How many parts the feed lists beyond `details`; the protocol page has them all. */
+  more?: number
+  /** The start of the feed's own text about the protocol. */
+  summary?: string
+}
+
+/**
  * One dashboard row, as generated.
  *
- * It carries the TVL figure and, per feed, whether data exists and how the feed
- * itself reads its value. Names and grouping come from the hand-maintained
- * registry, and the values themselves stay on the protocol page: feeds assess
- * different things on different scales, so a row never puts them side by side.
+ * It carries the TVL figure and, per feed, whether data exists, how the feed
+ * itself reads its value and a short quote of what it published (`briefs`).
+ * Names and grouping come from the hand-maintained registry. Feeds assess
+ * different things on different scales, so a row never puts them side by side:
+ * each brief stays under its own feed.
  */
 export interface IndexRow {
   id: string
@@ -290,6 +308,12 @@ export interface IndexRow {
    * Older bundles have no field at all; read that as "no reading".
    */
   readings?: Record<string, Reading>
+  /**
+   * feed id -> a short quote of the feed's cell, for the hover tip. Absent for
+   * a feed with no data. Older bundles have no field at all; read that as
+   * "nothing to quote" and show the tip without it.
+   */
+  briefs?: Record<string, FeedBrief>
 }
 
 /** data/index.json — one request, everything the dashboard needs at runtime. */

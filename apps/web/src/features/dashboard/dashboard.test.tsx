@@ -34,6 +34,7 @@ const row: Row = {
   },
   feeds: { [feedId]: true },
   tones: { [feedId]: 'inf' },
+  briefs: {},
   incidents: null,
   changes: [change],
 }
