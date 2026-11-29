@@ -7,7 +7,7 @@ registered anywhere.
 adapters/
   feeds/_template/            copy this to start a new feed
   feeds/feed-output.schema.json   the shape every feed produces
-  ../schemas/protocol-record.schema.json   the generated JSON and all extra types
+  ../schemas/protocol-record.schema.json   the generated JSON and every block type
   feeds/<id>/      feed.json + mapping.json + index.ts     one dashboard column
   metrics/<id>/    metric.json + mapping.json + index.ts   a measured quantity
 ```
@@ -124,19 +124,30 @@ export default adapter
 The full shape, with every field described, is
 [`feeds/feed-output.schema.json`](feeds/feed-output.schema.json). The runner
 checks every result against it before storing it, so a `value` that is not a
-string, an `ok` without a `url` or an unknown key in `extra` is reported as a
+string, an `ok` without a `url` or a block of an unknown type is reported as a
 failed read rather than published.
-The complete generated JSON, including metrics and every supported `extra` field,
+The complete generated JSON, including metrics and every block type,
 is defined in [`schemas/protocol-record.schema.json`](../schemas/protocol-record.schema.json).
-`extra` is structured rather than an arbitrary copy of the source response, and
-its fields are _shapes_, not feed names: `facts` (name/value pairs about the
-record: "Vaults listed: 197", "Risk level: medium"), `reviews` (one per
-deployment the source files separately), `findings` (with the source's own
-severity and category), `vaults` (a table), `incidents`, `components` (what a
-TVL figure sums) and `text` (source-supplied paragraphs). Each shape has one
-protocol page component and appears only when the field exists in the JSON, so
-a new feed picks from the list and needs no frontend work. Only a genuinely new
-shape needs a TypeScript type, a schema entry and a component.
+What a feed publishes beyond the headline goes into `blocks`: a list of typed
+blocks the protocol page draws in the order the adapter gives them. A block is
+a _shape_, not a feed name, so a new feed picks from the list and needs no
+frontend work:
+
+| `type`     | Holds                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `facts`    | name/value pairs in the source's terms: "Vaults listed: 197", "Risk level: medium"                                           |
+| `text`     | paragraphs the source supplied, for what has no more specific shape                                                          |
+| `findings` | findings with the source's own severity and category                                                                         |
+| `table`    | rows under columns; a column may format dollars (`usd`), link a name (`href`) or draw a bar (`bar`) against the feed's `max` |
+| `bars`     | a distribution the source publishes, as neutral bars; `scale` says in the source's words what they measure                   |
+
+Every block may carry a `title` and a `note` (scope or provenance, never our
+reading). A `max` is the top of the feed's own scale and is set only when the
+feed publishes one; without it bars are drawn against the largest value, and
+a value above a stated `max` is rejected. A table column the feed filled for no
+row is left out of the page. Cap lists at 100 entries. Only a genuinely new
+shape needs a TypeScript type, a schema entry and a component. Metrics keep
+their own `extra` (`facts`, `incidents`, `components`, `bodies`, `text`).
 
 Rules the runner applies to what you return:
 

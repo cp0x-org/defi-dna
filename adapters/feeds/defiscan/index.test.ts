@@ -344,7 +344,6 @@ describe('assess', () => {
         (block) => block.type === 'text' && block.title === 'Reviews read for this protocol',
       ),
     ).toBe(false)
-    expect(result.extra).toBeUndefined()
   })
 })
 

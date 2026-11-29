@@ -1,9 +1,56 @@
 import { useState } from 'react'
-import type { BarsBlock, FeedBlock, TableBlock, TableCell, TableColumn } from '@defi-dna/data'
+import type {
+  BarsBlock,
+  FactsBlock,
+  FeedBlock,
+  FindingsBlock,
+  TableBlock,
+  TableCell,
+  TableColumn,
+} from '@defi-dna/data'
 import { formatUsd } from '../../../shared/lib/view.ts'
+import { IconChevron } from '../../../shared/ui/Icons.tsx'
 import { Block, ExternalLink } from '../../../shared/ui/UI.tsx'
-import { FactsExtra, FindingsExtra } from '../extra/FeedExtras.tsx'
 import { TextExtra } from '../extra/TextExtra.tsx'
+
+/** Name/value facts about the record, in the feed's own terms. */
+const FactsView = ({ block, feedName }: { block: FactsBlock; feedName: string }) => (
+  <Block>
+    <h4 className="b-title">{block.title ?? `As filed by ${feedName}`}</h4>
+    {block.note ? <p className="b-note">{block.note}</p> : null}
+    <div className="b-metrics">
+      {block.items.map((fact) => (
+        <div className="b-metric" key={fact.name}>
+          <span>{fact.name}</span>
+          <b>{fact.value}</b>
+        </div>
+      ))}
+    </div>
+  </Block>
+)
+
+/** Findings with the feed's own severity and category; the description opens on demand. */
+const FindingsView = ({ block, feedName }: { block: FindingsBlock; feedName: string }) => (
+  <Block>
+    <h4 className="b-title">{block.title ?? `Findings reported by ${feedName}`}</h4>
+    <p className="b-note">
+      {block.note ?? 'Published by the feed with its own severity; they may span several networks.'}
+    </p>
+    <div className="b-finds">
+      {block.items.map((finding, index) => (
+        <details className="b-find" key={`${finding.title}-${index}`}>
+          <summary>
+            {finding.severity ? <span className="sev">{finding.severity}</span> : null}
+            <b>{finding.title}</b>
+            {finding.category ? <span className="fstatus">{finding.category}</span> : null}
+            <IconChevron />
+          </summary>
+          <p>{finding.description ?? 'See the original assessment for details.'}</p>
+        </details>
+      ))}
+    </div>
+  </Block>
+)
 
 /** Rows shown before a long table folds. */
 const ROWS_SHOWN = 10
@@ -158,25 +205,9 @@ export const FeedBlocks = ({ blocks, feedName }: { blocks?: FeedBlock[]; feedNam
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'facts':
-            return (
-              <FactsExtra
-                key={index}
-                facts={block.items}
-                feedName={feedName}
-                title={block.title}
-                note={block.note}
-              />
-            )
+            return <FactsView key={index} block={block} feedName={feedName} />
           case 'findings':
-            return (
-              <FindingsExtra
-                key={index}
-                findings={block.items}
-                feedName={feedName}
-                title={block.title}
-                note={block.note}
-              />
-            )
+            return <FindingsView key={index} block={block} feedName={feedName} />
           case 'text':
             return (
               <Block key={index}>

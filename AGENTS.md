@@ -101,13 +101,16 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
   dashboard's dot or `readings`.
 - Shape of what `collect()` returns: `adapters/feeds/feed-output.schema.json`.
   The runner validates every result against the schema before storing it.
-  `extra` holds only the shapes in `ExtraData` (`packages/core/src/types.ts`):
-  `facts`, `reviews`, `findings`, `vaults`, `incidents`, `components`, `text`.
-  Pick from them; only a genuinely new shape needs a type, a schema entry and
-  a component. When nothing fits, use `extra.text`.
-- Cap lists you put into `extra` (100 vaults is the current cap); a protocol
-  record should stay well under ~200 KB. A new `extra` shape is not visible
-  on the page until it has a component.
+  A feed's data beyond the headline is `blocks`, typed blocks the page draws in
+  order (`FeedBlock`, `packages/core/src/types.ts`): `facts`, `text`,
+  `findings`, `table`, `bars`. Pick from them; only a genuinely new shape needs
+  a type, a schema entry and a component. When nothing fits, use a `text` block.
+  A bar is drawn against a `max` only when the feed publishes its scale
+  (a score out of 100); otherwise against the largest value in the block or
+  column. Never set a scale of our own.
+- Cap lists you put into `blocks` (100 entries is the current cap); a protocol
+  record should stay well under ~200 KB. A new block type is not visible on the
+  page until it has a component. Metrics keep their own `extra` (`MetricExtra`).
 - Tests sit next to the code as `*.test.ts` / `*.test.tsx` (vitest, node
   environment, `renderToStaticMarkup` for components). An adapter test runs the
   adapter through `fakeContext` (`@defi-dna/core/testing`) over `fixtures/`
@@ -138,7 +141,7 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
   curation with a date and a link.
 - Do not change `CHARTER.md` section 1.
 - Do not show raw data in the interface: no "Raw record" dropdown, no `<pre>`
-  or `JSON.stringify` dump of a record, a cell or `extra`. The stored JSON is
+  or `JSON.stringify` dump of a record, a cell or a block. The stored JSON is
   public in git (`cp0x-org/defi-dna-data`, charter §2); the page renders it
   through components only.
 

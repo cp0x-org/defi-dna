@@ -38,7 +38,6 @@ describe('assess', () => {
       updatedAt: '2026-10-07',
       url: 'https://defiscoring.com/protocols/lido',
     })
-    expect(result.extra).toBeUndefined()
     expect(result.details).toEqual([
       { name: 'Trust', value: '50', description: 'audit_count: 2' },
       { name: 'Liveness', value: '85', description: 'tvl_change_7d_pct: -5.91' },

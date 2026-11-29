@@ -10,7 +10,7 @@ import type { FeedBlock } from './types.ts'
  * invalid output counts as a failed read: the previous value is kept and the
  * run reports the problem. TypeScript catches most shape errors at compile
  * time; the schema adds what types cannot say — `ok` needs a `url`, strings
- * are not empty, `extra` holds only known shapes.
+ * are not empty, `blocks` holds only known shapes.
  */
 const record = JSON.parse(
   readFileSync(path.join(paths.root, 'schemas', 'protocol-record.schema.json'), 'utf8'),

@@ -42,7 +42,6 @@ describe('assess', () => {
         'sparklend, weighted by their 30-day average TVL ($3.87B in all). Weight in the score: 0.4. ' +
         'Vaults by band: A 4, B 2, C 3, D 0, F 0.',
     )
-    expect(result.extra).toBeUndefined()
     expect(blockOf(result, 'facts')).toBeUndefined()
     expect(result.updatedAt).toBe('2026-10-11')
     // pigi's API answers only with a key, so the card links the rating's public documentation.

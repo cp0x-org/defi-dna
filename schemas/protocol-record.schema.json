@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/cp0x-org/defi-dna/main/schemas/protocol-record.schema.json",
   "title": "defidna protocol record",
-  "description": "Generated data/protocols/<id>.json: what every feed published about one protocol. Changes only when a feed's content does; measured quantities live in metrics.json. Each optional extra field has a defined shape and a dedicated frontend view.",
+  "description": "Generated data/protocols/<id>.json: what every feed published about one protocol. Changes only when a feed's content does; measured quantities live in metrics.json. A feed's data is a list of typed blocks, each drawn by the frontend component for its type; a metric may add the shapes of `metricExtra`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocolId", "feeds"],
@@ -61,9 +61,6 @@
         "note": {
           "type": "string"
         },
-        "extra": {
-          "$ref": "#/definitions/extra"
-        },
         "blocks": {
           "description": "The feed's data in the shapes the protocol page draws, in the order it shows them.",
           "type": "array",
@@ -95,7 +92,7 @@
           "type": "string"
         },
         "extra": {
-          "$ref": "#/definitions/extra"
+          "$ref": "#/definitions/metricExtra"
         },
         "fetchedAt": {
           "description": "When we read it. Refreshed on every run.",
@@ -254,8 +251,8 @@
         }
       }
     },
-    "extra": {
-      "description": "Structured data beyond the headline, in the shapes the protocol page renders. Unknown keys are invalid; a new shape needs a schema entry, a TypeScript type and a component.",
+    "metricExtra": {
+      "description": "What a metric adds beyond its number, in the shapes the protocol page renders. Unknown keys are invalid; a new shape needs a schema entry, a TypeScript type and a component.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -264,27 +261,6 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/detail"
-          }
-        },
-        "reviews": {
-          "description": "Reviews the source files separately under this row, one deployment each.",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/review"
-          }
-        },
-        "findings": {
-          "description": "Findings the source reports, with its own severity and category.",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/finding"
-          }
-        },
-        "vaults": {
-          "description": "Individually rated vaults, largest first.",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/vault"
           }
         },
         "incidents": {
@@ -347,31 +323,6 @@
         }
       ]
     },
-    "review": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["file", "stage", "risks", "date", "url"],
-      "properties": {
-        "file": {
-          "type": "string"
-        },
-        "stage": {
-          "type": "string"
-        },
-        "risks": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "date": {
-          "type": ["string", "null"]
-        },
-        "url": {
-          "type": "string"
-        }
-      }
-    },
     "finding": {
       "type": "object",
       "additionalProperties": false,
@@ -388,37 +339,6 @@
         },
         "description": {
           "type": ["string", "null"]
-        }
-      }
-    },
-    "vault": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["name", "version", "curator", "tier", "score", "tvlUsd", "scoredAt", "url"],
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "version": {
-          "type": ["string", "null"]
-        },
-        "curator": {
-          "type": ["string", "null"]
-        },
-        "tier": {
-          "type": ["string", "null"]
-        },
-        "score": {
-          "type": ["number", "null"]
-        },
-        "tvlUsd": {
-          "type": ["number", "null"]
-        },
-        "scoredAt": {
-          "type": ["string", "null"]
-        },
-        "url": {
-          "type": "string"
         }
       }
     },

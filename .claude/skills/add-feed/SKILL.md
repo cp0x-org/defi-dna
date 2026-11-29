@@ -75,7 +75,7 @@ const adapter: FeedAdapter<Map<string, Entry[]>> = {
     if (mapped.length === 0) return null           // not covered → grey cell
     // listed but no published value → { url, note } without value → also grey, with the reason
     // could not read the source → throw            → error, previous value kept
-    return { value, summary?, details?, updatedAt?, url, note?, extra? }
+    return { value, summary?, details?, updatedAt?, url, note?, blocks? }
   },
 }
 export default adapter
@@ -93,23 +93,26 @@ Rules for the returned object:
 - `url`: the feed's page for this protocol, where a reader checks the value.
 - `note`: what the data covers and what was left out (counts, versions, shut-down
   vaults). Facts about coverage, never a judgement.
-- `extra`: only the shapes in `ExtraData` (`types.ts`) and
-  `schemas/protocol-record.schema.json`: `facts` (name/value pairs about the
-  record), `reviews`, `findings`, `vaults`, `incidents`, `components`, `text`.
-  Pick from these; a new feed needs no frontend work. Cap arrays (100 vaults).
-  If nothing fits, use `extra.text`; only a genuinely new shape needs a type,
-  a schema entry and a component in `apps/web/src/features/protocol/extra/`.
+- `blocks`: typed blocks the page draws in order, only the types in
+  `FeedBlock` (`types.ts`) and `schemas/protocol-record.schema.json`: `facts`
+  (name/value pairs about the record), `text`, `findings`, `table` (a column may
+  be `usd` or a `bar`), `bars`. Pick from these; a new feed needs no frontend
+  work. Cap lists at 100 entries. Set a bar's `max` only to the feed's own
+  published scale. If nothing fits, use a `text` block; only a genuinely new
+  shape needs a type, a schema entry and a component in
+  `apps/web/src/features/protocol/blocks/`.
 - Network only through `ctx`. Declare a key in `secrets`, read it from
   `process.env.<NAME>` inside `prepare()`, and pass tokens via the `headers`
   function of `getJson` so a cached or `--offline` read never needs it. An
   online run without the key skips the feed with one line. See
   `adapters/feeds/pigi/index.ts`.
-- The protocol page renders `extra` through its components only. There is no
+- The protocol page renders `blocks` through its components only. There is no
   raw-record view and none may be added: the stored JSON is public in git. A
   new shape stays invisible until it has a component.
 
 Metric adapters (`adapters/metrics/<id>/`): same shape, `metric.json` instead of
-`feed.json`, `collect()` returns `{ value: number | null, url?, note?, extra? }`.
+`feed.json`, `collect()` returns `{ value: number | null, url?, note?, extra? }`
+(`extra` is the metric's own: `facts`, `incidents`, `components`, `bodies`, `text`).
 
 ## 4. Run it
 
@@ -136,7 +139,7 @@ naming the field.
   for `postJson`, `null` for a 404), plus the mapping the test needs. Call
   `adapter.prepare!(ctx)` once, then `adapter.collect({ protocol, ctx, prepared })`
   for three cases: covered (`value`, `details` order, `updatedAt`, `url`,
-  `extra`); listed but without a value (`note`, no `value`); not mapped
+  `blocks`); listed but without a value (`note`, no `value`); not mapped
   (`null`). `ctx.requests` shows what was fetched. A key exchange runs too:
   `vi.stubEnv('<ID>_API_KEY', 'test')` and serve `POST <token url>`.
 - `adapters/feeds/_template/index.test.ts` is the example to copy. Run `npm test`.

@@ -32,7 +32,6 @@ describe('philidor', () => {
       ['Steakhouse USDT', 'Prime 8.84'],
       ['Steakhouse USDC', 'Core 7.90'],
     ])
-    expect(result?.extra).toBeUndefined()
     expect(result?.blocks?.map((block) => block.type)).toEqual(['facts', 'table'])
     expect(result?.blocks?.[0]).toMatchObject({
       items: expect.arrayContaining([{ name: 'Versions', value: 'v1, v2' }]),

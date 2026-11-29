@@ -11,7 +11,10 @@ describe('validateFeedData', () => {
         value: 'Stage 1',
         details: [{ name: 'Chain', value: 'L' }],
         url: 'https://example.com/p',
-        extra: { facts: [{ name: 'Listed', value: '3' }], text: ['A note.'] },
+        blocks: [
+          { type: 'facts', items: [{ name: 'Listed', value: '3' }] },
+          { type: 'text', paragraphs: ['A note.'] },
+        ],
         since,
       }),
     ).toBeNull()
@@ -24,8 +27,9 @@ describe('validateFeedData', () => {
     expect(validateFeedData({ status: 'ok', value: 42, url: 'https://x', since })).toContain(
       'string',
     )
+    // `extra` was retired with the blocks: a cell that still carries it is not a cell.
     expect(
-      validateFeedData({ status: 'ok', value: 'x', url: 'https://x', since, extra: { score: 1 } }),
+      validateFeedData({ status: 'ok', value: 'x', url: 'https://x', since, extra: { facts: [] } }),
     ).toContain('additional properties')
     expect(validateFeedData({ status: 'ok', value: 'x', url: 'https://x' })).toContain('since')
   })

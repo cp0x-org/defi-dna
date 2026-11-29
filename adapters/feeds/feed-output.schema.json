@@ -46,10 +46,6 @@
       "description": "What the data covers, or why there is none. A fact about coverage, never a judgement about the protocol.",
       "type": "string"
     },
-    "extra": {
-      "description": "Optional structured data, each recognized type rendered by its own frontend component.",
-      "$ref": "../../schemas/protocol-record.schema.json#/definitions/extra"
-    },
     "blocks": {
       "description": "The feed's data in the shapes the protocol page draws, in the order it shows them: facts, text, findings, table, bars. Each block is drawn by the component for its `type`.",
       "type": "array",

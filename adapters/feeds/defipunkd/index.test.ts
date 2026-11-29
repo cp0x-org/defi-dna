@@ -81,7 +81,6 @@ describe('defipunkd adapter', () => {
         ],
       },
     ])
-    expect(result?.extra).toBeUndefined()
     expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
     expect(ctx.requests).toEqual([INDEX, `${API}/protocol/aave-v3.json`])
   })

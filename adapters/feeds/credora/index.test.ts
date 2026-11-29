@@ -55,7 +55,6 @@ describe('credora adapter', () => {
       'Curated by 0x9E33faAE38ff641094fa68c65c2cE600b3410585 · indicative rating · ' +
         'Published 2026-10-15',
     )
-    expect(morpho?.extra).toBeUndefined()
     expect(morpho?.blocks?.map((block) => block.type)).toEqual(['facts', 'table'])
     expect(blockOf(morpho, 'facts')).toEqual({
       type: 'facts',

@@ -2,7 +2,7 @@ import {
   formatUsd,
   type BarItem,
   type Detail,
-  type ExtraFinding,
+  type Finding,
   type FeedAdapter,
   type FeedBlock,
   type FeedResult,
@@ -138,7 +138,7 @@ export interface AssessedReview {
   headline: string
   summary?: string
   details: Detail[]
-  findings: ExtraFinding[]
+  findings: Finding[]
   /** What the protocol page draws below the breakdown, in page order. */
   blocks: FeedBlock[]
   updatedAt?: string
@@ -171,7 +171,7 @@ const spanOf = (seconds: number): string => {
   return `${seconds}s`
 }
 
-const finding = (severity: string, title: string, description: string): ExtraFinding => ({
+const finding = (severity: string, title: string, description: string): Finding => ({
   title,
   severity,
   category: null,
@@ -184,10 +184,10 @@ const finding = (severity: string, title: string, description: string): ExtraFin
  * JSON. Each rule is one of the page's six; none is ours. A review that lacks
  * the fields a rule reads simply yields no finding from it.
  */
-export const findingsOf = (review: CompiledReview): ExtraFinding[] => {
+export const findingsOf = (review: CompiledReview): Finding[] => {
   const admins = review.admins ?? []
   const totals = review.totals ?? {}
-  const found: (ExtraFinding | null)[] = []
+  const found: (Finding | null)[] = []
 
   // Immutability: no admin with permissioned access at all, else every contract immutable code.
   const ownCode = (review.contracts ?? []).filter(
@@ -279,10 +279,7 @@ export const findingsOf = (review: CompiledReview): ExtraFinding[] => {
 }
 
 /** How many of the functions that can reach funds carry a mitigation, and of what kinds. */
-const mitigationsOf = (
-  admins: ReviewAdmin[],
-  dependencies: ReviewDependency[],
-): ExtraFinding | null => {
+const mitigationsOf = (admins: ReviewAdmin[], dependencies: ReviewDependency[]): Finding | null => {
   const all: ReviewMitigation[] = []
   let total = 0
   let mitigated = 0
@@ -346,7 +343,7 @@ const mitigationsOf = (
  * the review carries no finding at all.
  */
 export const headlineOf = (
-  findings: ExtraFinding[],
+  findings: Finding[],
   totals: ReviewTotals | undefined,
 ): string | null => {
   const flagged = findings.filter(

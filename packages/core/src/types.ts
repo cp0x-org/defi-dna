@@ -103,15 +103,8 @@ export interface Detail {
   description?: string
 }
 
-export interface ExtraReview {
-  file: string
-  stage: string
-  risks: string[]
-  date: string | null
-  url: string
-}
-
-export interface ExtraFinding {
+/** A finding a feed reports, with its own severity and category. */
+export interface Finding {
   title: string
   severity: string | null
   category: string | null
@@ -135,17 +128,6 @@ export interface ExtraGovernanceBody {
   signers?: number
 }
 
-export interface ExtraVault {
-  name: string
-  version: string | null
-  curator: string | null
-  tier: string | null
-  score: number | null
-  tvlUsd: number | null
-  scoredAt: string | null
-  url: string
-}
-
 export interface ExtraIncident {
   date: string
   name: string
@@ -163,25 +145,18 @@ export interface ExtraTvlComponent {
 }
 
 /**
- * Structured data beyond the headline, in the shapes the protocol page can
- * render. The shapes are generic — a list of facts, a table of vaults — so a
- * new feed picks from them; only a genuinely new shape needs a new type here,
- * a schema entry and a component.
+ * What a metric adds beyond its number, in the shapes the protocol page can
+ * render. Only metrics carry it: a feed's data goes into `blocks`. A new shape
+ * needs a type here, a schema entry and a component.
  */
-export interface ExtraData {
-  /** Facts about the record in the source's own terms: "Vaults listed: 197", "Risk level: medium". */
+export interface MetricExtra {
+  /** Facts about the record in the source's own terms: "Timelock delay: 2 days". */
   facts?: Detail[]
-  /** Reviews the source files separately under this row, one deployment each. */
-  reviews?: ExtraReview[]
-  /** Findings the source reports, with its own severity and category. */
-  findings?: ExtraFinding[]
-  /** Individually rated vaults, largest first. */
-  vaults?: ExtraVault[]
   incidents?: ExtraIncident[]
   components?: ExtraTvlComponent[]
   /** Who decides, as the governance metric read it: token votes, multisigs with their thresholds, single keys. */
   bodies?: ExtraGovernanceBody[]
-  /** Optional feed- or metric-supplied paragraphs; never synthesized by us. */
+  /** Optional source-supplied paragraphs; never synthesized by us. */
   text?: string[]
 }
 
@@ -237,7 +212,7 @@ export interface TextBlock extends BlockBase {
 /** Findings the feed reports, with its own severity and category. */
 export interface FindingsBlock extends BlockBase {
   type: 'findings'
-  items: ExtraFinding[]
+  items: Finding[]
 }
 
 /** Rows the feed publishes in a table: vaults, audits, admins. */
@@ -264,8 +239,7 @@ export interface BarsBlock extends BlockBase {
 /**
  * One block of a feed's own data on the protocol page, drawn by the component
  * for its `type`. A new way to show data is a new member here, a definition in
- * schemas/protocol-record.schema.json and one component — never a field on an
- * adapter's `extra`.
+ * schemas/protocol-record.schema.json and one component.
  */
 export type FeedBlock = FactsBlock | TextBlock | FindingsBlock | TableBlock | BarsBlock
 
@@ -286,8 +260,6 @@ export interface FeedResult {
   url?: string
   /** What the data covers, or why there is none. */
   note?: string
-  /** Structured optional fields, defined in schemas/protocol-record.schema.json. */
-  extra?: ExtraData
   /** The feed's data in the shapes the protocol page draws, in the order it shows them. */
   blocks?: FeedBlock[]
 }
@@ -310,7 +282,7 @@ export interface MetricResult {
   updatedAt?: string
   url?: string
   note?: string
-  extra?: ExtraData
+  extra?: MetricExtra
 }
 
 export interface MetricData extends MetricResult {
