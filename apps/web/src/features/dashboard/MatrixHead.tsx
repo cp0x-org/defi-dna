@@ -108,9 +108,6 @@ export const MatrixHead = ({
             <Info label="Incidents">Incidents recorded by DefiLlama for this version.</Info>
           </th>
         ) : null}
-        <th>
-          <span className="sr-only">Open</span>
-        </th>
       </tr>
     </thead>
   )

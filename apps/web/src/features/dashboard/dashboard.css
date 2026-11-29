@@ -412,15 +412,6 @@ button.hit:hover {
   color: var(--muted);
   font-weight: 400;
 }
-.grid .go {
-  color: var(--faint);
-  width: 28px;
-  text-align: center;
-}
-.grid tr:hover .go {
-  color: var(--accent);
-}
-
 .empty {
   padding: 48px 20px;
   text-align: center;

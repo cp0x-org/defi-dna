@@ -110,9 +110,6 @@ export const VersionRow = ({
           )}
         </td>
       ) : null}
-      <td className="go" aria-hidden="true">
-        →
-      </td>
     </tr>
   )
 }

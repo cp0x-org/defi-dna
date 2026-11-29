@@ -41,7 +41,6 @@ export const GroupRow = ({
       {show('governance') ? <td /> : null}
       {show('coverage') ? feeds.map((feed) => <td key={feed.id} className="feed-col" />) : null}
       {show('incidents') ? <td /> : null}
-      <td />
     </tr>
   )
 }

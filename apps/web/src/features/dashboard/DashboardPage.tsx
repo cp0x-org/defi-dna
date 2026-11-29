@@ -212,7 +212,7 @@ export const DashboardPage = ({
             <dd>{groupRows(rows).length}</dd>
           </div>
           <div>
-            <dt>Risk feeds covered</dt>
+            <dt>Risk feeds</dt>
             <dd>{feeds.length}</dd>
           </div>
           <div>
