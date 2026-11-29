@@ -29,11 +29,23 @@ export const TvlComponentsExtra = ({ components }: { components?: ExtraTvlCompon
     </section>
   ) : null
 
-export const IncidentsExtra = ({ incidents }: { incidents?: ExtraIncident[] }) =>
+/**
+ * One source's incident list, as that source publishes it. Another source's
+ * list is another table: the same event in two sources stays two rows, each
+ * with its own figure.
+ */
+export const IncidentsExtra = ({
+  incidents,
+  sourceName,
+}: {
+  incidents?: ExtraIncident[]
+  /** The source's short name: "DefiLlama", "DeFiHackLabs". */
+  sourceName: string
+}) =>
   Array.isArray(incidents) ? (
     <div className="tscroll">
       <table className="tbl">
-        <caption className="sr-only">Incident history recorded by DefiLlama</caption>
+        <caption className="sr-only">Incident history recorded by {sourceName}</caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
@@ -51,13 +63,20 @@ export const IncidentsExtra = ({ incidents }: { incidents?: ExtraIncident[] }) =
         </thead>
         <tbody>
           {incidents.length > 0 ? (
-            incidents.map((incident) => (
-              <tr key={`${incident.date}-${incident.name}`}>
+            incidents.map((incident, k) => (
+              <tr key={incident.id ?? `${incident.date}-${incident.name}-${k}`}>
                 <td className="mono">{incident.date}</td>
                 <td>{incident.name}</td>
-                <td className="num mono">{formatUsd(incident.amountUsd) ?? '—'}</td>
-                <td>{incident.classification}</td>
-                <td className="muted">{incident.technique}</td>
+                <td className="num mono">
+                  {formatUsd(incident.amountUsd) ?? '—'}
+                  {incident.lossText ? (
+                    <small className="loss-text" title="The loss as the source wrote it">
+                      {incident.lossText}
+                    </small>
+                  ) : null}
+                </td>
+                <td>{incident.classification || '—'}</td>
+                <td className="muted">{incident.technique || '—'}</td>
                 <td className="num mono">{formatUsd(incident.returnedFunds) ?? '—'}</td>
                 <td>
                   {incident.source ? (
@@ -71,7 +90,7 @@ export const IncidentsExtra = ({ incidents }: { incidents?: ExtraIncident[] }) =
           ) : (
             <tr>
               <td colSpan={7} className="muted wrap">
-                DefiLlama records no incident against this protocol id.
+                {sourceName} lists no incident against this protocol version.
               </td>
             </tr>
           )}

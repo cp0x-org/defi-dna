@@ -12,7 +12,7 @@ export const SORTS = {
   'tvl-asc': 'TVL · low to high',
   'name-asc': 'Name · A–Z',
   'coverage-desc': 'Feed coverage · most first',
-  'incidents-desc': 'Incidents · most first',
+  'incidents-desc': 'DefiLlama incidents · most first',
 } as const
 export type SortKey = keyof typeof SORTS
 

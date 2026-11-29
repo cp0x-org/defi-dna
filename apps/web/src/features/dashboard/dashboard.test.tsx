@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { feeds } from '../../shared/lib/registry.ts'
 import type { Row } from './rows.ts'
+import { EMPTY_QUERY } from './matrix.ts'
+import { MatrixHead } from './MatrixHead.tsx'
 import { PopCard } from './PopCard.tsx'
 import { VersionRow } from './VersionRow.tsx'
 
@@ -134,5 +136,16 @@ describe('dashboard rows and cards', () => {
       </MemoryRouter>,
     )
     expect(html).toContain('href="/protocol/curve/governance#incidents"')
+  })
+})
+
+describe('the incidents column', () => {
+  it('names the one source it counts', () => {
+    const html = renderToStaticMarkup(
+      <table>
+        <MatrixHead query={EMPTY_QUERY} onSort={() => {}} show={() => true} />
+      </table>,
+    )
+    expect(html).toContain('Incidents (DefiLlama)')
   })
 })

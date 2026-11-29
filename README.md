@@ -139,6 +139,13 @@ listed in `adapters/metrics/governance/systems.json`, so each figure can be
 repeated on Etherscan. A feed with no data for a protocol is
 distinct from a collection error; a failed refresh retains the previous value.
 
+Incident lists come from DefiLlama and from
+[DeFiHackLabs](https://github.com/SunWeb3Sec/DeFiHackLabs) (its README
+files, matched to a protocol version only by the entry names in
+`adapters/metrics/defihacklabs/mapping.json`). The protocol page shows each
+source in its own tab, with its own count and figures; the dashboard counts
+DefiLlama's list only. Incident lists are never merged or added together.
+
 To add a feed, copy `adapters/feeds/_template/`, provide its metadata and
 protocol mapping, then implement `collect()` in `index.ts`. See the
 [adapter guide](adapters/README.md) and
@@ -151,3 +158,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the
 
 Licensed under [AGPL-3.0-only](LICENSE). Assessments quoted from third-party
 feeds remain their providers' content and retain attribution and source links.
+The incident data taken from DeFiHackLabs (date, name, label, loss and
+reference link of each entry; no proof-of-concept code) is SunWeb3Sec's work,
+licensed under the
+[Apache License 2.0](https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/LICENSE).

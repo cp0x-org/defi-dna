@@ -1,5 +1,6 @@
 {
   "id": "incidents",
   "name": "DefiLlama · Incident history",
-  "homepage": "https://defillama.com/hacks"
+  "homepage": "https://defillama.com/hacks",
+  "kind": "incidents"
 }
