@@ -3,7 +3,6 @@
   "pending": {
     "20240828 AAVE": "An Aave periphery contract; the source does not say which Aave version.",
     "20241013 MorphoBlue": "A third-party market's oracle on Morpho Blue: the protocol itself or a market created on it?",
-    "Curve LlamaLend": "Is LlamaLend part of the 'curve' row? DefiLlama files it separately (id 4321).",
     "20241107 CoW": "A solver contract: the protocol itself or a third-party solver?",
     "20220322 CompoundTUSDSweepTokenBypass": "No loss recorded; reported as an integration issue. Incident or disclosed vulnerability?",
     "yETH": "Is Yearn's yETH part of the 'yearn' row? DefiLlama files it separately (Yearn Ether, id 3973).",

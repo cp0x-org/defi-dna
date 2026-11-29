@@ -1,8 +1,8 @@
 {
-  "_comment": "Our protocol id -> DeFiHackLabs entries. A value is either an exact entry name as DeFiHackLabs writes it ('BalancerV2': every entry with exactly that name) or 'YYYYMMDD Name' (that one entry), for names that could later match another version or a fork. Exact, case-sensitive; nothing is matched by substring or by guess. An entry is listed only when the funds were lost from the protocol's own core contracts, in the version and on the chain the registry row covers, as shown by its own name or by the protocol's official deployment lists (research/incident-phase-1-review.md). Everything else waits in review.json.",
+  "_comment": "Our protocol id -> DeFiHackLabs entries. A value is either an exact entry name as DeFiHackLabs writes it ('BalancerV2': every entry with exactly that name) or 'YYYYMMDD Name' (that one entry), for names that could later match another version or a fork. Exact, case-sensitive; nothing is matched by substring or by guess. An entry is listed only when the funds were lost from the protocol's own core contracts, in the version and on the chain the registry row covers, as shown by its own name or by the protocol's official deployment lists (research/incident-phase-1-review.md). '20260302 Curve LlamaLend' is on 'curve' by the team's decision of 2026-11-30 (LlamaLend belongs to the row; DefiLlama files it apart). Everything else waits in review.json.",
   "balancer-v2": ["20230827 Balancer", "BalancerV2"],
   "compound-v2": ["20240223 CompoundUni"],
-  "curve": ["20230730 Curve"],
+  "curve": ["20230730 Curve", "20260302 Curve LlamaLend"],
   "oneinch": ["1inch FusionV1 Settlement"],
   "zerox": ["ZeroExSettler"]
 }
