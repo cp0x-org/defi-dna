@@ -240,7 +240,10 @@ table.grid {
 }
 .grid tbody tr.group-row {
   cursor: default;
-  background: var(--subtle);
+}
+/* Push nested names off the parent’s text column so the next top-level row reads as new. */
+.grid tbody tr.version-row .pcell {
+  padding-left: 24px;
 }
 
 .pcell {
@@ -401,14 +404,6 @@ button.hit:hover {
 }
 .feed-reading-link:hover {
   text-decoration: underline;
-}
-.feed-group-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: -6px;
 }
 .evt {
   font-weight: 600;
