@@ -1,3 +1,4 @@
+import { validateFeedData } from '@defi-dna/core'
 import { fakeContext } from '@defi-dna/core/testing'
 import { describe, expect, it } from 'vitest'
 import adapter, { assess } from './index.ts'
@@ -36,14 +37,8 @@ describe('assess', () => {
       summary: 'S = 0.4*Trust + 0.3*Liveness + 0.3*Security',
       updatedAt: '2026-10-07',
       url: 'https://defiscoring.com/protocols/lido',
-      extra: {
-        facts: [
-          { name: 'Score', value: '46' },
-          { name: 'Band', value: 'red' },
-        ],
-        text: ['Not financial advice.'],
-      },
     })
+    expect(result.extra).toBeUndefined()
     expect(result.details).toEqual([
       { name: 'Trust', value: '50', description: 'audit_count: 2' },
       { name: 'Liveness', value: '85', description: 'tvl_change_7d_pct: -5.91' },
@@ -57,6 +52,35 @@ describe('assess', () => {
       'Pillars marked real: false — Security (Source code unavailable).',
     )
     expect(result.note).toContain('Sources named by DeFi Scoring: defillama')
+  })
+
+  it('draws the score and pillars on the feed’s own 0–100 scale, flagging real: false', () => {
+    const result = assess('lido', sample)
+    expect(result.blocks).toEqual([
+      {
+        type: 'bars',
+        title: 'Score and pillars',
+        scale: 'Out of 100: the score and each pillar, as DeFi Scoring publishes them',
+        max: 100,
+        items: [
+          { label: 'Score', value: 46, display: '46 · red' },
+          { label: 'Trust', value: 50, display: '50' },
+          { label: 'Liveness', value: 85, display: '85' },
+          { label: 'Security', value: 0, display: '0 · real: false' },
+        ],
+      },
+      { type: 'text', title: 'Disclaimer', paragraphs: ['Not financial advice.'] },
+    ])
+    expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
+  })
+
+  it('drops the fixed scale when a value does not fit under 100, rather than clip it', () => {
+    const odd = { ...sample, pillars: { trust: { value: 120 } } }
+    const bars = assess('lido', odd).blocks?.[0]
+    expect(bars).toMatchObject({
+      scale: 'The score and each pillar, as DeFi Scoring publishes them',
+    })
+    expect(bars).not.toHaveProperty('max')
   })
 
   it('reports missing scores as no value, not an error', () => {

@@ -81,8 +81,9 @@ const TableView = ({ block }: { block: TableBlock }) => {
  */
 const BarsView = ({ block }: { block: BarsBlock }) => {
   const [all, setAll] = useState(false)
-  // The scale is the largest bar of the whole block, folded away or not.
-  const max = block.items.reduce((largest, item) => Math.max(largest, item.value), 0)
+  // The feed's own scale when it names one; else the largest bar of the whole
+  // block, folded away or not.
+  const max = block.max ?? block.items.reduce((largest, item) => Math.max(largest, item.value), 0)
   const shown = all ? block.items : block.items.slice(0, ROWS_SHOWN)
   return (
     <Block>

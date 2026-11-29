@@ -680,6 +680,7 @@
   border-left: 2px solid var(--line-strong);
   padding-left: 10px;
   color: var(--ink);
+  text-align: justify;
 }
 .b-score-row {
   display: flex;

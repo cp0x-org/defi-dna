@@ -60,6 +60,22 @@ describe('FeedBlocks', () => {
       expect(render([bars])).not.toMatch(/st-(pos|neu|neg)/)
     })
 
+    it('draws against the feed’s own scale when the block names one', () => {
+      const html = render([
+        {
+          type: 'bars',
+          scale: 'Pillar values out of 100',
+          max: 100,
+          items: [
+            { label: 'Trust', value: 50, display: '50' },
+            { label: 'Liveness', value: 71, display: '71' },
+          ],
+        },
+      ])
+      const widths = [...html.matchAll(/style="width:([\d.]+)%"/g)].map((m) => m[1])
+      expect(widths).toEqual(['50', '71'])
+    })
+
     it('folds a long list to ten bars but keeps the scale of the whole block', () => {
       const items = Array.from({ length: 12 }, (_, index) => ({
         label: `Bar ${index}`,

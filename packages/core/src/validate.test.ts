@@ -85,6 +85,14 @@ describe('validateFeedData blocks', () => {
     ).toContain('oneOf')
   })
 
+  it('takes a fixed scale for the bars, and no bar longer than it', () => {
+    const score = { ...bars, max: 100, items: [{ label: 'Trust', value: 50, display: '50' }] }
+    expect(validateFeedData(cell([score]))).toBeNull()
+    expect(validateFeedData(cell([{ ...score, max: 0 }]))).toContain('oneOf')
+    const over = { ...score, items: [{ label: 'Trust', value: 101, display: '101' }] }
+    expect(validateFeedData(cell([over]))).toContain('above the block')
+  })
+
   it('keeps a table’s rows to the fields its columns name', () => {
     const typo = { ...table, rows: [{ author: 'OpenZeppelin', dat: '2021-11' }] }
     expect(validateFeedData(cell([typo]))).toContain('"dat" is not a column')

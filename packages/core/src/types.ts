@@ -241,11 +241,14 @@ export interface TableBlock extends BlockBase {
 /**
  * A bar chart of what the feed publishes as a distribution. `scale` says what
  * the bars measure in the feed's words; bars are neutral in colour and are
- * never drawn against another block's or another feed's.
+ * never drawn against another block's or another feed's. `max` is the top of
+ * the feed's own scale when it publishes one (a score out of 100); without it
+ * the bars are drawn against the largest one in the block.
  */
 export interface BarsBlock extends BlockBase {
   type: 'bars'
   scale: string
+  max?: number
   items: BarItem[]
 }
 
