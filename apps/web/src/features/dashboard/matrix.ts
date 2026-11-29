@@ -4,21 +4,21 @@ import { dataCount, groupRows, groupTone, type Group, type Row } from './rows.ts
 import { categoryLabel } from '../../shared/lib/view.ts'
 
 /**
- * The orders a visitor can pick. The default is TVL, a measured quantity —
- * never a composite risk ranking. A feed column sorts by that feed’s own
- * reading only; incident counts are facts too. Each column has a primary
- * direction and a reverse on the second click of its header.
+ * Orders available from the column headers. The default is TVL, a measured
+ * quantity — never a composite risk ranking. A feed column sorts by that
+ * feed’s own reading only; incident counts are facts too. Each column has a
+ * primary direction and a reverse on the second click of its header.
  */
-const BASE_SORTS = {
-  'tvl-desc': 'TVL · high to low',
-  'tvl-asc': 'TVL · low to high',
-  'name-asc': 'Name · A–Z',
-  'name-desc': 'Name · Z–A',
-  'incidents-desc': 'Incidents · most first',
-  'incidents-asc': 'Incidents · least first',
-} as const
+const BASE_SORT_KEYS = [
+  'tvl-desc',
+  'tvl-asc',
+  'name-asc',
+  'name-desc',
+  'incidents-desc',
+  'incidents-asc',
+] as const
 
-export type BaseSortKey = keyof typeof BASE_SORTS
+export type BaseSortKey = (typeof BASE_SORT_KEYS)[number]
 export type FeedSortDir = 'desc' | 'asc'
 export type FeedSortKey = `feed-${FeedSortDir}:${string}`
 export type SortKey = BaseSortKey | FeedSortKey
@@ -35,15 +35,10 @@ export const feedIdOfSort = (sort: FeedSortKey): string => sort.slice(sort.index
 export const feedSortDir = (sort: FeedSortKey): FeedSortDir =>
   sort.startsWith('feed-asc:') ? 'asc' : 'desc'
 
-export const SORTS: Record<SortKey, string> = {
-  ...BASE_SORTS,
-  ...Object.fromEntries(
-    feeds.flatMap((feed) => [
-      [feedSortKey(feed.id, 'desc'), `${feed.name} · positive first`],
-      [feedSortKey(feed.id, 'asc'), `${feed.name} · no data first`],
-    ]),
-  ),
-}
+const SORT_KEYS = new Set<string>([
+  ...BASE_SORT_KEYS,
+  ...feeds.flatMap((feed) => [feedSortKey(feed.id, 'desc'), feedSortKey(feed.id, 'asc')]),
+])
 
 export const TVL_MIN = {
   '10m': { label: '> $10M', min: 1e7 },
@@ -86,7 +81,7 @@ const list = (value: string | null): string[] => (value ? value.split(',').filte
 const known = <T extends object>(table: T, key: string): key is Extract<keyof T, string> =>
   Object.hasOwn(table, key)
 
-const isSortKey = (key: string): key is SortKey => Object.hasOwn(SORTS, key)
+const isSortKey = (key: string): key is SortKey => SORT_KEYS.has(key)
 
 /** Unknown or stale values in a shared link fall back to the default instead of emptying the table. */
 export const readQuery = (params: URLSearchParams): MatrixQuery => {

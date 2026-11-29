@@ -3,14 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { IndexBundle } from '@defi-dna/data'
 import { useChangelog, useMetrics } from '../../data/useData.ts'
 import {
-  SORTS,
   filterChips,
   matrixGroups,
   readQuery,
   withoutFilters,
   writeQuery,
   type MatrixQuery,
-  type SortKey,
 } from './matrix.ts'
 import {
   COLUMNS,
@@ -33,7 +31,7 @@ import { MatrixHead } from './MatrixHead.tsx'
 import { PopCard } from './PopCard.tsx'
 import { POP_LABELS, usePopover } from './usePopover.ts'
 import { VersionRow } from './VersionRow.tsx'
-import { IconChevron, IconFilters, IconSearch } from '../../shared/ui/Icons.tsx'
+import { IconFilters, IconSearch } from '../../shared/ui/Icons.tsx'
 import { LoadState } from '../../shared/ui/LoadState.tsx'
 import { Anchored } from '../../shared/ui/UI.tsx'
 
@@ -106,14 +104,11 @@ export const DashboardPage = ({
   const [drawer, setDrawer] = useState(false)
   const [hidden, setHidden] = useState<Set<ColumnKey>>(readHiddenColumns)
   const [columnsMenu, setColumnsMenu] = useState<HTMLElement | null>(null)
-  const [sortMenu, setSortMenu] = useState<HTMLElement | null>(null)
   const columnsCard = useRef<HTMLDivElement | null>(null)
-  const sortCard = useRef<HTMLDivElement | null>(null)
   const search = useRef<HTMLInputElement>(null)
   const { pop, cardRef, target, keepOpen, hideSoon, close } = usePopover(() => {
     setDrawer(false)
     setColumnsMenu(null)
-    setSortMenu(null)
   })
 
   const rows = useMemo(
@@ -151,21 +146,18 @@ export const DashboardPage = ({
     return () => document.removeEventListener('keydown', keys)
   }, [])
 
-  // The column and sort menus close on a click anywhere else.
+  // The columns menu closes on a click anywhere else.
   useEffect(() => {
-    if (!columnsMenu && !sortMenu) return
+    if (!columnsMenu) return
     const outside = (event: PointerEvent) => {
       const node = event.target as Node
-      if (columnsMenu && !columnsMenu.contains(node) && !columnsCard.current?.contains(node)) {
+      if (!columnsMenu.contains(node) && !columnsCard.current?.contains(node)) {
         setColumnsMenu(null)
-      }
-      if (sortMenu && !sortMenu.contains(node) && !sortCard.current?.contains(node)) {
-        setSortMenu(null)
       }
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
-  }, [columnsMenu, sortMenu])
+  }, [columnsMenu])
 
   const show = (key: ColumnKey) => !hidden.has(key)
   const toggleColumn = (key: ColumnKey, shown: boolean) => {
@@ -251,7 +243,6 @@ export const DashboardPage = ({
             aria-controls="filters"
             onClick={() => {
               close()
-              setSortMenu(null)
               setColumnsMenu(null)
               setDrawer(true)
             }}
@@ -260,27 +251,6 @@ export const DashboardPage = ({
             Filters
             {chips.length > 0 ? <span className="badge">{chips.length}</span> : null}
           </button>
-          <div className="sort">
-            <span className="sort-label" id="sort-label">
-              Sort
-            </span>
-            <button
-              className="sort-trigger"
-              type="button"
-              aria-expanded={sortMenu != null}
-              aria-haspopup="listbox"
-              aria-labelledby="sort-label"
-              aria-label="Sort protocols"
-              onClick={(event) => {
-                close()
-                setColumnsMenu(null)
-                setSortMenu(sortMenu ? null : event.currentTarget)
-              }}
-            >
-              <span>{SORTS[query.sort]}</span>
-              <IconChevron />
-            </button>
-          </div>
           <button
             className="btn"
             type="button"
@@ -288,7 +258,6 @@ export const DashboardPage = ({
             aria-haspopup="dialog"
             onClick={(event) => {
               close()
-              setSortMenu(null)
               setColumnsMenu(columnsMenu ? null : event.currentTarget)
             }}
           >
@@ -439,29 +408,6 @@ export const DashboardPage = ({
           </div>
         </div>
       </div>
-
-      {sortMenu ? (
-        <Anchored anchor={sortMenu} label="Sort" cardRef={sortCard}>
-          <ul className="pop-list sort-options" role="listbox" aria-label="Sort protocols">
-            {(Object.keys(SORTS) as SortKey[]).map((key) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={query.sort === key}
-                  className={query.sort === key ? 'on' : undefined}
-                  onClick={() => {
-                    setQuery({ ...query, sort: key })
-                    setSortMenu(null)
-                  }}
-                >
-                  {SORTS[key]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Anchored>
-      ) : null}
 
       {columnsMenu ? (
         <Anchored anchor={columnsMenu} label="Columns" cardRef={columnsCard}>
