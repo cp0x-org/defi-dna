@@ -1,0 +1,47 @@
+{
+  "id": 14706760,
+  "conceptrecid": "14047932",
+  "doi": "10.5281/zenodo.14706760",
+  "doi_url": "https://doi.org/10.5281/zenodo.14706760",
+  "created": "2025-01-20T18:48:34.228915+00:00",
+  "updated": "2025-01-20T18:51:27.296752+00:00",
+  "status": "published",
+  "metadata": {
+    "title": "Mapping the DeFi Crime Landscape: An Evidence-based Picture",
+    "publication_date": "2025-01-20",
+    "creators": [
+      {
+        "name": "Carpentier-Desjardins, Catherine",
+        "affiliation": "Université de Montréal"
+      },
+      {
+        "name": "Paquet-Clouston, Masarah",
+        "affiliation": "Université de Montréal",
+        "orcid": "0000-0001-8275-8445"
+      },
+      {
+        "name": "Kitzler, Stefan",
+        "affiliation": "Complexity Science Hub Vienna (CSH)"
+      },
+      {
+        "name": "Haslhofer, Bernhard",
+        "affiliation": "Complexity Science Hub Vienna",
+        "orcid": "0000-0002-0415-4491"
+      }
+    ],
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "access_right": "open"
+  },
+  "files": [
+    {
+      "key": "Dataset_OpenAccess_JofCyberSec_v2.csv",
+      "size": 1315146,
+      "checksum": "md5:324a91f4c8e23488cd6316362e7280c8",
+      "links": {
+        "self": "https://zenodo.org/api/records/14706760/files/Dataset_OpenAccess_JofCyberSec_v2.csv/content"
+      }
+    }
+  ]
+}

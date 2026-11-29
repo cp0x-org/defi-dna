@@ -146,7 +146,11 @@ files, matched to a protocol version only by the entry names in
 [ack3 H1 2026 DeFi Incident Dataset](https://doi.org/10.5281/zenodo.21906487),
 version 1.0 (a dated release covering incidents from 1 January to 29 June
 2026, matched only by the incident ids in `adapters/metrics/ack3/mapping.json`;
-it is not a live feed). The protocol page shows each
+it is not a live feed), and from the static dataset
+[Mapping the DeFi Crime Landscape](https://doi.org/10.5281/zenodo.14706760),
+version 2 (events from 2013 to 2022, matched only by the record keys in
+`adapters/metrics/defi-crime-landscape/mapping.json`, and only for events its
+authors code as Target). The protocol page shows each
 source in its own tab, with its own count and figures; the dashboard counts
 DefiLlama's list only. Incident lists are never merged or added together.
 
@@ -172,4 +176,11 @@ The incident data taken from the ack3 dataset is: ack3. (2026). _The ack3 H1
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). defidna keeps each
 listed incident's id, date, name, chains, loss estimate, short attack
 description, evidence grade, source count and one source link, and leaves out
-the audit history and descriptions longer than 120 characters.
+the audit history and descriptions longer than 120 characters. The data
+taken from Carpentier-Desjardins, Paquet-Clouston, Kitzler and Haslhofer,
+_Mapping the DeFi Crime Landscape: An Evidence-based Picture_ (dataset,
+version 2), https://doi.org/10.5281/zenodo.14706760, is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). defidna keeps each
+listed event's record key, date, actor, stolen amount, the authors' coding and
+one reference link; it never keeps the aggregators' summaries, which are
+De.Fi's, SlowMist's and ChainSec's text and not covered by that licence.

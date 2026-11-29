@@ -1,0 +1,8 @@
+{
+  "id": "defi-crime-landscape",
+  "name": "DeFi Crime Landscape · 2013–2022 dataset, version 2",
+  "homepage": "https://doi.org/10.5281/zenodo.14706760",
+  "kind": "incidents",
+  "attribution": "Carpentier-Desjardins, C., Paquet-Clouston, M., Kitzler, S., & Haslhofer, B. (2025). Mapping the DeFi Crime Landscape: An Evidence-based Picture (dataset, version 2). Zenodo. https://doi.org/10.5281/zenodo.14706760, licensed under CC BY 4.0. defidna keeps each listed event's record key, date, actor name, stolen amount, the authors' coding (implication of actor, strategy, tactics, categories), the aggregators that list it and one reference link; never the aggregators' summaries or other copied text.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+}

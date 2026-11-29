@@ -1,0 +1,14 @@
+{
+  "_comment": "Read by the adapter for its --verbose log only; nothing here attributes an event. `pending` lists events whose actor names, or looks like it names, a tracked protocol and that are not mapped, with why. A person decides and moves a key to mapping.json.",
+  "pending": {
+    "416": "Compound Finance 2020-11-26, $89M, Target, 'Oracle manipulation': liquidations in Compound v2 markets after DAI traded at $1.30 on Coinbase, the price source of the Open Price Feed. The oracle worked as designed on a market price; incident or market event? Team decision. (ack3 H027, mapped on aave-v3, was a misconfiguration of Aave's own oracle adapter.)",
+    "382": "Reviewed: Yearn Finance 2021-02-04, $11M: the v1 yDAI vault (Yearn's disclosure of 2021-02-04). The 'yearn' row covers v2 and v3 vaults; same reason as DeFiHackLabs 'Yearn YDai'. Do not map.",
+    "469": "Reviewed: Balancer 2020-06-28: Balancer v1 pools (deflationary STA token). The registry tracks v2 and v3. Do not map.",
+    "480": "Reviewed: Uniswap 2020-04-18: Uniswap v1 (imBTC reentrancy). The registry tracks v2, v3 and v4. Do not map.",
+    "16": "Reviewed: Curve Finance 2022-08-09 DNS attack, coded Intermediary: users deceived through Curve's front end, not an exploit of the pools. DefiLlama lists it on 'curve' by its own attribution. Not mapped; a related-incidents candidate.",
+    "429": "Reviewed: Curve Finance 2020-10-11 fake ads, coded Intermediary: Curve's name was imitated. Do not map.",
+    "38": "Reviewed: Uniswap 2022-07-11 scam airdrops, coded Intermediary and version-less: phishing in Uniswap's name. Do not map.",
+    "1050": "Reviewed: 'Yearn' 2020-10-19, coded Perpetrator: a scam presale using the name. Do not map.",
+    "484": "Reviewed: MakerDao 2020-03-12: Maker is not a registry row (Spark is SparkLend, Spark Savings and the Liquidity Layer). Do not map."
+  }
+}

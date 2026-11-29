@@ -76,8 +76,46 @@ describe('IncidentSources', () => {
     expect(incidentSources.map((metric) => metric.id)).toEqual([
       'incidents',
       'ack3',
+      'defi-crime-landscape',
       'defihacklabs',
     ])
+  })
+
+  it('names the static 2013–2022 dataset as such, with its own licence', () => {
+    const crime = incidentSources.find((metric) => metric.id === 'defi-crime-landscape')!
+    const html = render(
+      {
+        'defi-crime-landscape': {
+          ...listed(
+            [
+              incident({
+                id: '398',
+                date: '2021-09-29',
+                name: 'Compound Finance',
+                amountUsd: 80_000_000,
+                classification: 'Contract vulnerability · Logical bug/custom flaw',
+                technique: 'Technical vulnerability',
+                details: [
+                  { name: 'Record key', value: '398' },
+                  { name: 'Implication of actor', value: 'Target' },
+                ],
+              }),
+            ],
+            'A static historical dataset, not a live feed: version 2 of “Mapping the DeFi Crime Landscape”, published 2025-01-20, lists events dated 2013-10-23 to 2022-12-31 and nothing later.',
+          ),
+          updatedAt: '2025-01-20',
+        },
+      },
+      undefined,
+      [crime],
+    )
+    expect(html).toContain('DeFi Crime Landscape <em>1</em>')
+    expect(html).toContain('Published by DeFi Crime Landscape</dt><dd>2025-01-20')
+    expect(html).toContain('2013-10-23 to 2022-12-31 and nothing later')
+    expect(html).toContain('Implication of actor: Target')
+    expect(html).toContain('DeFi Crime Landscape · 2013–2022 dataset, version 2')
+    expect(html).toContain('never the aggregators')
+    expect(html).toContain('https://creativecommons.org/licenses/by/4.0/')
   })
 
   it('gives each source its own tab and count, and shows one source at a time', () => {
