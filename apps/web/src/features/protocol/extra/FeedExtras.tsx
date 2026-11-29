@@ -13,10 +13,21 @@ export const hasFeedExtras = (extra?: ExtraData): boolean =>
   Boolean(extra && Object.values(extra).some((value) => Array.isArray(value) && value.length > 0))
 
 /** Name/value facts about the record, in the feed's own terms. */
-const FactsExtra = ({ facts, feedName }: { facts?: Detail[]; feedName: string }) =>
+export const FactsExtra = ({
+  facts,
+  feedName,
+  title,
+  note,
+}: {
+  facts?: Detail[]
+  feedName: string
+  title?: string | undefined
+  note?: string | undefined
+}) =>
   Array.isArray(facts) && facts.length > 0 ? (
     <Block type="facts" count={facts.length}>
-      <h4 className="b-title">As filed by {feedName}</h4>
+      <h4 className="b-title">{title ?? `As filed by ${feedName}`}</h4>
+      {note ? <p className="b-note">{note}</p> : null}
       <div className="b-metrics">
         {facts.map((fact) => (
           <div className="b-metric" key={fact.name}>
@@ -59,12 +70,22 @@ const ReviewsExtra = ({ reviews, feedName }: { reviews?: ExtraReview[]; feedName
     </Block>
   ) : null
 
-const FindingsExtra = ({ findings, feedName }: { findings?: ExtraFinding[]; feedName: string }) =>
+export const FindingsExtra = ({
+  findings,
+  feedName,
+  title,
+  note,
+}: {
+  findings?: ExtraFinding[]
+  feedName: string
+  title?: string | undefined
+  note?: string | undefined
+}) =>
   Array.isArray(findings) && findings.length > 0 ? (
     <Block type="findings" count={findings.length}>
-      <h4 className="b-title">Findings reported by {feedName}</h4>
+      <h4 className="b-title">{title ?? `Findings reported by ${feedName}`}</h4>
       <p className="b-note">
-        Published by the feed with its own severity; they may span several networks.
+        {note ?? 'Published by the feed with its own severity; they may span several networks.'}
       </p>
       <div className="b-finds">
         {findings.map((finding, index) => (

@@ -834,6 +834,50 @@
 .b-more {
   margin-top: 8px;
 }
+.b-bars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b-bars li {
+  display: grid;
+  grid-template-columns: minmax(120px, 260px) minmax(80px, 1fr) minmax(64px, auto);
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.b-bar-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Neutral on purpose: a bar's colour would have to be the feed's own reading. */
+.b-bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--subtle);
+  overflow: hidden;
+}
+.b-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.b-bar-value {
+  font: 600 14px/1.35 var(--mono);
+  text-align: right;
+}
+@media (max-width: 640px) {
+  .b-bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .b-bar-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
 .b-link {
   display: inline-flex;
   align-items: center;

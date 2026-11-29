@@ -64,6 +64,13 @@
         "extra": {
           "$ref": "#/definitions/extra"
         },
+        "blocks": {
+          "description": "The feed's data in the shapes the protocol page draws, in the order it shows them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/block"
+          }
+        },
         "since": {
           "description": "Added by the runner: the run that last changed this cell. Unchanged content keeps its earlier time.",
           "type": "string"
@@ -94,6 +101,132 @@
           "description": "When we read it. Refreshed on every run.",
           "type": "string"
         }
+      }
+    },
+    "block": {
+      "description": "One block of a feed's own data, drawn by the component for its `type`. A new way to show data is a new definition here, a TypeScript type and a component.",
+      "oneOf": [
+        { "$ref": "#/definitions/factsBlock" },
+        { "$ref": "#/definitions/textBlock" },
+        { "$ref": "#/definitions/findingsBlock" },
+        { "$ref": "#/definitions/tableBlock" },
+        { "$ref": "#/definitions/barsBlock" }
+      ]
+    },
+    "factsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "facts" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/definitions/detail" }
+        }
+      }
+    },
+    "textBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "paragraphs"],
+      "properties": {
+        "type": { "const": "text" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "findingsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "findings" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/definitions/finding" }
+        }
+      }
+    },
+    "tableBlock": {
+      "description": "Rows the feed publishes. Each row holds only the fields its columns name, plus the URL fields their `href` points to.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "columns", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/definitions/tableColumn" }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "null" }]
+            }
+          }
+        }
+      }
+    },
+    "tableColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "format": { "enum": ["usd"] },
+        "href": { "type": "string", "minLength": 1 }
+      }
+    },
+    "barsBlock": {
+      "description": "A distribution the feed publishes, as neutral bars. `scale` says in the feed's words what the bars measure; only the bar length is drawn from `value`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "scale", "items"],
+      "properties": {
+        "type": { "const": "bars" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "scale": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/definitions/barItem" }
+        }
+      }
+    },
+    "barItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value", "display"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "value": { "type": "number", "minimum": 0 },
+        "display": { "type": "string", "minLength": 1 },
+        "href": { "type": "string" }
       }
     },
     "detail": {

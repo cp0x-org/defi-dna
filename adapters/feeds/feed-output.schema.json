@@ -50,6 +50,11 @@
       "description": "Optional structured data, each recognized type rendered by its own frontend component.",
       "$ref": "../../schemas/protocol-record.schema.json#/definitions/extra"
     },
+    "blocks": {
+      "description": "The feed's data in the shapes the protocol page draws, in the order it shows them: facts, text, findings, table, bars. Each block is drawn by the component for its `type`.",
+      "type": "array",
+      "items": { "$ref": "../../schemas/protocol-record.schema.json#/definitions/block" }
+    },
     "since": {
       "description": "Added by the runner: the run that last changed this cell. Unchanged content keeps its earlier time.",
       "type": "string"

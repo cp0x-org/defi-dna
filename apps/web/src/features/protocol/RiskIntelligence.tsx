@@ -7,6 +7,7 @@ import { coverageCount } from '../dashboard/rows.ts'
 import { TONE_LABELS, detailToneOf, ruleWord, toneOf, type Tone } from '../../shared/lib/status.ts'
 import { ageLabel, assessesLabel, dateInfo, hostOf, timeLabel } from '../../shared/lib/view.ts'
 import { StatusPill } from '../../shared/ui/Coverage.tsx'
+import { FeedBlocks } from './blocks/FeedBlocks.tsx'
 import { FeedExtras } from './extra/FeedExtras.tsx'
 import { SliceChips } from './SliceChips.tsx'
 import { Block, DataAgeHelp, ExternalLink, SourceMark } from '../../shared/ui/UI.tsx'
@@ -237,6 +238,7 @@ export const FeedSource = ({
           </Block>
         ) : null}
         <FeedExtras extra={data.extra} feedName={feed.name} />
+        <FeedBlocks blocks={data.blocks} feedName={feed.name} />
         <Block type="url">
           <ExternalLink className="b-link" href={source}>
             <b>{data.url ? 'Open the original assessment' : `${feed.name} website`}</b>

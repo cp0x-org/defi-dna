@@ -185,6 +185,78 @@ export interface ExtraData {
   text?: string[]
 }
 
+/** A cell of a `table` block: text as published, a number the column formats, or nothing. */
+export type TableCell = string | number | null
+
+export interface TableColumn {
+  /** Names the field of each row this column shows. */
+  key: string
+  label: string
+  /** `usd`: the number is dollars, shown compact. Without it a number is shown as it is. */
+  format?: 'usd'
+  /** The key of the row field that holds the URL this column's text links to. */
+  href?: string
+}
+
+export interface BarItem {
+  label: string
+  /** Only the bar's length is drawn from it, against the largest value in the block. */
+  value: number
+  /** The figure as the reader should see it, in the feed's own terms: "$3.79B", "18.2%". */
+  display: string
+  href?: string
+}
+
+/** What every block may carry. `note` is scope or provenance, never our reading of the data. */
+interface BlockBase {
+  title?: string
+  note?: string
+}
+
+/** Name/value pairs in the feed's own terms. */
+export interface FactsBlock extends BlockBase {
+  type: 'facts'
+  items: Detail[]
+}
+
+/** Paragraphs the feed supplied for information that has no more specific shape. */
+export interface TextBlock extends BlockBase {
+  type: 'text'
+  paragraphs: string[]
+}
+
+/** Findings the feed reports, with its own severity and category. */
+export interface FindingsBlock extends BlockBase {
+  type: 'findings'
+  items: ExtraFinding[]
+}
+
+/** Rows the feed publishes in a table: vaults, audits, admins. */
+export interface TableBlock extends BlockBase {
+  type: 'table'
+  columns: TableColumn[]
+  rows: Record<string, TableCell>[]
+}
+
+/**
+ * A bar chart of what the feed publishes as a distribution. `scale` says what
+ * the bars measure in the feed's words; bars are neutral in colour and are
+ * never drawn against another block's or another feed's.
+ */
+export interface BarsBlock extends BlockBase {
+  type: 'bars'
+  scale: string
+  items: BarItem[]
+}
+
+/**
+ * One block of a feed's own data on the protocol page, drawn by the component
+ * for its `type`. A new way to show data is a new member here, a definition in
+ * schemas/protocol-record.schema.json and one component — never a field on an
+ * adapter's `extra`.
+ */
+export type FeedBlock = FactsBlock | TextBlock | FindingsBlock | TableBlock | BarsBlock
+
 /**
  * What a feed adapter returns for one protocol. Every field is optional
  * because every feed publishes something different.
@@ -204,6 +276,8 @@ export interface FeedResult {
   note?: string
   /** Structured optional fields, defined in schemas/protocol-record.schema.json. */
   extra?: ExtraData
+  /** The feed's data in the shapes the protocol page draws, in the order it shows them. */
+  blocks?: FeedBlock[]
 }
 
 /** One protocol × one feed, as stored in data/protocols/<id>.json. */

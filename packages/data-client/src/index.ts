@@ -8,6 +8,8 @@ import type {
 
 export type {
   AssessedObject,
+  BarItem,
+  BarsBlock,
   Change,
   Detail,
   ExtraData,
@@ -17,9 +19,12 @@ export type {
   ExtraReview,
   ExtraTvlComponent,
   ExtraVault,
+  FactsBlock,
   Feed,
+  FeedBlock,
   FeedBrief,
   FeedData,
+  FindingsBlock,
   IndexBundle,
   IndexRow,
   Metric,
@@ -31,6 +36,10 @@ export type {
   Reading,
   SourceStatus,
   StatusRule,
+  TableBlock,
+  TableCell,
+  TableColumn,
+  TextBlock,
 } from '@defi-dna/core/types'
 export { formatDuration, formatUsd } from '@defi-dna/core/format'
 export { readStatus, readValue, statusWord } from '@defi-dna/core/status'

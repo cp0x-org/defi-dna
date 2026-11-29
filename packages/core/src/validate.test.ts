@@ -31,6 +31,73 @@ describe('validateFeedData', () => {
   })
 })
 
+describe('validateFeedData blocks', () => {
+  const cell = (blocks: unknown) => ({
+    status: 'ok',
+    value: 'x',
+    url: 'https://example.com/p',
+    blocks,
+    since,
+  })
+  const table = {
+    type: 'table',
+    title: 'Audits',
+    columns: [
+      { key: 'author', label: 'Auditor', href: 'url' },
+      { key: 'date', label: 'Date' },
+      { key: 'tvl', label: 'TVL', format: 'usd' },
+    ],
+    rows: [
+      { author: 'OpenZeppelin', url: 'https://example.com/a.pdf', date: '2021-11', tvl: null },
+    ],
+  }
+  const bars = {
+    type: 'bars',
+    title: 'TVS distribution',
+    scale: 'Share of the value secured, as the feed lists it',
+    items: [{ label: 'aEthWETH', value: 3.79e9, display: '$3.79B' }],
+  }
+
+  it('accepts every block type, in the order given', () => {
+    const blocks = [
+      { type: 'facts', items: [{ name: 'Listed', value: '3' }] },
+      { type: 'text', paragraphs: ['A note.'] },
+      {
+        type: 'findings',
+        items: [{ title: 'T', severity: null, category: null, description: null }],
+      },
+      table,
+      bars,
+    ]
+    expect(validateFeedData(cell(blocks))).toBeNull()
+  })
+
+  it('rejects an unknown type and fields a block does not define', () => {
+    expect(validateFeedData(cell([{ type: 'radar', items: [] }]))).toContain('oneOf')
+    expect(validateFeedData(cell([{ ...bars, color: 'red' }]))).toContain('additional properties')
+  })
+
+  it('wants the feed to say what the bars measure, and no negative bar', () => {
+    const unscaled = { type: bars.type, items: bars.items }
+    expect(validateFeedData(cell([unscaled]))).toContain('oneOf')
+    expect(
+      validateFeedData(cell([{ ...bars, items: [{ label: 'a', value: -1, display: '-1' }] }])),
+    ).toContain('oneOf')
+  })
+
+  it('keeps a table’s rows to the fields its columns name', () => {
+    const typo = { ...table, rows: [{ author: 'OpenZeppelin', dat: '2021-11' }] }
+    expect(validateFeedData(cell([typo]))).toContain('"dat" is not a column')
+    const twice = { ...table, columns: [table.columns[0], table.columns[0]] }
+    expect(validateFeedData(cell([twice]))).toContain('unique')
+  })
+
+  it('caps a block at 100 rows', () => {
+    const rows = Array.from({ length: 101 }, (_, index) => ({ author: `A${index}` }))
+    expect(validateFeedData(cell([{ ...table, rows }]))).toContain('oneOf')
+  })
+})
+
 describe('validateMetricData', () => {
   it('wants a number or null, never a string', () => {
     expect(validateMetricData({ value: 12.5, fetchedAt: since })).toBeNull()

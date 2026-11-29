@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import Ajv, { type ValidateFunction } from 'ajv'
 import { paths } from './registry.ts'
+import type { FeedBlock } from './types.ts'
 
 /**
  * The JSON Schema in schemas/ is the contract contributors read; this makes it
@@ -24,8 +25,30 @@ const metricData = ajv.compile({ $ref: `${record.$id}#/definitions/metricData` }
 const problem = (check: ValidateFunction, data: unknown): string | null =>
   check(data) ? null : ajv.errorsText(check.errors, { dataVar: 'output', separator: '; ' })
 
+/**
+ * What the schema cannot say about a table: column keys are unique, and every
+ * row holds only fields its columns name (or a URL field a column links to).
+ * A typo in a key would otherwise draw an empty column and fail nowhere.
+ * Runs on a cell the schema has already accepted.
+ */
+const tableProblem = (data: { blocks?: FeedBlock[] }): string | null => {
+  for (const [index, block] of (data.blocks ?? []).entries()) {
+    if (block.type !== 'table') continue
+    const where = `output.blocks[${index}]`
+    const keys = block.columns.map((column) => column.key)
+    if (new Set(keys).size !== keys.length) return `${where}: column keys must be unique`
+    const known = new Set([...keys, ...block.columns.flatMap(({ href }) => (href ? [href] : []))])
+    for (const [row, fields] of block.rows.entries()) {
+      const stray = Object.keys(fields).find((key) => !known.has(key))
+      if (stray) return `${where}.rows[${row}]: "${stray}" is not a column of this table`
+    }
+  }
+  return null
+}
+
 /** The first problems with a stored feed cell, or null when it is valid. */
-export const validateFeedData = (data: unknown): string | null => problem(feedData, data)
+export const validateFeedData = (data: unknown): string | null =>
+  problem(feedData, data) ?? tableProblem(data as { blocks?: FeedBlock[] })
 
 /** The first problems with a stored metric, or null when it is valid. */
 export const validateMetricData = (data: unknown): string | null => problem(metricData, data)
