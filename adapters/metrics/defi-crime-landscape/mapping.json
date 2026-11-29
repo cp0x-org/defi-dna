@@ -1,4 +1,5 @@
 {
-  "_comment": "Our protocol id -> the dataset's unique_key values, matched exactly; nothing is matched by name. A key is listed only for an event the authors code as 'Target' that hit the protocol version the registry row covers, on Ethereum mainnet (research/incident-phase-3-zenodo-results.md). The adapter refuses Intermediary and Perpetrator rows. Everything else waits in review.json.",
-  "compound-v2": ["398", "260"]
+  "_comment": "Our protocol id -> the dataset's unique_key values, matched exactly; nothing is matched by name. A key is listed for an event that hit the protocol version the registry row covers, on Ethereum mainnet: coded 'Target', or coded 'Intermediary' when the protocol's own infrastructure (its domain) was taken over to deceive its users. Imitations of its name are not listed, and the adapter refuses 'Perpetrator' rows (research/incident-phase-3-zenodo-results.md). Everything else waits in review.json.",
+  "compound-v2": ["398", "260", "416"],
+  "curve": ["16"]
 }

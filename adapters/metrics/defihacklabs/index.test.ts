@@ -267,7 +267,7 @@ describe('defihacklabs', () => {
     expect(log).toContain(
       `past/2024/README.md: skipped a malformed entry at ${lineOf(fixture('past-2024.md'), '### 20240924-MARA')}`,
     )
-    expect(log.some((line) => line.startsWith('review: "20240828 AAVE"'))).toBe(true)
+    expect(log.some((line) => line.startsWith('review: "yETH"'))).toBe(true)
     expect(
       log.some(
         (line) =>

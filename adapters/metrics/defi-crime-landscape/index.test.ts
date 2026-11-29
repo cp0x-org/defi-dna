@@ -72,6 +72,7 @@ describe('DeFi Crime Landscape dataset', () => {
     expect(result?.url).toBe('https://doi.org/10.5281/zenodo.14706760')
     expect(result?.note).toContain('not a live feed')
     expect(result?.note).toContain('dated 2018-12-28 to 2022-08-09 and nothing later')
+    expect(result?.note).not.toContain('Intermediary')
     expect(incidentsOf(result)).toEqual([
       {
         id: '260',
@@ -153,15 +154,17 @@ describe('DeFi Crime Landscape dataset', () => {
     expect(incidentsOf(results.lucky)[0]?.source).toBe('https://www.jinse.com/lives/73410.htm')
   })
 
-  it('maps only events the authors code as Target', async () => {
-    const intermediary = await run({ curve: ['16'] }, [])
-    await expect(
-      intermediary.metric.collect({
-        protocol: protocol('curve'),
-        ctx: intermediary.ctx,
-        prepared: intermediary.prepared,
-      }),
-    ).rejects.toThrow('codes Curve Finance as Intermediary, not Target')
+  it('maps Target and Intermediary events, says what Intermediary means, and refuses Perpetrator', async () => {
+    const target = await run({ 'compound-v2': ['398'] }, ['compound-v2'])
+    expect(target.results['compound-v2']?.note).not.toContain('Intermediary')
+    const { results } = await run({ curve: ['16'] }, ['curve'])
+    expect(incidentsOf(results.curve)[0]?.details).toContainEqual({
+      name: 'Implication of actor',
+      value: 'Intermediary',
+    })
+    expect(results.curve?.note).toContain(
+      'Rows coded Intermediary are events in which users were deceived through the protocol’s own name or front end',
+    )
     const perpetrator = await run({ yearn: ['1050'] }, [])
     await expect(
       perpetrator.metric.collect({
@@ -169,7 +172,7 @@ describe('DeFi Crime Landscape dataset', () => {
         ctx: perpetrator.ctx,
         prepared: perpetrator.prepared,
       }),
-    ).rejects.toThrow('as Perpetrator, not Target')
+    ).rejects.toThrow('codes Yearn as Perpetrator')
   })
 
   it('gives null to an unmapped protocol and an error to a key that names nothing', async () => {
@@ -243,12 +246,12 @@ describe('DeFi Crime Landscape dataset', () => {
     expect((await run(mapping, Object.keys(mapping), reordered)).results).toEqual(first.results)
   })
 
-  it('maps only reviewed, dated Target events and reviews every candidate it names', async () => {
+  it('maps only reviewed, dated, non-Perpetrator events and reviews every candidate it names', async () => {
     const mapping = normalizeMapping(mappingFile)
     const byKey = new Map(readDataset(TEXT, 15).map((event) => [event.key, event]))
     for (const keys of Object.values(mapping)) {
       for (const key of keys) {
-        expect(byKey.get(key)?.implication).toBe('Target')
+        expect(byKey.get(key)?.implication).not.toBe('Perpetrator')
         expect(byKey.get(key)?.date).not.toBeNull()
         expect(Object.keys(review.pending)).not.toContain(key)
       }

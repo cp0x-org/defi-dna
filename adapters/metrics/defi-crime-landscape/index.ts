@@ -303,9 +303,10 @@ export function crimeLandscape(release: Release = V2): MetricAdapter<Prepared> {
         // Our mapping mistakes are errors, never an empty or misleading list.
         if (!event)
           throw new Error(`mapping.json maps ${key} to ${protocol.id}; the dataset has no such key`)
-        if (event.implication !== 'Target') {
+        // A perpetrator row is the actor's own scam: it is never another protocol's incident.
+        if (event.implication === 'Perpetrator') {
           throw new Error(
-            `mapping.json maps ${key} to ${protocol.id}, but the dataset codes ${event.actor} as ${event.implication}, not Target`,
+            `mapping.json maps ${key} to ${protocol.id}, but the dataset codes ${event.actor} as Perpetrator`,
           )
         }
         if (!event.date)
@@ -317,6 +318,9 @@ export function crimeLandscape(release: Release = V2): MetricAdapter<Prepared> {
       incidents.sort((a, b) => b.date.localeCompare(a.date) || Number(a.id) - Number(b.id))
 
       const { published, window } = prepared
+      const intermediary = incidents.some((incident) =>
+        incident.details?.some((detail) => detail.value === 'Intermediary'),
+      )
       return {
         value: incidents.length,
         updatedAt: published,
@@ -324,8 +328,12 @@ export function crimeLandscape(release: Release = V2): MetricAdapter<Prepared> {
         note:
           'A static historical dataset, not a live feed: version 2 of “Mapping the DeFi Crime ' +
           `Landscape”, published ${published}, lists events dated ${window.from} to ${window.to} and ` +
-          'nothing later. Only events the authors code as Target are matched to this version, by ' +
-          'record key. Amounts are the dataset’s; absence from it is not proof that nothing happened.',
+          'nothing later. Events are matched to this version by record key. Amounts are the ' +
+          'dataset’s; absence from it is not proof that nothing happened.' +
+          (intermediary
+            ? ' Rows coded Intermediary are events in which users were deceived through the ' +
+              'protocol’s own name or front end, not an exploit of its contracts.'
+            : ''),
         extra: { incidents },
       }
     },

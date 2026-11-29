@@ -1,11 +1,7 @@
 {
   "_comment": "Read by the adapter for its --verbose log only; nothing here attributes an incident. `pending` lists DeFiHackLabs entries that name a tracked protocol but are not mapped, with why; a person decides and moves an entry to mapping.json. `watch` lists name fragments: an entry whose name contains one and that is neither mapped nor pending is logged as unreviewed, so new entries get looked at.",
   "pending": {
-    "20240828 AAVE": "An Aave periphery contract; the source does not say which Aave version.",
-    "20241013 MorphoBlue": "A third-party market's oracle on Morpho Blue: the protocol itself or a market created on it?",
-    "20241107 CoW": "A solver contract: the protocol itself or a third-party solver?",
-    "20220322 CompoundTUSDSweepTokenBypass": "No loss recorded; reported as an integration issue. Incident or disclosed vulnerability?",
-    "yETH": "Is Yearn's yETH part of the 'yearn' row? DefiLlama files it separately (Yearn Ether, id 3973).",
+    "yETH": "Reviewed: Yearn's yETH pool (yearn-devdocs ypools-contracts). The 'yearn' row is defined as v2 and v3 vaults, and Yearn's disclosure of 2025-12-01 says 'Yearn v2/v3 vaults and other Yearn products were not affected'; 'yETH is self-governed by its depositors'. Not mapped unless the row's definition changes.",
     "20261118 sBOLD": "A third-party vault built on Liquity v2: a dependency incident, not Liquity's own.",
     "20250612 AAVEBoost": "A third-party integration of Aave: a dependency incident.",
     "20260419 AaveRebalancerCreditDelegation": "A third-party contract using Aave credit delegation: a dependency incident.",
@@ -16,7 +12,6 @@
     "20200418 UniSwapV1": "Uniswap v1; the registry tracks v2, v3 and v4.",
     "20200628 Balancer Protocol": "Balancer v1; the registry tracks v2 and v3.",
     "20260831 BalancerV1BPool": "Balancer v1; the registry tracks v2 and v3.",
-    "20230802 CurveBurner": "Curve DAO's UnderlyingBurner (curve-dao-contracts deployments.json): a periphery fee contract, not a pool. Removed from the main list; a related-incidents candidate.",
     "Yearn YDai": "Yearn v1 yDAI vault (Yearn disclosure 2021-02-04); the 'yearn' row covers v2 and v3 vaults. Removed from the main list; a related-incidents candidate.",
     "yearnFinance": "The iearn yUSDT token (yearn-exporter iearn.py), not a Yearn vault; outside the 'yearn' row (v2 and v3). Removed from the main list; a related-incidents candidate.",
     "20260827 CashCowCoin": "Reviewed: a BNB Chain token and PancakeSwap pair; nothing ties it to CoW Protocol. Do not map.",
@@ -25,8 +20,7 @@
     "20241026 CompoundFork": "Reviewed: an unknown Compound fork on Base, not in Compound's Base deployments. Do not map.",
     "20231211 GoodCompound": "Reviewed: the funds lost were GoodDollar's staking contract's (GoodProtocol deployment.json); Compound v2's Comptroller only paid a normal reward claim. Third-party integration; do not map.",
     "20231107 RBalancer": "Reviewed: StakeStone's StoneVault, not in Balancer's deployment list; a Balancer v2 pool was only the venue. Third-party integration; do not map.",
-    "20230607 CompounderFinance": "Reviewed: Compounder Finance's StrategyDAICurve; its cDAI is 'Compounder Dai Stablecoin', not Compound's. Unrelated project; do not map.",
-    "20230207 CowSwap": "Funds were drained from GPv2Settlement's fee buffers through the Barter solver's SwapGuard contract; the flaw was in the third-party solver, which refunded the loss (CoW post-mortem, CIP-22). Removed from the main list; a related-incidents candidate."
+    "20230607 CompounderFinance": "Reviewed: Compounder Finance's StrategyDAICurve; its cDAI is 'Compounder Dai Stablecoin', not Compound's. Unrelated project; do not map."
   },
   "watch": [
     "aave",

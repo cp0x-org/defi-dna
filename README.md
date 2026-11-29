@@ -149,8 +149,8 @@ version 1.0 (a dated release covering incidents from 1 January to 29 June
 it is not a live feed), and from the static dataset
 [Mapping the DeFi Crime Landscape](https://doi.org/10.5281/zenodo.14706760),
 version 2 (events from 2013 to 2022, matched only by the record keys in
-`adapters/metrics/defi-crime-landscape/mapping.json`, and only for events its
-authors code as Target). The protocol page shows each
+`adapters/metrics/defi-crime-landscape/mapping.json`; never for an event its
+authors code as the protocol's own wrongdoing). The protocol page shows each
 source in its own tab, with its own count and figures; the dashboard counts
 DefiLlama's list only. Incident lists are never merged or added together.
 
