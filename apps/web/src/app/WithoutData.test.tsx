@@ -42,6 +42,23 @@ describe('pages without the dataset', () => {
     expect(html).toMatch(/aria-current="page"[^>]*>Risk intelligence/)
   })
 
+  it('keeps the open tab when switching to another version', () => {
+    const page = (path: string) =>
+      renderToStaticMarkup(
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/protocol/:id/:tab?/:feed?" element={<ProtocolPage index={null} />} />
+          </Routes>
+        </MemoryRouter>,
+      )
+
+    expect(page('/protocol/aave-v3')).toContain('href="/protocol/aave-v4"')
+    expect(page('/protocol/aave-v3/governance')).toContain('href="/protocol/aave-v4/governance"')
+    expect(page('/protocol/aave-v3/risk/defiscan')).toContain(
+      'href="/protocol/aave-v4/risk/defiscan"',
+    )
+  })
+
   it('renders the hand-maintained pages with coverage left blank', () => {
     const sources = render(<SourcesPage index={null} />)
     for (const feed of feeds) expect(sources).toContain(feed.focus)
