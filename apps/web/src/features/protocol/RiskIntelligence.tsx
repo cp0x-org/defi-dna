@@ -110,7 +110,7 @@ export const FeedSource = ({
               <dd>{timeLabel(lastRead) ?? 'Not known'}</dd>
             </div>
             <div>
-              <dt>Protocol versions this risk feed covers</dt>
+              <dt>Protocols this risk feed covers</dt>
               <dd>{covered ?? '—'}</dd>
             </div>
             {data?.note ? (

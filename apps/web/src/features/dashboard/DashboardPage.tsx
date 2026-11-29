@@ -270,7 +270,7 @@ export const DashboardPage = ({
               'Data not loaded'
             ) : shown === rows.length ? null : (
               <>
-                Showing <strong>{shown}</strong> of {rows.length} protocol versions
+                Showing <strong>{shown}</strong> of {rows.length} protocols
               </>
             )}
           </span>
@@ -311,11 +311,11 @@ export const DashboardPage = ({
           />
         ) : null}
 
-        <div className="table-scroll" role="region" aria-label="Protocol versions" tabIndex={0}>
+        <div className="table-scroll" role="region" aria-label="Protocols" tabIndex={0}>
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
+                ? `${shown} protocols: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
             <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
@@ -360,7 +360,7 @@ export const DashboardPage = ({
           </LoadState>
         ) : groups.length === 0 ? (
           <div className="empty">
-            <strong>No protocol versions match these filters.</strong>
+            <strong>No protocols match these filters.</strong>
             An empty result means nothing in our registry matches — not that a protocol is safe or
             unsafe.
             <div>

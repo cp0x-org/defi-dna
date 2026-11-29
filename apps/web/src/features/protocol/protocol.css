@@ -902,7 +902,7 @@
 }
 .empty-src .facts.one > div {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
 }
 .empty-src .facts.one dd {
   text-align: left;

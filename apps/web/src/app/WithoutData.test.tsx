@@ -20,7 +20,7 @@ describe('pages without the dataset', () => {
     expect(html).toContain('no risk found')
     for (const feed of feeds) expect(html).toContain(feed.name)
     expect(html).not.toContain('group-row')
-    expect(html).not.toContain('No protocol versions match')
+    expect(html).not.toContain('No protocols match')
   })
 
   it('shows a loading state while the dataset is on its way', () => {
