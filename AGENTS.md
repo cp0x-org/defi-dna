@@ -88,7 +88,10 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
   (that word, lower-case → `positive`, `neutral` or `negative`). Anything that
   does not match stays neutral. The registry rejects a rule it cannot apply;
   `readStatus` (`packages/core/src/status.ts`) applies it, and `bundle` copies
-  the reading into `index.json` as `readings`. Add the feed's real headlines to
+  the reading into `index.json` as `readings`. An optional `display` (`label`,
+  `match`: the first group is the figure) words a headline whose band word the
+  colour already carries, as `Score: 43` with the figure coloured; the stored
+  `value` is unchanged and the band word stays in the figure's title. Add the feed's real headlines to
   `apps/web/src/shared/lib/status.test.ts`.
 - `bundle` also copies a short quote of each cell into `index.json` as `briefs`
   (`FeedBrief`): the headline, the first six `details` as name and value, and

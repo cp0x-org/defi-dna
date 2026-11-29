@@ -209,11 +209,13 @@
 /* ------------------------------------------------------------------ overview */
 .ftiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 8px;
 }
+/* Name on top, the headline in the middle, scope and date at the foot, so tiles of one row line up. */
 .ftile {
   display: grid;
+  grid-template-rows: auto 1fr auto;
   gap: 2px;
   padding: 8px 10px 9px;
   border: 1px solid var(--line);
@@ -232,7 +234,6 @@
 .ftile.st-neg {
   border-top-color: var(--neg-seg);
 }
-.ftile.st-none,
 .ftile.st-error {
   background: var(--subtle);
 }
@@ -263,7 +264,6 @@
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
-.ftile.st-none .ft-head,
 .ftile.st-error .ft-head {
   color: var(--muted);
 }
@@ -291,19 +291,6 @@
   font-size: 12px;
   color: var(--muted);
 }
-/* The colour rule in the feed's words, two lines on the tile and whole in the title. */
-.ft-rule {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--faint);
-  margin-top: 2px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  max-height: 2.8em;
-  overflow: hidden;
-}
-
 .tl-body {
   padding-top: 4px;
   padding-bottom: 4px;
@@ -480,7 +467,20 @@
   height: 12px;
   color: var(--muted);
 }
-.links-list .link-row:hover b {
+.links-list a.link-row:hover b,
+.links-list .link-name:hover b {
+  color: var(--accent);
+}
+/* A feed row has two targets: the name stays on the site, the host leaves it. */
+.links-list .link-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.links-list .link-ext:hover {
   color: var(--accent);
 }
 .card-f .text-link svg {

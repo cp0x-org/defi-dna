@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Feed, FeedBrief } from '@defi-dna/data'
 import { TONE_LABELS, detailToneOf, type Tone } from '../../shared/lib/status.ts'
-import { StatusDot } from '../../shared/ui/Coverage.tsx'
+import { HeadlineValue, StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FeedTip } from './FeedTip.tsx'
 
 /**
@@ -48,7 +48,11 @@ export const FeedBriefBody = ({
             <StatusDot tone={tone} />
             {TONE_LABELS[tone]}
           </span>
-          <span className="feed-brief-value">{brief.value}</span>
+          <span className="feed-brief-value">
+            <HeadlineValue feed={feed} value={brief.value} tone={tone}>
+              {brief.value}
+            </HeadlineValue>
+          </span>
         </>
       ) : null}
       {parts ? (

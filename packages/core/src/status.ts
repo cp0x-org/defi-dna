@@ -47,6 +47,14 @@ export function checkStatusRule(
   } catch {
     throw new Error(`${where}: "match" is not a valid regular expression`)
   }
+  if (rule.display) {
+    if (!rule.display.label?.trim()) throw new Error(`${where}: "display" needs a "label"`)
+    try {
+      new RegExp(rule.display.match, 'i')
+    } catch {
+      throw new Error(`${where}: "display.match" is not a valid regular expression`)
+    }
+  }
   const entries = Object.entries(rule.values ?? {})
   if (entries.length === 0) throw new Error(`${where}: "values" is empty`)
   for (const [word, reading] of entries) {

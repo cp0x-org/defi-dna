@@ -16,7 +16,7 @@ import {
   formatUsd,
   hostOf,
 } from '../../shared/lib/view.ts'
-import { CoverageRing, StatusPill } from '../../shared/ui/Coverage.tsx'
+import { CoverageRing, HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
 import { ExternalLink, Info, SourceMark } from '../../shared/ui/UI.tsx'
 import { TvlComponentsExtra } from './extra/MetricExtras.tsx'
 import { TextExtra } from './extra/TextExtra.tsx'
@@ -53,6 +53,16 @@ export const OverviewTab = ({
   const feedLinks = feeds.filter(
     (feed) => record.feeds[feed.id]?.status === 'ok' && record.feeds[feed.id]?.url,
   )
+
+  // Feeds with nothing for this version stay off the summary; the count in the
+  // header says how many, and the risk page lists them. A feed we failed to read
+  // stays, because that is our failure and not an absence.
+  const published = feeds.flatMap((feed, k) => {
+    const data = record.feeds[feed.id]
+    return data && (data.status === 'ok' || data.status === 'error')
+      ? [{ feed, data, tone: summary.tones[k] ?? 'none' }]
+      : []
+  })
 
   return (
     <div className="stack overview">
@@ -92,10 +102,15 @@ export const OverviewTab = ({
               </ExternalLink>
             ) : null}
             {feedLinks.map((feed) => (
-              <ExternalLink className="link-row" key={feed.id} href={record.feeds[feed.id]?.url}>
-                <b>{feed.name}</b>
-                <span>{hostOf(record.feeds[feed.id]?.url)}</span>
-              </ExternalLink>
+              // The name opens our reading of the feed; only the host leaves the site.
+              <div className="link-row" key={feed.id}>
+                <Link className="link-name" to={`${base}/risk/${feed.id}`}>
+                  <b>{feed.name}</b>
+                </Link>
+                <ExternalLink className="link-ext" href={record.feeds[feed.id]?.url}>
+                  {hostOf(record.feeds[feed.id]?.url)}
+                </ExternalLink>
+              </div>
             ))}
           </div>
         </section>
@@ -115,57 +130,46 @@ export const OverviewTab = ({
           </span>
         </div>
         <div className="card-b">
-          <div className="ftiles">
-            {feeds.map((feed, k) => {
-              const data = record.feeds[feed.id]
-              const status = data?.status ?? 'none'
-              const tone = summary.tones[k] ?? 'none'
-              return (
-                <Link key={feed.id} className={`ftile st-${tone}`} to={`${base}/risk/${feed.id}`}>
+          {published.length > 0 ? (
+            <div className="ftiles">
+              {published.map(({ feed, data, tone }) => (
+                <Link
+                  key={feed.id}
+                  className={`ftile st-${tone}`}
+                  to={`${base}/risk/${feed.id}`}
+                  // The rule behind the colour lives on the feed's page and in the
+                  // registry; the tile only carries it for a reader who asks.
+                  title={feed.detailStatus?.rule ?? feed.status?.rule ?? undefined}
+                >
                   <span className="ft-top">
                     <SourceMark id={feed.id} />
                     <b>{feed.name}</b>
                     <StatusPill tone={tone} />
                   </span>
                   <span className="ft-head">
-                    {status === 'ok' && feed.detailStatus && data?.details?.length ? (
-                      <SliceChips feed={feed} details={data.details} />
-                    ) : status === 'ok' && data?.value ? (
-                      <q>{data.value}</q>
-                    ) : status === 'error' ? (
+                    {data.status === 'error' ? (
                       'We could not read this feed'
+                    ) : feed.detailStatus && data.details?.length ? (
+                      <SliceChips feed={feed} details={data.details} />
                     ) : (
-                      `No data published about ${protocol.name}`
+                      <HeadlineValue feed={feed} value={data.value} tone={tone}>
+                        <q>{data.value}</q>
+                      </HeadlineValue>
                     )}
                   </span>
                   <span className="ft-meta">
-                    {feed.topic} · assesses {assessesLabel(feed.assesses)}
-                    {status === 'ok' ? ` · assessed ${dateInfo(data?.updatedAt).label}` : ''}
+                    {assessesLabel(feed.assesses)}
+                    {data.status === 'ok' ? ` · ${dateInfo(data.updatedAt).label}` : ''}
                   </span>
-                  {status === 'ok' && data?.value ? (
-                    // How the colour above was read: the feed's own rule, or none.
-                    <span
-                      className="ft-rule"
-                      title={feed.detailStatus?.rule ?? feed.status?.rule ?? undefined}
-                    >
-                      {feed.detailStatus
-                        ? `Chip colours: ${feed.detailStatus.rule}`
-                        : feed.status
-                          ? `Colour: ${feed.status.rule}`
-                          : `No colour rule: ${feed.name}’s scale gives no reading, so the value is neutral.`}
-                    </span>
-                  ) : null}
                 </Link>
-              )
-            })}
-          </div>
-        </div>
-        <div className="card-f">
-          <span>
-            Quoted text is each feed’s own headline. Status colour is positioned on that feed’s own
-            scale; neutral where the scale gives no reading.
-          </span>
-          <span>No data ≠ no risk</span>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">
+              No risk feed publishes data about {protocol.name}. That is not a signal about the
+              protocol.
+            </p>
+          )}
         </div>
       </section>
 

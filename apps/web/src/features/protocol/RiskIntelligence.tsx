@@ -5,7 +5,7 @@ import type { RecordSummary } from './record.ts'
 import { coverageCount } from '../dashboard/rows.ts'
 import { TONE_LABELS, detailToneOf, ruleWord, toneOf, type Tone } from '../../shared/lib/status.ts'
 import { ageLabel, assessesLabel, dateInfo, hostOf, timeLabel } from '../../shared/lib/view.ts'
-import { StatusPill } from '../../shared/ui/Coverage.tsx'
+import { HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
 import { FeedBlocks } from './blocks/FeedBlocks.tsx'
 import { SliceChips } from './SliceChips.tsx'
 import { Block, DataAgeHelp, ExternalLink, SourceMark } from '../../shared/ui/UI.tsx'
@@ -173,7 +173,9 @@ export const FeedSource = ({
               ) : null}
               <div className="b-score-row">
                 <span className={feed.detailStatus && details.length > 0 ? 'v small' : 'v'}>
-                  {data.value}
+                  <HeadlineValue feed={feed} value={data.value} tone={tone}>
+                    {data.value}
+                  </HeadlineValue>
                 </span>
                 <span className="scale">as {feed.name} publishes it</span>
               </div>

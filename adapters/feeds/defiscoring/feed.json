@@ -14,6 +14,10 @@
       "green": "positive",
       "yellow": "neutral",
       "red": "negative"
+    },
+    "display": {
+      "label": "Score",
+      "match": "^(\\d+(?:\\.\\d+)?)\\s*·"
     }
   }
 }

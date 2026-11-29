@@ -84,6 +84,19 @@ export interface StatusRule {
   match: string
   /** That word or band, lower-case, to the feed's own characterization. Anything else stays neutral. */
   values: Record<string, Reading>
+  /**
+   * How the page words a headline whose band word the colour already carries
+   * (`43 · red` → `Score: 43`, the number in the band's colour). The stored
+   * `value` is never changed; this only decides what is drawn.
+   */
+  display?: StatusDisplay
+}
+
+export interface StatusDisplay {
+  /** The word before the figure, the feed's own name for it. */
+  label: string
+  /** A regular expression over the headline `value`; its first group is the figure shown. */
+  match: string
 }
 
 /**

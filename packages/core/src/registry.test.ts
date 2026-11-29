@@ -77,4 +77,17 @@ describe('status rules', () => {
       'must read as',
     )
   })
+
+  it('rejects a display wording with no label or a broken pattern', () => {
+    const rule = { rule: 'X grades A to C.', match: '^([A-C])', values: { a: 'positive' } } as const
+    expect(() =>
+      checkStatusRule('x', { ...rule, display: { label: 'Score', match: '^(\\d+)' } }),
+    ).not.toThrow()
+    expect(() =>
+      checkStatusRule('x', { ...rule, display: { label: ' ', match: '^(\\d+)' } }),
+    ).toThrow('label')
+    expect(() =>
+      checkStatusRule('x', { ...rule, display: { label: 'Score', match: '([' } }),
+    ).toThrow('display.match')
+  })
 })
