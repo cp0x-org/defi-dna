@@ -26,7 +26,7 @@ const TableView = ({ block }: { block: TableBlock }) => {
   const [all, setAll] = useState(false)
   const shown = all ? block.rows : block.rows.slice(0, ROWS_SHOWN)
   return (
-    <Block type="table" count={block.rows.length}>
+    <Block>
       {block.title ? <h4 className="b-title">{block.title}</h4> : null}
       {block.note ? <p className="b-note">{block.note}</p> : null}
       <div className="tscroll">
@@ -80,14 +80,17 @@ const TableView = ({ block }: { block: TableBlock }) => {
  * the feed's own reading, and none is published for a share.
  */
 const BarsView = ({ block }: { block: BarsBlock }) => {
+  const [all, setAll] = useState(false)
+  // The scale is the largest bar of the whole block, folded away or not.
   const max = block.items.reduce((largest, item) => Math.max(largest, item.value), 0)
+  const shown = all ? block.items : block.items.slice(0, ROWS_SHOWN)
   return (
-    <Block type="bars" count={block.items.length}>
+    <Block>
       {block.title ? <h4 className="b-title">{block.title}</h4> : null}
       <p className="b-note">{block.scale}</p>
       {block.note ? <p className="b-note">{block.note}</p> : null}
       <ul className="b-bars">
-        {block.items.map((item, index) => (
+        {shown.map((item, index) => (
           <li key={`${item.label}-${index}`}>
             <span className="b-bar-label">
               {item.href ? <ExternalLink href={item.href}>{item.label}</ExternalLink> : item.label}
@@ -99,6 +102,11 @@ const BarsView = ({ block }: { block: BarsBlock }) => {
           </li>
         ))}
       </ul>
+      {block.items.length > ROWS_SHOWN ? (
+        <button className="text-btn b-more" type="button" onClick={() => setAll(!all)}>
+          {all ? `Show the first ${ROWS_SHOWN}` : `Show all ${block.items.length} bars`}
+        </button>
+      ) : null}
     </Block>
   )
 }
@@ -131,7 +139,7 @@ export const FeedBlocks = ({ blocks, feedName }: { blocks?: FeedBlock[]; feedNam
             )
           case 'text':
             return (
-              <Block key={index} type="text">
+              <Block key={index}>
                 <TextExtra text={block.paragraphs} title={block.title} />
               </Block>
             )

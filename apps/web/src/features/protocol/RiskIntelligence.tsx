@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Feed, FeedData, IndexBundle, Protocol, ProtocolDetail } from '@defi-dna/data'
 import { feedById, feeds } from '../../shared/lib/registry.ts'
@@ -40,7 +39,6 @@ export const FeedSource = ({
   /** How many protocol versions this feed has data for, when the index is loaded. */
   covered?: string
 }) => {
-  const [showTypes, setShowTypes] = useState(true)
   const status = data?.status ?? 'none'
   const tone = toneOf(feed, data)
   const word = ruleWord(feed, data?.value)
@@ -163,18 +161,10 @@ export const FeedSource = ({
           Everything below is published by <b>{feed.name}</b> and shown as collected. defidna does
           not edit, summarise or score it.
         </span>
-        <label className="cb">
-          <input
-            type="checkbox"
-            checked={showTypes}
-            onChange={(event) => setShowTypes(event.target.checked)}
-          />
-          Show field names
-        </label>
       </div>
-      <div className={`blocks${showTypes ? '' : ' hide-types'}`}>
+      <div className="blocks">
         {data.value ? (
-          <Block type="value">
+          <Block>
             <div className="b-score">
               <div className="b-title">Headline value</div>
               {feed.detailStatus && details.length > 0 ? (
@@ -192,20 +182,20 @@ export const FeedSource = ({
           </Block>
         ) : null}
         {data.note ? (
-          <Block type="note">
+          <Block>
             <div className="b-warn">
               <b>Note:</b> {data.note}
             </div>
           </Block>
         ) : null}
         {data.summary ? (
-          <Block type="summary">
+          <Block>
             <h4 className="b-title">In {feed.name}’s words</h4>
             <p className="b-text quote">{data.summary}</p>
           </Block>
         ) : null}
         {details.length > 0 ? (
-          <Block type="details" count={details.length}>
+          <Block>
             <h4 className="b-title">{feed.name}’s breakdown</h4>
             {feed.detailStatus ? (
               <p className="b-note">Chip colours: {feed.detailStatus.rule}</p>
@@ -239,7 +229,7 @@ export const FeedSource = ({
         ) : null}
         <FeedExtras extra={data.extra} feedName={feed.name} />
         <FeedBlocks blocks={data.blocks} feedName={feed.name} />
-        <Block type="url">
+        <Block>
           <ExternalLink className="b-link" href={source}>
             <b>{data.url ? 'Open the original assessment' : `${feed.name} website`}</b>
             <span>{hostOf(source)}</span>

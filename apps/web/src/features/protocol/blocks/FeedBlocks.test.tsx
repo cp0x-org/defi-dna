@@ -60,6 +60,20 @@ describe('FeedBlocks', () => {
       expect(render([bars])).not.toMatch(/st-(pos|neu|neg)/)
     })
 
+    it('folds a long list to ten bars but keeps the scale of the whole block', () => {
+      const items = Array.from({ length: 12 }, (_, index) => ({
+        label: `Bar ${index}`,
+        value: index === 11 ? 100 : 10,
+        display: '$1',
+      }))
+      const html = render([{ ...bars, items } as FeedBlock])
+      expect(html).toContain('Bar 9')
+      expect(html).not.toContain('Bar 10')
+      expect(html).toContain('Show all 12 bars')
+      // The largest bar is folded away, so the visible ones stay at a tenth of it.
+      expect(html).toContain('style="width:10%"')
+    })
+
     it('links a label only to a safe address', () => {
       const html = render([
         {

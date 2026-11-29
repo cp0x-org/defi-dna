@@ -25,7 +25,7 @@ export const FactsExtra = ({
   note?: string | undefined
 }) =>
   Array.isArray(facts) && facts.length > 0 ? (
-    <Block type="facts" count={facts.length}>
+    <Block>
       <h4 className="b-title">{title ?? `As filed by ${feedName}`}</h4>
       {note ? <p className="b-note">{note}</p> : null}
       <div className="b-metrics">
@@ -41,7 +41,7 @@ export const FactsExtra = ({
 
 const ReviewsExtra = ({ reviews, feedName }: { reviews?: ExtraReview[]; feedName: string }) =>
   Array.isArray(reviews) && reviews.length > 0 ? (
-    <Block type="reviews" count={reviews.length}>
+    <Block>
       <h4 className="b-title">{feedName} reviews</h4>
       <div className="tscroll">
         <table className="tbl">
@@ -82,7 +82,7 @@ export const FindingsExtra = ({
   note?: string | undefined
 }) =>
   Array.isArray(findings) && findings.length > 0 ? (
-    <Block type="findings" count={findings.length}>
+    <Block>
       <h4 className="b-title">{title ?? `Findings reported by ${feedName}`}</h4>
       <p className="b-note">
         {note ?? 'Published by the feed with its own severity; they may span several networks.'}
@@ -108,7 +108,7 @@ const VaultsExtra = ({ vaults }: { vaults?: ExtraVault[] }) => {
   if (!Array.isArray(vaults) || vaults.length === 0) return null
   const shown = all ? vaults : vaults.slice(0, VAULTS_SHOWN)
   return (
-    <Block type="vaults" count={vaults.length}>
+    <Block>
       <h4 className="b-title">Vaults ({vaults.length})</h4>
       <div className="tscroll">
         <table className="tbl">
@@ -158,7 +158,7 @@ export const FeedExtras = ({ extra, feedName }: { extra?: ExtraData; feedName: s
       <FindingsExtra findings={extra?.findings} feedName={feedName} />
       <VaultsExtra vaults={extra?.vaults} />
       {extra?.text?.length ? (
-        <Block type="text">
+        <Block>
           <TextExtra text={extra.text} />
         </Block>
       ) : null}

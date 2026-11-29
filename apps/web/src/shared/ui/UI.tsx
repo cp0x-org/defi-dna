@@ -247,23 +247,9 @@ export const SourceMark = ({ id, large = false }: { id: string; large?: boolean 
   )
 }
 
-/** One field of a feed's record, labelled with the field it came from. */
-export const Block = ({
-  type,
-  count,
-  children,
-}: {
-  type: string
-  count?: number
-  children: ReactNode
-}) => (
-  <div className="blk">
-    <div className="blk-type">
-      {type}
-      {count && count > 1 ? ` ×${count}` : ''}
-    </div>
-    <div className="blk-body">{children}</div>
-  </div>
+/** One field of a feed's record, set off from the next by a dashed rule. */
+export const Block = ({ children }: { children: ReactNode }) => (
+  <div className="blk">{children}</div>
 )
 
 /** The three dates on these pages, named apart so none is mistaken for another. */

@@ -642,50 +642,20 @@
 .mapping {
   background: var(--subtle);
 }
-.attrib .cb {
-  margin-left: auto;
-  white-space: nowrap;
-  font-size: 14px;
-  gap: 6px;
-}
-.attrib .cb input {
-  width: 13px;
-  height: 13px;
-}
 .attrib b {
   color: var(--ink);
 }
 
 .blocks {
   margin: 4px 16px 14px;
-  border-left: 3px solid var(--source-1);
-  padding-left: 14px;
 }
 .blk {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 12px;
+  min-width: 0;
   padding: 11px 0;
   border-bottom: 1px dashed var(--line);
 }
 .blk:last-child {
   border-bottom: 0;
-}
-.blk-type {
-  font: 600 12px/1.2 var(--mono);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--faint);
-  padding-top: 4px;
-}
-.hide-types .blk {
-  grid-template-columns: minmax(0, 1fr);
-}
-.hide-types .blk-type {
-  display: none;
-}
-.blk-body {
-  min-width: 0;
 }
 .b-title {
   font-size: 14px;
@@ -1020,14 +990,9 @@
   }
   .blocks {
     margin: 4px 10px 12px;
-    padding-left: 10px;
   }
-  .blk,
   .b-dims > div,
   .empty-src .facts.one > div {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .blk-type {
-    padding-top: 0;
   }
 }
