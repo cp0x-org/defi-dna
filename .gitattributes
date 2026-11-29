@@ -1,0 +1,2 @@
+# The source file ends its rows in CRLF; the fixture keeps those bytes so the reader is tested on them.
+adapters/metrics/defi-crime-landscape/fixtures/*.csv -text
