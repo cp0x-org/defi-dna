@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/cp0x-org/defi-dna/main/schemas/protocol-record.schema.json",
   "title": "defidna protocol record",
-  "description": "Generated data/protocols/<id>.json: what every feed published about one protocol. Changes only when a feed's content does; measured quantities live in metrics.json. Each optional extra field has a defined shape and a dedicated frontend view.",
+  "description": "Generated data/protocols/<id>.json: what every feed published about one protocol. Changes only when a feed's content does; measured quantities live in metrics.json. A feed's data is a list of typed blocks, each drawn by the frontend component for its type; a metric may add the shapes of `metricExtra`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocolId", "feeds"],
@@ -61,8 +61,12 @@
         "note": {
           "type": "string"
         },
-        "extra": {
-          "$ref": "#/definitions/extra"
+        "blocks": {
+          "description": "The feed's data in the shapes the protocol page draws, in the order it shows them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/block"
+          }
         },
         "since": {
           "description": "Added by the runner: the run that last changed this cell. Unchanged content keeps its earlier time.",
@@ -88,12 +92,144 @@
           "type": "string"
         },
         "extra": {
-          "$ref": "#/definitions/extra"
+          "$ref": "#/definitions/metricExtra"
         },
         "fetchedAt": {
           "description": "When we read it. Refreshed on every run.",
           "type": "string"
         }
+      }
+    },
+    "block": {
+      "description": "One block of a feed's own data, drawn by the component for its `type`. A new way to show data is a new definition here, a TypeScript type and a component.",
+      "oneOf": [
+        { "$ref": "#/definitions/factsBlock" },
+        { "$ref": "#/definitions/textBlock" },
+        { "$ref": "#/definitions/findingsBlock" },
+        { "$ref": "#/definitions/tableBlock" },
+        { "$ref": "#/definitions/barsBlock" }
+      ]
+    },
+    "factsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "facts" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/definitions/detail" }
+        }
+      }
+    },
+    "textBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "paragraphs"],
+      "properties": {
+        "type": { "const": "text" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "findingsBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "findings" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/definitions/finding" }
+        }
+      }
+    },
+    "tableBlock": {
+      "description": "Rows the feed publishes. Each row holds only the fields its columns name, plus the URL fields their `href` points to.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "columns", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/definitions/tableColumn" }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "null" }]
+            }
+          }
+        }
+      }
+    },
+    "tableColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "format": { "enum": ["usd", "bar"] },
+        "max": { "type": "number", "exclusiveMinimum": 0 },
+        "href": { "type": "string", "minLength": 1 }
+      }
+    },
+    "barsBlock": {
+      "description": "A distribution the feed publishes, as neutral bars. `scale` says in the feed's words what the bars measure; only the bar length is drawn from `value`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "scale", "items"],
+      "properties": {
+        "type": { "const": "bars" },
+        "title": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "scale": { "type": "string", "minLength": 1 },
+        "max": {
+          "description": "The top of the feed's own scale, when it publishes one (a score out of 100). Bars are drawn against it; without it, against the largest bar of the block.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/definitions/barItem" }
+        }
+      }
+    },
+    "barItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value", "display"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "value": { "type": "number", "minimum": 0 },
+        "display": { "type": "string", "minLength": 1 },
+        "href": { "type": "string" }
       }
     },
     "detail": {
@@ -115,8 +251,8 @@
         }
       }
     },
-    "extra": {
-      "description": "Structured data beyond the headline, in the shapes the protocol page renders. Unknown keys are invalid; a new shape needs a schema entry, a TypeScript type and a component.",
+    "metricExtra": {
+      "description": "What a metric adds beyond its number, in the shapes the protocol page renders. Unknown keys are invalid; a new shape needs a schema entry, a TypeScript type and a component.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -125,27 +261,6 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/detail"
-          }
-        },
-        "reviews": {
-          "description": "Reviews the source files separately under this row, one deployment each.",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/review"
-          }
-        },
-        "findings": {
-          "description": "Findings the source reports, with its own severity and category.",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/finding"
-          }
-        },
-        "vaults": {
-          "description": "Individually rated vaults, largest first.",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/vault"
           }
         },
         "incidents": {
@@ -208,31 +323,6 @@
         }
       ]
     },
-    "review": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["file", "stage", "risks", "date", "url"],
-      "properties": {
-        "file": {
-          "type": "string"
-        },
-        "stage": {
-          "type": "string"
-        },
-        "risks": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "date": {
-          "type": ["string", "null"]
-        },
-        "url": {
-          "type": "string"
-        }
-      }
-    },
     "finding": {
       "type": "object",
       "additionalProperties": false,
@@ -249,37 +339,6 @@
         },
         "description": {
           "type": ["string", "null"]
-        }
-      }
-    },
-    "vault": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["name", "version", "curator", "tier", "score", "tvlUsd", "scoredAt", "url"],
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "version": {
-          "type": ["string", "null"]
-        },
-        "curator": {
-          "type": ["string", "null"]
-        },
-        "tier": {
-          "type": ["string", "null"]
-        },
-        "score": {
-          "type": ["number", "null"]
-        },
-        "tvlUsd": {
-          "type": ["number", "null"]
-        },
-        "scoredAt": {
-          "type": ["string", "null"]
-        },
-        "url": {
-          "type": "string"
         }
       }
     },

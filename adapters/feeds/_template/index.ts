@@ -153,12 +153,11 @@ const adapter: FeedAdapter<Set<string>> = {
       url,
       // What the data covers and what was left out — a fact about coverage, never a judgement.
       note: `The feed files ${protocol.name} as "${id}".`,
-      // Structured data beyond the headline, in the shapes the site renders:
-      // facts (name/value pairs), reviews, findings, vaults, incidents, components,
-      // text. Pick from these; cap lists (100 vaults). If nothing fits, use `text`.
-      extra: {
-        facts: [{ name: 'Filed under', value: id }],
-      },
+      // What the feed publishes beyond the headline, as typed blocks the page
+      // draws in this order: facts (name/value pairs), text, findings, table
+      // (rows and columns; a column may carry a bar), bars (a distribution).
+      // Cap lists at 100 entries. If nothing fits, use a `text` block.
+      blocks: [{ type: 'facts', items: [{ name: 'Filed under', value: id }] }],
     }
   },
 }

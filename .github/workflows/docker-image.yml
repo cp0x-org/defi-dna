@@ -1,0 +1,173 @@
+name: Docker image
+
+# Builds the multi-arch image of the site (apps/web/Dockerfile) and pushes it to
+# the GitHub Container Registry. Started by hand only, from a branch or a tag:
+#
+#   * on a tag `vX.Y.Z` -> ghcr.io/<owner>/<repo>:X.Y.Z (+ :latest)              — release
+#   * on a branch       -> ghcr.io/<owner>/<repo>:<branch>-<short sha> (+ :<branch>) — preview
+#
+# The job summary prints the image reference and a docker-compose.yml that runs
+# it against the published data in cp0x-org/defi-dna-data, so the build can be
+# checked on any machine with Docker: copy, `docker compose up -d`, open.
+#
+# The image carries no data and no configuration (see apps/web/Dockerfile): the
+# compose file hands it the data URL from configs/config.json as config.json.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: docker-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & push
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve image name and tags
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # ghcr requires a lowercase repository path
+          REPO_LC="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          IMAGE="ghcr.io/${REPO_LC}"
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            # v0.1.28 -> 0.1.28
+            VERSION="${GITHUB_REF_NAME#v}"
+            TAGS="${IMAGE}:${VERSION},${IMAGE}:latest"
+            KIND="release"
+          else
+            # feature/foo -> feature-foo-<sha7>; a moving :<branch> tag is added too
+            BRANCH="$(printf '%s' "$GITHUB_REF_NAME" | sed 's#[^A-Za-z0-9._-]#-#g' | cut -c1-100)"
+            VERSION="${BRANCH}-${GITHUB_SHA::7}"
+            TAGS="${IMAGE}:${VERSION},${IMAGE}:${BRANCH}"
+            KIND="preview"
+          fi
+
+          # The one setting the site has: where it reads the generated data.
+          DATA_URL="$(jq -r .dataUrl configs/config.json)"
+
+          {
+            echo "image=${IMAGE}"
+            echo "version=${VERSION}"
+            echo "tags=${TAGS}"
+            echo "kind=${KIND}"
+            echo "data_url=${DATA_URL}"
+            echo "package_url=https://github.com/${GITHUB_REPOSITORY}/pkgs/container/${GITHUB_REPOSITORY#*/}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Will build ${IMAGE}:${VERSION} (${KIND}; tags: ${TAGS})"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            DEFI_DNA_BASE=/
+          # layer cache in the Actions cache; provenance off so ghcr does not list "unknown/unknown" entries
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+      - name: Write job summary
+        shell: bash
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          KIND: ${{ steps.meta.outputs.kind }}
+          DATA_URL: ${{ steps.meta.outputs.data_url }}
+          PACKAGE_URL: ${{ steps.meta.outputs.package_url }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          REF="${IMAGE}:${VERSION}"
+          # ghcr.io/org/repo:a,ghcr.io/org/repo:b -> `a`, `b`
+          ALL_TAGS="$(printf '%s' "$TAGS" | tr ',' '\n' | sed 's#.*:#`#; s#$#`#' | paste -sd ',' - | sed 's/,/, /g')"
+          DATA_REPO="$(printf '%s' "$DATA_URL" | sed -E 's#^https://raw\.githubusercontent\.com/([^/]+/[^/]+)/.*$#https://github.com/\1#')"
+
+          {
+            echo "## Docker image"
+            echo
+            # the reference alone in a code block: GitHub shows a copy button
+            echo '```text'
+            echo "${REF}"
+            echo '```'
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Image | \`${REF}\` |"
+            echo "| Type | ${KIND} |"
+            echo "| Tags | ${ALL_TAGS} |"
+            echo "| Digest | \`${DIGEST}\` |"
+            echo "| Commit | [\`${GITHUB_SHA::7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}) (\`${GITHUB_REF_NAME}\`) |"
+            echo "| Package | ${PACKAGE_URL} |"
+            echo "| Data | ${DATA_REPO} (read at run time from \`${DATA_URL}\`) |"
+            echo
+            echo "### Try it"
+            echo
+            echo "Save as \`docker-compose.yml\` in an empty folder. The image carries no data: the"
+            echo "\`config.json\` below points it at the published data in ${DATA_REPO}."
+            echo
+            echo '```yaml'
+            echo "services:"
+            echo "  defi-dna-web:"
+            echo "    image: ${REF}"
+            echo "    container_name: defi-dna-web"
+            echo "    restart: unless-stopped"
+            echo "    ports:"
+            echo "      - '127.0.0.1:8080:80'"
+            echo "    configs:"
+            echo "      - source: defi-dna-config"
+            echo "        target: /usr/share/nginx/html/config.json"
+            echo
+            echo "configs:"
+            echo "  defi-dna-config:"
+            echo "    content: |"
+            echo "      {\"dataUrl\": \"${DATA_URL}\"}"
+            echo '```'
+            echo
+            echo '```bash'
+            echo "docker compose up -d"
+            echo "docker compose ps                              # healthy once nginx serves index.html"
+            echo "curl -fsS http://127.0.0.1:8080/config.json    # the data URL the site reads"
+            echo "open http://127.0.0.1:8080                     # or xdg-open"
+            echo '```'
+            echo
+            echo "Inline \`configs.content\` needs Docker Compose 2.23.1 or newer; with an older one, mount"
+            echo "\`configs/config.json\` from the repository as the repository's docker-compose.yml does."
+            echo
+            echo "Pinned to the exact digest: \`docker pull ${IMAGE}@${DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "::notice title=Docker image::${REF} (${DIGEST})"

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import aaveCore from './fixtures/aave-v3-ethereum.json' with { type: 'json' }
 import listing from './fixtures/protocols.json' with { type: 'json' }
 import sparklend from './fixtures/sparklend.json' with { type: 'json' }
+import { validateFeedData } from '@defi-dna/core'
 import adapter, { assess, type ListedNode, type Node, type NodeVault } from './index.ts'
 
 const API = 'https://pigi.finance/api/v1'
@@ -11,6 +12,13 @@ const TOKEN = `POST ${API}/auth/token`
 const node = (id: string) => `${API}/protocols/${id}?chain_id=1`
 const DOCS = 'https://app.pigi.finance/defi-api-docs#api-v1-protocols-node-id'
 const listed = (id: string): ListedNode => listing.data.find((row) => row.node_id === id)!
+const blockOf = (result: ReturnType<typeof assess>, type: string) =>
+  result.blocks?.find((block) => block.type === type)
+const tableOf = (result: ReturnType<typeof assess>) => {
+  const table = blockOf(result, 'table')
+  if (table?.type !== 'table') throw new Error('no table block')
+  return table
+}
 const AAVE = ['aave-v3-ethereum', 'aave-v3-ethereum-lido', 'aave-v3-ethereum-horizon']
 
 describe('assess', () => {
@@ -34,24 +42,28 @@ describe('assess', () => {
         'sparklend, weighted by their 30-day average TVL ($3.87B in all). Weight in the score: 0.4. ' +
         'Vaults by band: A 4, B 2, C 3, D 0, F 0.',
     )
-    expect(result.extra?.facts).toBeUndefined()
+    expect(blockOf(result, 'facts')).toBeUndefined()
     expect(result.updatedAt).toBe('2026-10-11')
     // pigi's API answers only with a key, so the card links the rating's public documentation.
     expect(result.url).toBe(DOCS)
     expect(result.note).toBe('Headline: sparklend. Vault score counts Ethereum vaults only.')
-    expect(result.extra?.vaults?.[0]).toEqual({
+    expect(tableOf(result).rows[0]).toEqual({
       name: 'SparkLend WETH',
-      version: 'SparkLend',
-      curator: null,
-      tier: 'A',
-      score: 89.8,
-      tvlUsd: 1560376499,
-      scoredAt: '2026-10-11',
       url: 'https://app.pigi.finance/vault/3906',
+      protocol: 'SparkLend',
+      band: 'A',
+      score: 89.8,
+      tvl: 1560376499,
+      scored: '2026-10-11',
     })
+    expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
     // A vault pigi files under another protocol counts toward the node and is listed with it.
-    expect(result.extra?.vaults?.map((vault) => vault.version)).toContain('Fluid (InstaDapp)')
-    expect(result.extra?.text).toEqual([sparklend.formula.note])
+    expect(tableOf(result).rows.map((row) => row.protocol)).toContain('Fluid (InstaDapp)')
+    expect(blockOf(result, 'text')).toEqual({
+      type: 'text',
+      title: 'pigi’s formula',
+      paragraphs: [sparklend.formula.note],
+    })
   })
 
   it('heads the row with one node and lists the others separately, never combined', () => {
@@ -61,26 +73,50 @@ describe('assess', () => {
     ])
     expect(result.value).toBe('C 67.88/100')
     // No links for the other nodes: pigi has no public page for them.
-    expect(result.extra?.facts).toEqual([
-      {
-        name: 'Aave v3 — Ethereum Prime (Lido) instance (pool rev 11)',
-        value: 'C 69.96/100 · 2026-10-11',
-      },
-      {
-        name: 'Aave Horizon — Ethereum RWA instance (Aave v3.3 fork, pool rev 7)',
-        value: 'C 61.38/100 · 2026-10-11',
-      },
-    ])
+    expect(blockOf(result, 'facts')).toMatchObject({
+      title: 'Other nodes of this row',
+      items: [
+        {
+          name: 'Aave v3 — Ethereum Prime (Lido) instance (pool rev 11)',
+          value: 'C 69.96/100 · 2026-10-11',
+        },
+        {
+          name: 'Aave Horizon — Ethereum RWA instance (Aave v3.3 fork, pool rev 7)',
+          value: 'C 61.38/100 · 2026-10-11',
+        },
+      ],
+    })
     expect(result.note).toBe(
       'Headline: aave-v3-ethereum. Also rated, shown separately: aave-v3-ethereum-lido, ' +
         'aave-v3-ethereum-horizon. Vault score counts Ethereum vaults only.',
     )
     // The vault table backs the headline only.
-    expect(result.extra?.vaults?.map((vault) => vault.name)).toEqual([
+    expect(tableOf(result).rows.map((row) => row.name)).toEqual([
       'Wrapped Ether',
       'Wrapped eETH',
       'Instadapp ETH v2',
     ])
+  })
+
+  it('draws the score column on pigi’s own 0–100 scale while every score fits under it', () => {
+    const { columns, note } = tableOf(assess(['sparklend'], sparklend))
+    expect(columns.find((column) => column.key === 'score')).toEqual({
+      key: 'score',
+      label: 'Score',
+      format: 'bar',
+      max: 100,
+    })
+    expect(note).toContain('out of 100')
+    const over: Node = {
+      ...sparklend,
+      vaults: {
+        ...sparklend.vaults,
+        items: [{ ...sparklend.vaults.items![0]!, score: 120 }],
+      },
+    }
+    const wide = tableOf(assess(['sparklend'], over))
+    expect(wide.columns.find((column) => column.key === 'score')).not.toHaveProperty('max')
+    expect(wide.note).not.toContain('out of 100')
   })
 
   it('leaves out the vault score when no rated vault counted', () => {
@@ -102,7 +138,7 @@ describe('assess', () => {
     expect(assess(['gone', 'sparklend'], sparklend).note).toContain('Not rated by pigi: gone.')
   })
 
-  it('carries only the 100 largest vaults into extra and says how many are left out', () => {
+  it('carries only the 100 largest vaults into the table and says how many are left out', () => {
     const items: NodeVault[] = Array.from({ length: 120 }, (_, i) => ({
       strategy_id: i,
       name: `Vault ${i}`,
@@ -114,8 +150,8 @@ describe('assess', () => {
     }))
     const many: Node = { ...sparklend, vaults: { ...sparklend.vaults, items } }
     const result = assess(['sparklend'], many)
-    expect(result.extra?.vaults).toHaveLength(100)
-    expect(result.extra?.vaults?.[0]?.name).toBe('Vault 119')
+    expect(tableOf(result).rows).toHaveLength(100)
+    expect(tableOf(result).rows[0]?.name).toBe('Vault 119')
     expect(result.note).toContain('Top 100 vaults by TVL shown, 20 more at pigi.')
   })
 })
@@ -142,7 +178,8 @@ describe('prepare and collect', () => {
     expect((await collect('spark'))?.value).toBe('B 82.23/100')
     const aave = await collect('aave-v3')
     expect(aave?.value).toBe('C 67.88/100')
-    expect(aave?.extra?.facts?.map((fact) => fact.value)).toEqual([
+    const others = aave?.blocks?.find((block) => block.type === 'facts')
+    expect(others?.type === 'facts' && others.items.map((fact) => fact.value)).toEqual([
       'C 69.96/100 · 2026-10-11',
       'C 61.38/100 · 2026-10-11',
     ])

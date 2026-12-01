@@ -1,4 +1,10 @@
-import { formatUsd, type Detail, type FeedAdapter, type FeedResult } from '@defi-dna/core'
+import {
+  formatUsd,
+  type Detail,
+  type FeedAdapter,
+  type FeedBlock,
+  type FeedResult,
+} from '@defi-dna/core'
 
 const API = 'https://pigi.finance/api/v1'
 const SITE = 'https://app.pigi.finance'
@@ -16,7 +22,9 @@ const nodeUrl = (nodeId: string) => `${API}/protocols/${nodeId}?chain_id=${ETHER
  * card links the public documentation of the rating we read instead.
  */
 const DOCS = `${SITE}/defi-api-docs#api-v1-protocols-node-id`
-/** Vaults carried into `extra`, largest by TVL. Keeps a record of a big protocol under ~100 KB. */
+/** The top of pigi's own scale: scores run 0-100 (see `feed.json`). */
+const SCALE_MAX = 100
+/** Vaults carried into the table, largest by TVL. Keeps a record of a big protocol under ~100 KB. */
 const MAX_VAULTS = 100
 
 /** A vault that counted toward a node, as `/protocols/:node_id` lists it. */
@@ -116,6 +124,39 @@ const breakdown = ({ node_id, protocol: own, vaults, applied, note }: Node): Det
 ]
 
 /**
+ * The vaults that counted toward the headline node, largest TVL first, each
+ * linked to its page at pigi. The score column carries a bar drawn on pigi's
+ * 0-100 scale, used only while every score fits under it; a score above 100
+ * would mean the scale is not what we read it as, and the bars then carry no max.
+ */
+const vaultTable = (vaults: NodeVault[]): FeedBlock => {
+  const fits = vaults.every((vault) => vault.score >= 0 && vault.score <= SCALE_MAX)
+  return {
+    type: 'table',
+    title: `Vaults (${vaults.length})`,
+    note: `${fits ? 'Score is out of 100, ' : 'Score is '}as pigi publishes it; the bar only shows its length.`,
+    columns: [
+      { key: 'name', label: 'Vault', href: 'url' },
+      { key: 'protocol', label: 'Protocol' },
+      { key: 'band', label: 'Band' },
+      { key: 'score', label: 'Score', format: 'bar', ...(fits ? { max: SCALE_MAX } : {}) },
+      { key: 'tvl', label: 'TVL', format: 'usd' },
+      { key: 'scored', label: 'Scored' },
+    ],
+    rows: vaults.map((vault) => ({
+      name: vault.name,
+      url: `${SITE}/vault/${vault.strategy_id}`,
+      protocol: vault.protocol_name,
+      band: vault.band,
+      score: vault.score,
+      // Whole dollars: the cents are noise that would change the record every run.
+      tvl: vault.tvl_usd == null ? null : Math.round(vault.tvl_usd),
+      scored: vault.date,
+    })),
+  }
+}
+
+/**
  * What pigi publishes about the nodes filed under `nodeIds`. `node` is the
  * headline, read in full; `others` are the row's other rated nodes, listed
  * beside it with their own score and never combined with it.
@@ -146,30 +187,26 @@ export function assess(
       (unlisted.length > 0 ? ` Not rated by pigi: ${unlisted.join(', ')}.` : '') +
       ' Vault score counts Ethereum vaults only.' +
       (omitted > 0 ? ` Top ${MAX_VAULTS} vaults by TVL shown, ${omitted} more at pigi.` : ''),
-    extra: {
-      // No link: pigi has no public page for these nodes either.
+    blocks: [
+      // No link: pigi has no public page for the other nodes either.
       ...(others.length > 0
-        ? {
-            facts: others.map((other) => ({
-              name: other.label ?? other.node_id,
-              value: `${verdict(other)} · ${other.date}`,
-            })),
-          }
-        : {}),
-      vaults: vaults.slice(0, MAX_VAULTS).map((vault) => ({
-        name: vault.name,
-        version: vault.protocol_name,
-        curator: null,
-        tier: vault.band,
-        score: vault.score,
-        // Whole dollars: the cents are noise that would change the record every run.
-        tvlUsd: vault.tvl_usd == null ? null : Math.round(vault.tvl_usd),
-        scoredAt: vault.date,
-        url: `${SITE}/vault/${vault.strategy_id}`,
-      })),
+        ? [
+            {
+              type: 'facts' as const,
+              title: 'Other nodes of this row',
+              items: others.map((other) => ({
+                name: other.label ?? other.node_id,
+                value: `${verdict(other)} · ${other.date}`,
+              })),
+            },
+          ]
+        : []),
+      ...(vaults.length > 0 ? [vaultTable(vaults.slice(0, MAX_VAULTS))] : []),
       // pigi asks for the formula to be quoted wherever the number is republished.
-      ...(node.formula?.note ? { text: [node.formula.note] } : {}),
-    },
+      ...(node.formula?.note
+        ? [{ type: 'text' as const, title: 'pigi’s formula', paragraphs: [node.formula.note] }]
+        : []),
+    ],
   }
 }
 

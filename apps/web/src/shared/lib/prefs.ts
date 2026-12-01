@@ -45,7 +45,7 @@ export const COLUMNS = {
   tvl: 'TVL',
   timelock: 'Governance timelock',
   governance: 'Governance',
-  coverage: 'Coverage',
+  coverage: 'Feed readings',
   incidents: 'Incidents (DefiLlama)',
 } as const
 export type ColumnKey = keyof typeof COLUMNS

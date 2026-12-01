@@ -1,3 +1,4 @@
+import { validateFeedData, type FeedBlock, type FeedResult } from '@defi-dna/core'
 import { fakeContext } from '@defi-dna/core/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ratings from './fixtures/ratings.json' with { type: 'json' }
@@ -13,6 +14,13 @@ const QUERY = 'POST https://api.credora.io/graphql'
 const VAULTS = 'https://app.credora.network/vaults'
 const mapping = { 'morpho-vaults': ['morpho'], spark: ['spark'], euler: ['euler'] }
 const row = (id: string, name = id) => ({ id, name, category: 'yield' })
+const blockOf = (result: FeedResult | null | undefined, type: FeedBlock['type']) =>
+  result?.blocks?.find((block) => block.type === type)
+const tableOf = (result: FeedResult | null | undefined) => {
+  const table = blockOf(result, 'table')
+  if (table?.type !== 'table') throw new Error('no table block')
+  return table
+}
 
 describe('credora adapter', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -47,27 +55,32 @@ describe('credora adapter', () => {
       'Curated by 0x9E33faAE38ff641094fa68c65c2cE600b3410585 · indicative rating · ' +
         'Published 2026-10-15',
     )
-    expect(morpho?.extra?.facts).toEqual([
-      { name: 'Credora protocol', value: 'morpho' },
-      { name: 'Vaults rated', value: '4' },
-      { name: 'Credora product', value: '"vault" (2), "vaults_v2" (2)' },
-      { name: 'Indicative ratings', value: '4' },
-      {
-        name: 'PSL (the Score column)',
-        value:
-          'Probability of Significant Loss — annualized probability of a 1% loss on market supply',
-      },
-    ])
-    expect(morpho?.extra?.vaults?.[1]).toEqual({
-      name: 'KPK EURC Yield',
-      version: 'vaults_v2',
-      curator: 'KPK',
-      tier: 'A',
-      score: 0.002000000000000004,
-      tvlUsd: null,
-      scoredAt: '2026-10-14',
-      url: `${VAULTS}/0xa877D5bb0274dcCbA8556154A30E1Ca4021a275f`,
+    expect(morpho?.blocks?.map((block) => block.type)).toEqual(['facts', 'table'])
+    expect(blockOf(morpho, 'facts')).toEqual({
+      type: 'facts',
+      items: [
+        { name: 'Credora protocol', value: 'morpho' },
+        { name: 'Vaults rated', value: '4' },
+        { name: 'Credora product', value: '"vault" (2), "vaults_v2" (2)' },
+        { name: 'Indicative ratings', value: '4' },
+        {
+          name: 'PSL',
+          value:
+            'Probability of Significant Loss — annualized probability of a 1% loss on market supply',
+        },
+      ],
     })
+    expect(tableOf(morpho)).toMatchObject({ title: 'Vaults (4)' })
+    expect(tableOf(morpho).rows[1]).toEqual({
+      name: 'KPK EURC Yield',
+      url: `${VAULTS}/0xa877D5bb0274dcCbA8556154A30E1Ca4021a275f`,
+      product: 'vaults_v2',
+      curator: 'KPK',
+      rating: 'A',
+      psl: 0.002000000000000004,
+      published: '2026-10-14',
+    })
+    expect(validateFeedData({ ...morpho, status: 'ok', since: '2026-11-29' })).toBeNull()
 
     const spark = await adapter.collect({ protocol: row('spark', 'Spark'), ctx, prepared })
     expect(spark).toMatchObject({ value: '2 vaults rated', updatedAt: '2026-10-12' })
@@ -83,7 +96,7 @@ describe('credora adapter', () => {
         description: 'commissioned rating · Published 2026-10-12',
       },
     ])
-    expect(spark?.extra?.vaults?.map((vault) => [vault.version, vault.curator])).toEqual([
+    expect(tableOf(spark).rows.map((vault) => [vault.product, vault.curator])).toEqual([
       ['savings', null],
       ['savings', null],
     ])
@@ -119,8 +132,9 @@ describe('credora adapter', () => {
     ])
     const morpho = await adapter.collect({ protocol: row('morpho-vaults'), ctx, prepared })
     expect(morpho?.value).toBe('4 vaults rated')
-    expect(morpho?.extra?.vaults?.map((vault) => vault.name)).not.toContain('Steakhouse USDC')
-    expect(morpho?.extra?.vaults?.map((vault) => vault.name)).not.toContain('WBTC/WETH')
+    const names = tableOf(morpho).rows.map((vault) => vault.name)
+    expect(names).not.toContain('Steakhouse USDC')
+    expect(names).not.toContain('WBTC/WETH')
   })
 
   it('reports a mapped protocol without vaults as a note, and an unmapped one as null', async () => {

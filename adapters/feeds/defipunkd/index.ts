@@ -1,4 +1,4 @@
-import type { Detail, FeedAdapter, FeedResult } from '@defi-dna/core'
+import type { Detail, FeedAdapter, FeedBlock, FeedResult } from '@defi-dna/core'
 
 /** The extension API DeFiPunk’d pointed us to in writing (October 2026). */
 const API = 'https://defipunkd.com/api/extension'
@@ -119,20 +119,75 @@ const detailsOf = (entry: ProtocolEntry, prefix: string): Detail[] =>
     }
   })
 
-const factsOf = (entry: ProtocolEntry, suffix: string): Detail[] =>
+const factsOf = (entry: ProtocolEntry): Detail[] =>
   (
     [
       {
-        name: `Tier${suffix}`,
+        name: 'Tier',
         value: TIERS[entry.tier] ? `${entry.tier} · ${TIERS[entry.tier]}` : entry.tier,
       },
-      { name: `Category${suffix}`, value: entry.category },
-      { name: `Upgradeability${suffix}`, value: entry.pills.upgradeability },
-      { name: `Bug bounty${suffix}`, value: entry.pills.bugBountyUrl },
-      { name: `Governance forum${suffix}`, value: entry.pills.governanceForum },
-      { name: `Docs${suffix}`, value: entry.pills.docsUrl },
+      { name: 'Category', value: entry.category },
+      { name: 'Upgradeability', value: entry.pills.upgradeability },
     ] as { name: string; value: string | null }[]
   ).flatMap(({ name, value }) => (value ? [{ name, value }] : []))
+
+/** The pages DeFiPunk’d links from a protocol, each with its address shown beside the name. */
+const linksOf = (entry: ProtocolEntry): { what: string; url: string }[] =>
+  (
+    [
+      ['Bug bounty', entry.pills.bugBountyUrl],
+      ['Governance forum', entry.pills.governanceForum],
+      ['Docs', entry.pills.docsUrl],
+    ] as [string, string | null][]
+  ).flatMap(([what, url]) => (url ? [{ what, url }] : []))
+
+/**
+ * What the protocol page draws below the breakdown. With several slugs each
+ * one gets its own blocks under its own name, so nothing is mistaken for the
+ * row's other deployment.
+ */
+const blocksOf = (entries: { slug: string; entry: ProtocolEntry }[]): FeedBlock[] => {
+  const several = entries.length > 1
+  return [
+    ...entries.flatMap(({ entry }) => {
+      const facts = factsOf(entry)
+      const links = linksOf(entry)
+      return [
+        ...(facts.length > 0
+          ? [
+              {
+                type: 'facts',
+                ...(several ? { title: entry.name } : {}),
+                items: facts,
+              } satisfies FeedBlock,
+            ]
+          : []),
+        ...(links.length > 0
+          ? [
+              {
+                type: 'table',
+                title: several ? `Links · ${entry.name}` : 'Links',
+                columns: [
+                  { key: 'what', label: 'Page', href: 'url' },
+                  { key: 'url', label: 'Address' },
+                ],
+                rows: links,
+              } satisfies FeedBlock,
+            ]
+          : []),
+      ]
+    }),
+    ...(several
+      ? [
+          {
+            type: 'text',
+            title: 'Assessments read for this protocol',
+            paragraphs: entries.map(({ slug, entry }) => `${entry.name}: ${SITE}/${slug}`),
+          } satisfies FeedBlock,
+        ]
+      : []),
+  ]
+}
 
 /**
  * DeFiPunk’d — five risk slices per deployment, graded by a quorum of LLM runs.
@@ -217,12 +272,7 @@ const adapter: FeedAdapter<Map<string, IndexEntry>> = {
         'Grades cover the deployment on every chain it runs on, not Ethereum mainnet alone, ' +
         'and DeFiPunk’d publishes no date with them.' +
         (unlisted.length > 0 ? ` Not listed by DeFiPunk’d: ${unlisted.join(', ')}.` : ''),
-      extra: {
-        facts: entries.flatMap(({ entry }) => factsOf(entry, several ? ` (${entry.name})` : '')),
-        ...(several
-          ? { text: entries.map(({ slug, entry }) => `${entry.name}: ${SITE}/${slug}`) }
-          : {}),
-      },
+      blocks: blocksOf(entries),
     }
   },
 }

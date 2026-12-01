@@ -67,6 +67,12 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
   }
 
   const base = `/protocol/${protocol.id}`
+  // Switching versions stays on the section already open. Overview has no path segment.
+  const versionHref = (versionId: string) => {
+    const root = `/protocol/${versionId}`
+    if (tab === 'overview') return root
+    return tab === 'risk' && feedParam ? `${root}/${tab}/${feedParam}` : `${root}/${tab}`
+  }
   const versions = protocol.group
     ? protocols.filter((other) => other.group === protocol.group)
     : [protocol]
@@ -113,7 +119,7 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
                         {version.name}
                       </span>
                     ) : (
-                      <Link className="tag" key={version.id} to={`/protocol/${version.id}`}>
+                      <Link className="tag" key={version.id} to={versionHref(version.id)}>
                         {version.name}
                       </Link>
                     ),

@@ -4,6 +4,8 @@ import { readRecord } from './collect.ts'
 import { dataPaths, loadRegistry, paths, readJson, type Registry } from './registry.ts'
 import { readStatus } from './status.ts'
 import type {
+  FeedBrief,
+  FeedData,
   IndexBundle,
   IndexRow,
   MetricsFile,
@@ -20,15 +22,47 @@ export interface BundleOptions {
   registry?: Registry
 }
 
+/** Parts of a feed's breakdown the hover tip can list; the protocol page has them all. */
+const BRIEF_DETAILS = 6
+/** Longest excerpt of a feed's own text the hover tip quotes. */
+const BRIEF_SUMMARY_CHARS = 220
+
+/** A feed's own text cut at a word, with an ellipsis; text that fits is left as published. */
+const excerpt = (text: string, limit: number): string => {
+  const trimmed = text.trim()
+  if (trimmed.length <= limit) return trimmed
+  const cut = trimmed.slice(0, limit)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.–—-]+$/, '')}…`
+}
+
+/**
+ * The lines of one feed's cell the dashboard tip quotes, copied as published.
+ * Nothing is derived from them; a cell with no value has nothing to quote.
+ */
+export const briefOf = (data: FeedData | undefined): FeedBrief | null => {
+  if (data?.status !== 'ok' || !data.value) return null
+  const details = (data.details ?? []).slice(0, BRIEF_DETAILS)
+  const more = (data.details?.length ?? 0) - details.length
+  const summary = data.summary?.trim()
+  return {
+    value: data.value,
+    ...(details.length > 0 ? { details: details.map(({ name, value }) => ({ name, value })) } : {}),
+    ...(more > 0 ? { more } : {}),
+    ...(summary ? { summary: excerpt(summary, BRIEF_SUMMARY_CHARS) } : {}),
+  }
+}
+
 /**
  * Merge the per-protocol files into data/index.json and copy everything the
  * frontend reads at runtime into apps/web/public/data.
  *
  * This is the only place data from different protocols meets, and all it does
- * is copy per row the TVL figure and, per feed, whether it has data and how the
- * feed itself reads its value (the rule in its feed.json). Values are not
- * copied, nothing is combined into a score, and nothing hand-maintained is
- * copied in — names and grouping stay in registry/protocols.json.
+ * is copy per row the TVL figure and, per feed, whether it has data, how the
+ * feed itself reads its value (the rule in its feed.json) and a short quote of
+ * what it published, for the hover tip. The quote is the feed's own words under
+ * its own feed id; nothing is combined into a score, and nothing
+ * hand-maintained is copied in — names and grouping stay in registry/protocols.json.
  */
 export async function bundle(
   options: BundleOptions = {},
@@ -46,15 +80,20 @@ export async function bundle(
     const record = await readRecord(protocol.id, data.records)
     if (record) records.push(record)
     const readings: Record<string, Reading> = {}
+    const briefs: Record<string, FeedBrief> = {}
     for (const feed of feeds) {
-      const reading = readStatus(feed, record?.feeds[feed.id])
+      const cell = record?.feeds[feed.id]
+      const reading = readStatus(feed, cell)
       if (reading) readings[feed.id] = reading
+      const brief = briefOf(cell)
+      if (brief) briefs[feed.id] = brief
     }
     rows.push({
       id: protocol.id,
       tvl: metrics[protocol.id]?.['tvl']?.value ?? null,
       feeds: Object.fromEntries(feeds.map(({ id }) => [id, record?.feeds[id]?.status === 'ok'])),
       readings,
+      briefs,
     })
   }
 

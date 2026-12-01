@@ -30,7 +30,7 @@ describe('template adapter', () => {
       updatedAt: '2026-09-15',
       url: 'https://example.com/protocol/aave',
       note: 'The feed files Aave v3 as "aave".',
-      extra: { facts: [{ name: 'Filed under', value: 'aave' }] },
+      blocks: [{ type: 'facts', items: [{ name: 'Filed under', value: 'aave' }] }],
     })
     expect(result?.details).toEqual([
       { name: 'Governance', value: 'Low', description: 'A timelock guards every upgrade.' },

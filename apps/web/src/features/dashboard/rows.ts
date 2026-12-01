@@ -3,6 +3,7 @@ import type {
   Detail,
   ExtraIncident,
   ExtraGovernanceBody,
+  FeedBrief,
   IndexBundle,
   MetricData,
   MetricsFile,
@@ -38,6 +39,8 @@ export interface Row {
   feeds: Record<string, boolean>
   /** feed id -> the feed's own reading of its value, as the bundle copied it; neutral when none. */
   tones: Record<string, Tone>
+  /** feed id -> a short quote of the feed's cell for the hover tip, as the bundle copied it. */
+  briefs: Record<string, FeedBrief>
   /** null when DefiLlama's incident list was not collected for this version, or not loaded. */
   incidents: Incidents | null
   /**
@@ -63,6 +66,21 @@ export interface Group {
   /** The reading every version shares; null when versions differ or one has none. */
   governance: Governance | null
   feeds: Record<string, boolean>
+}
+
+/**
+ * One feed’s colour on a group row: none when no version has data; the shared
+ * tone when every version with data agrees; otherwise informational (data
+ * exists, but versions do not share one reading).
+ */
+export const groupTone = (group: Group, feedId: string): Tone => {
+  if (!group.feeds[feedId]) return 'none'
+  const tones = group.rows
+    .map((row) => row.tones[feedId] ?? 'none')
+    .filter((tone) => tone !== 'none')
+  const first = tones[0]
+  if (!first) return 'none'
+  return tones.every((tone) => tone === first) ? first : 'inf'
 }
 
 /** Read beside the index. Either may still be loading, or have failed: rows then carry no such facts. */
@@ -120,6 +138,7 @@ export const buildRows = (index: IndexBundle, sources: RowSources = {}): Row[] =
       tones: Object.fromEntries(
         feeds.map((feed) => [feed.id, generated ? toneFromIndex(generated, feed.id) : 'none']),
       ),
+      briefs: generated?.briefs ?? {},
       incidents:
         incidents?.value == null ? null : { count: incidents.value, latest: list[0] ?? null },
       changes: log ? changesFor(log, protocol.id) : null,

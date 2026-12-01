@@ -1,4 +1,10 @@
-import { formatUsd, type Detail, type FeedAdapter, type FeedResult } from '@defi-dna/core'
+import {
+  formatUsd,
+  type Detail,
+  type FeedAdapter,
+  type FeedBlock,
+  type FeedResult,
+} from '@defi-dna/core'
 
 const API = 'https://api.philidor.io/v1'
 const SITE = 'https://analytics.philidor.io'
@@ -8,7 +14,7 @@ const PAGE = 100
 const MAX_PAGES = 5
 /** Vaults listed individually on the protocol page, largest by TVL. */
 const TOP_VAULTS = 10
-/** Vaults carried into `extra`, largest by TVL. Keeps a record of a big protocol under ~100 KB. */
+/** Vaults carried into the blocks, largest by TVL. Keeps a record of a big protocol under ~100 KB. */
 const MAX_VAULTS = 100
 
 interface Vault {
@@ -43,6 +49,49 @@ const scoredAt = (vault: Vault): string =>
 const verdict = (vault: Vault): string => {
   const score = number(vault.total_score)
   return score == null ? (vault.risk_tier ?? 'unrated') : `${vault.risk_tier} ${score.toFixed(2)}`
+}
+
+const vaultUrl = (vault: Vault): string => `${SITE}/vault/ethereum/${vault.address}`
+
+/** The top of Philidor's own scale: its scores run 0-10 (see `feed.json`). */
+const SCALE_MAX = 10
+
+/**
+ * The rated vaults as Philidor lists them (largest TVL first), each linked to
+ * its own page there. The score column carries a bar drawn on Philidor's 0-10
+ * scale. That scale is used only while every score fits under it; a score above
+ * 10 would mean the scale is not what we read it as, and the bars then carry no
+ * max.
+ */
+const vaultTable = (vaults: Vault[]): FeedBlock => {
+  const fits = vaults.every((vault) => {
+    const score = number(vault.total_score)
+    return score == null || (score >= 0 && score <= SCALE_MAX)
+  })
+  return {
+    type: 'table',
+    title: `Vaults (${vaults.length})`,
+    note: `${fits ? 'Score is out of 10, ' : 'Score is '}as Philidor publishes it; the bar only shows its length.`,
+    columns: [
+      { key: 'name', label: 'Vault', href: 'url' },
+      { key: 'version', label: 'Version' },
+      { key: 'curator', label: 'Curator' },
+      { key: 'tier', label: 'Tier' },
+      { key: 'score', label: 'Score', format: 'bar', ...(fits ? { max: SCALE_MAX } : {}) },
+      { key: 'tvl', label: 'TVL', format: 'usd' },
+      { key: 'scored', label: 'Scored' },
+    ],
+    rows: vaults.map((vault) => ({
+      name: vault.name,
+      url: vaultUrl(vault),
+      version: vault.protocol_version,
+      curator: vault.curator_name ?? null,
+      tier: vault.risk_tier,
+      score: number(vault.total_score),
+      tvl: dollars(vault.tvl_usd),
+      scored: scoredAt(vault) || null,
+    })),
+  }
 }
 
 /**
@@ -157,26 +206,20 @@ const adapter: FeedAdapter<VaultsByProtocol> = {
         (omitted > 0
           ? ` The ${MAX_VAULTS} largest by TVL are listed here; ${omitted} more are at the source.`
           : ''),
-      extra: {
-        facts: [
-          { name: 'Philidor protocol', value: philidorId },
-          { name: 'Versions', value: versions.length ? versions.join(', ') : 'All' },
-          { name: 'Vaults listed', value: String(listed.length) },
-          { name: 'Vaults live', value: String(live.length) },
-          { name: 'Vaults shut down', value: String(shutdown) },
-          { name: 'Vaults rated', value: String(rated.length) },
-        ],
-        vaults: rated.slice(0, MAX_VAULTS).map((vault) => ({
-          name: vault.name,
-          version: vault.protocol_version,
-          curator: vault.curator_name ?? null,
-          tier: vault.risk_tier,
-          score: number(vault.total_score),
-          tvlUsd: dollars(vault.tvl_usd),
-          scoredAt: scoredAt(vault) || null,
-          url: `${SITE}/vault/ethereum/${vault.address}`,
-        })),
-      },
+      blocks: [
+        {
+          type: 'facts',
+          items: [
+            { name: 'Philidor protocol', value: philidorId },
+            { name: 'Versions', value: versions.length ? versions.join(', ') : 'All' },
+            { name: 'Vaults listed', value: String(listed.length) },
+            { name: 'Vaults live', value: String(live.length) },
+            { name: 'Vaults shut down', value: String(shutdown) },
+            { name: 'Vaults rated', value: String(rated.length) },
+          ],
+        },
+        vaultTable(rated.slice(0, MAX_VAULTS)),
+      ],
     }
   },
 }

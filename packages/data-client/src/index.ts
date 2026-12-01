@@ -8,21 +8,25 @@ import type {
 
 export type {
   AssessedObject,
+  BarItem,
+  BarsBlock,
   Change,
   Detail,
-  ExtraData,
-  ExtraFinding,
   ExtraIncident,
   ExtraGovernanceBody,
-  ExtraReview,
   ExtraTvlComponent,
-  ExtraVault,
+  FactsBlock,
   Feed,
+  FeedBlock,
+  FeedBrief,
   FeedData,
+  Finding,
+  FindingsBlock,
   IndexBundle,
   IndexRow,
   Metric,
   MetricData,
+  MetricExtra,
   MetricsFile,
   Protocol,
   ProtocolDetail,
@@ -30,6 +34,10 @@ export type {
   Reading,
   SourceStatus,
   StatusRule,
+  TableBlock,
+  TableCell,
+  TableColumn,
+  TextBlock,
 } from '@defi-dna/core/types'
 export { formatDuration, formatUsd } from '@defi-dna/core/format'
 export { readStatus, readValue, statusWord } from '@defi-dna/core/status'
@@ -88,7 +96,7 @@ const load = <T>(file: string): Promise<T> => {
   return promise
 }
 
-/** Coverage for every protocol: one request, no values in it. */
+/** Coverage for every protocol, with a short quote of each feed's cell: one request. */
 export const loadIndex = (): Promise<IndexBundle> => load<IndexBundle>('index.json')
 
 /** Measured quantities for every protocol: one small file that moves every day. */

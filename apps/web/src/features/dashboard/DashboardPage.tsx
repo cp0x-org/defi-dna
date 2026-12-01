@@ -3,14 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { IndexBundle } from '@defi-dna/data'
 import { useChangelog, useMetrics } from '../../data/useData.ts'
 import {
-  SORTS,
   filterChips,
   matrixGroups,
   readQuery,
   withoutFilters,
   writeQuery,
   type MatrixQuery,
-  type SortKey,
 } from './matrix.ts'
 import {
   COLUMNS,
@@ -30,10 +28,11 @@ import { StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FilterDrawer } from './FilterDrawer.tsx'
 import { GroupRow } from './GroupRow.tsx'
 import { MatrixHead } from './MatrixHead.tsx'
+import { PinnedHead } from './PinnedHead.tsx'
 import { PopCard } from './PopCard.tsx'
 import { POP_LABELS, usePopover } from './usePopover.ts'
 import { VersionRow } from './VersionRow.tsx'
-import { IconChevron, IconFilters, IconSearch } from '../../shared/ui/Icons.tsx'
+import { IconFilters, IconSearch } from '../../shared/ui/Icons.tsx'
 import { LoadState } from '../../shared/ui/LoadState.tsx'
 import { Anchored } from '../../shared/ui/UI.tsx'
 
@@ -81,8 +80,8 @@ export const DataGaps = ({
 /**
  * The dashboard: one row per protocol version — its size, which feeds publish
  * data about it and how each characterizes it on its own scale, when a feed's
- * value last moved, and what DefiLlama records as incidents. A segment is
- * coloured only where the feed's own scale says how to read its value (see
+ * value last moved, and what DefiLlama records as incidents. Each feed column
+ * is coloured only where that feed's own scale says how to read its value (see
  * lib/status.ts); data without such a reading is neutral, no data is grey.
  * The values themselves stay on the protocol page, in each feed's own words.
  */
@@ -106,14 +105,12 @@ export const DashboardPage = ({
   const [drawer, setDrawer] = useState(false)
   const [hidden, setHidden] = useState<Set<ColumnKey>>(readHiddenColumns)
   const [columnsMenu, setColumnsMenu] = useState<HTMLElement | null>(null)
-  const [sortMenu, setSortMenu] = useState<HTMLElement | null>(null)
   const columnsCard = useRef<HTMLDivElement | null>(null)
-  const sortCard = useRef<HTMLDivElement | null>(null)
   const search = useRef<HTMLInputElement>(null)
+  const tableScroll = useRef<HTMLDivElement>(null)
   const { pop, cardRef, target, keepOpen, hideSoon, close } = usePopover(() => {
     setDrawer(false)
     setColumnsMenu(null)
-    setSortMenu(null)
   })
 
   const rows = useMemo(
@@ -151,21 +148,18 @@ export const DashboardPage = ({
     return () => document.removeEventListener('keydown', keys)
   }, [])
 
-  // The column and sort menus close on a click anywhere else.
+  // The columns menu closes on a click anywhere else.
   useEffect(() => {
-    if (!columnsMenu && !sortMenu) return
+    if (!columnsMenu) return
     const outside = (event: PointerEvent) => {
       const node = event.target as Node
-      if (columnsMenu && !columnsMenu.contains(node) && !columnsCard.current?.contains(node)) {
+      if (!columnsMenu.contains(node) && !columnsCard.current?.contains(node)) {
         setColumnsMenu(null)
-      }
-      if (sortMenu && !sortMenu.contains(node) && !sortCard.current?.contains(node)) {
-        setSortMenu(null)
       }
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
-  }, [columnsMenu, sortMenu])
+  }, [columnsMenu])
 
   const show = (key: ColumnKey) => !hidden.has(key)
   const toggleColumn = (key: ColumnKey, shown: boolean) => {
@@ -220,7 +214,7 @@ export const DashboardPage = ({
             <dd>{groupRows(rows).length}</dd>
           </div>
           <div>
-            <dt>Risk feeds covered</dt>
+            <dt>Risk feeds</dt>
             <dd>{feeds.length}</dd>
           </div>
           <div>
@@ -251,7 +245,6 @@ export const DashboardPage = ({
             aria-controls="filters"
             onClick={() => {
               close()
-              setSortMenu(null)
               setColumnsMenu(null)
               setDrawer(true)
             }}
@@ -260,27 +253,6 @@ export const DashboardPage = ({
             Filters
             {chips.length > 0 ? <span className="badge">{chips.length}</span> : null}
           </button>
-          <div className="sort">
-            <span className="sort-label" id="sort-label">
-              Sort
-            </span>
-            <button
-              className="sort-trigger"
-              type="button"
-              aria-expanded={sortMenu != null}
-              aria-haspopup="listbox"
-              aria-labelledby="sort-label"
-              aria-label="Sort protocols"
-              onClick={(event) => {
-                close()
-                setColumnsMenu(null)
-                setSortMenu(sortMenu ? null : event.currentTarget)
-              }}
-            >
-              <span>{SORTS[query.sort]}</span>
-              <IconChevron />
-            </button>
-          </div>
           <button
             className="btn"
             type="button"
@@ -288,7 +260,6 @@ export const DashboardPage = ({
             aria-haspopup="dialog"
             onClick={(event) => {
               close()
-              setSortMenu(null)
               setColumnsMenu(columnsMenu ? null : event.currentTarget)
             }}
           >
@@ -301,7 +272,7 @@ export const DashboardPage = ({
               'Data not loaded'
             ) : shown === rows.length ? null : (
               <>
-                Showing <strong>{shown}</strong> of {rows.length} protocol versions
+                Showing <strong>{shown}</strong> of {rows.length} protocols
               </>
             )}
           </span>
@@ -342,11 +313,17 @@ export const DashboardPage = ({
           />
         ) : null}
 
-        <div className="table-scroll" role="region" aria-label="Protocol versions" tabIndex={0}>
+        <div
+          className="table-scroll"
+          role="region"
+          aria-label="Protocols"
+          tabIndex={0}
+          ref={tableScroll}
+        >
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, which of ${feeds.length} risk feeds publish data about each and how each feed characterizes it, and incidents recorded by DefiLlama.`
+                ? `${shown} protocols: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
             <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
@@ -361,12 +338,7 @@ export const DashboardPage = ({
                   />
                 ) : (
                   <Fragment key={group.key}>
-                    <GroupRow
-                      group={group}
-                      noIncidentsTitle={noIncidentsTitle}
-                      popTarget={target}
-                      show={show}
-                    />
+                    <GroupRow group={group} show={show} />
                     {group.rows.map((row) => (
                       <VersionRow key={row.protocol.id} row={row} nested {...rowProps} />
                     ))}
@@ -376,6 +348,12 @@ export const DashboardPage = ({
             </tbody>
           </table>
         </div>
+        <PinnedHead
+          scroller={tableScroll}
+          query={query}
+          onSort={(sort) => setQuery({ ...query, sort })}
+          show={show}
+        />
 
         {!index ? (
           // The table stays empty and says why: an empty table must never read as "no risk found".
@@ -396,7 +374,7 @@ export const DashboardPage = ({
           </LoadState>
         ) : groups.length === 0 ? (
           <div className="empty">
-            <strong>No protocol versions match these filters.</strong>
+            <strong>No protocols match these filters.</strong>
             An empty result means nothing in our registry matches — not that a protocol is safe or
             unsafe.
             <div>
@@ -414,10 +392,10 @@ export const DashboardPage = ({
 
         <div className="table-foot">
           <div className="legend">
-            <span className="lg-title">Coverage ring</span>
+            <span className="lg-title">Feed columns</span>
             <span>
-              One segment per risk feed, clockwise from 12 o’clock:{' '}
-              {feeds.map((feed, k) => `${k + 1} ${feed.name}`).join(' · ')}.
+              One column per risk feed ({feeds.map((feed) => feed.name).join(' · ')}). Hover a
+              coloured dot for that feed’s reading; Details opens its section on the protocol page.
             </span>
           </div>
           <div className="legend">
@@ -439,29 +417,6 @@ export const DashboardPage = ({
           </div>
         </div>
       </div>
-
-      {sortMenu ? (
-        <Anchored anchor={sortMenu} label="Sort" cardRef={sortCard}>
-          <ul className="pop-list sort-options" role="listbox" aria-label="Sort protocols">
-            {(Object.keys(SORTS) as SortKey[]).map((key) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={query.sort === key}
-                  className={query.sort === key ? 'on' : undefined}
-                  onClick={() => {
-                    setQuery({ ...query, sort: key })
-                    setSortMenu(null)
-                  }}
-                >
-                  {SORTS[key]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Anchored>
-      ) : null}
 
       {columnsMenu ? (
         <Anchored anchor={columnsMenu} label="Columns" cardRef={columnsCard}>

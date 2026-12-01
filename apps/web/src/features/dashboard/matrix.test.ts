@@ -16,6 +16,7 @@ import {
   changesFor,
   coverageCount,
   groupRows,
+  groupTone,
   incidentsByDate,
   type Group,
 } from './rows.ts'
@@ -166,6 +167,12 @@ describe('buildRows', () => {
     expect(tones('lido')).toMatchObject({ pigi: 'pos' })
     expect(tones('curve')).toMatchObject({ defiscan: 'inf', pigi: 'none' })
   })
+
+  it('reads a group’s feed tone only when versions with data agree', () => {
+    const aave = groupRows(rows).find((group) => group.key === 'Aave')
+    expect(aave && groupTone(aave, 'pigi')).toBe('neg')
+    expect(aave && groupTone(aave, 'philidor')).toBe('none')
+  })
 })
 
 describe('changesFor', () => {
@@ -230,6 +237,11 @@ describe('readQuery and writeQuery', () => {
   it('falls back to the defaults for unknown values in a shared link', () => {
     const stale = new URLSearchParams('sort=constructor&tvl=5m&has=nope&feeds=-1')
     expect(readQuery(stale)).toEqual(query())
+    // Retired coverage sort, and a feed that left the registry.
+    expect(readQuery(new URLSearchParams('sort=coverage-desc')).sort).toBe('tvl-desc')
+    expect(readQuery(new URLSearchParams('sort=feed:gone')).sort).toBe('tvl-desc')
+    // Short-lived `feed:<id>` URLs map onto positive-first.
+    expect(readQuery(new URLSearchParams('sort=feed:pigi')).sort).toBe('feed-desc:pigi')
   })
 })
 
@@ -283,14 +295,24 @@ describe('matrixGroups', () => {
     expect(ids(matrixGroups(rows, query({ incidents: true })))).toEqual(['curve'])
   })
 
-  it('sorts by name, coverage and incidents', () => {
+  it('sorts by name, a feed’s own reading and incidents, and reverses each', () => {
     const byName = names(matrixGroups(rows, query({ q: 'a', sort: 'name-asc' })))
     expect(byName).toEqual([...byName].sort((a, b) => a.localeCompare(b)))
+    expect(names(matrixGroups(rows, query({ q: 'a', sort: 'name-desc' })))).toEqual(
+      [...byName].reverse(),
+    )
 
-    const byCoverage = names(matrixGroups(rows, query({ sort: 'coverage-desc' })))
-    expect(byCoverage.slice(0, 3)).toEqual(['Aave', 'Curve', 'Lido'])
+    // pigi: Lido positive, Aave negative, Curve no data — reverse puts no data first.
+    const byPigi = names(matrixGroups(rows, query({ sort: 'feed-desc:pigi' })))
+    expect(byPigi.slice(0, 3)).toEqual(['Lido', 'Aave', 'Curve'])
+    const byPigiRev = names(matrixGroups(rows, query({ sort: 'feed-asc:pigi' })))
+    expect(byPigiRev.indexOf('Curve')).toBeLessThan(byPigiRev.indexOf('Aave'))
+    expect(byPigiRev.indexOf('Aave')).toBeLessThan(byPigiRev.indexOf('Lido'))
 
     expect(names(matrixGroups(rows, query({ sort: 'incidents-desc' })))[0]).toBe('Curve')
+    const byIncAsc = names(matrixGroups(rows, query({ sort: 'incidents-asc' })))
+    // Aave recorded 0; Curve recorded 2 — least first puts Aave ahead of Curve.
+    expect(byIncAsc.indexOf('Aave')).toBeLessThan(byIncAsc.indexOf('Curve'))
 
     const smallest = names(matrixGroups(rows, query({ sort: 'tvl-asc' })))
     expect(smallest.slice(0, 2)).toEqual(['Aave', 'Curve'])
