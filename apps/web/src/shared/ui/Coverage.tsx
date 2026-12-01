@@ -1,4 +1,6 @@
-import { TONE_LABELS, type Tone } from '../lib/status.ts'
+import type { ReactNode } from 'react'
+import type { Feed } from '@defi-dna/data'
+import { TONE_LABELS, displayOf, ruleWord, type Tone } from '../lib/status.ts'
 
 /*
  * The colour vocabulary of these pages. A colour other than neutral or grey is
@@ -16,6 +18,39 @@ export const StatusPill = ({ tone, dot = false }: { tone: Tone; dot?: boolean })
     {TONE_LABELS[tone]}
   </span>
 )
+
+/**
+ * A headline the feed's `status.display` words as `Score: 43`, the figure in
+ * the colour of the feed's own reading. The band word it drops stays in the
+ * figure's title, and the stored value on the feed's page.
+ */
+export const HeadlineValue = ({
+  feed,
+  value,
+  tone,
+  children,
+}: {
+  feed: Feed
+  value?: string | undefined
+  tone: Tone
+  /** Drawn when the feed declares no such wording: the value as published. */
+  children: ReactNode
+}) => {
+  const shown = displayOf(feed, value)
+  if (!shown) return <>{children}</>
+  const word = ruleWord(feed, value)
+  return (
+    <span className="headline-figure">
+      {shown.label}:{' '}
+      <b
+        className={`st-${tone}`}
+        title={word ? `“${word}” on ${feed.name}’s own scale` : undefined}
+      >
+        {shown.figure}
+      </b>
+    </span>
+  )
+}
 
 /**
  * One arc per feed, in registry order, clockwise from 12 o'clock. The arcs are

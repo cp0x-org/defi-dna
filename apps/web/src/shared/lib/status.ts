@@ -27,11 +27,40 @@ export const TONE_LABELS: Record<Tone, string> = {
   error: 'Collection error',
 }
 
+/**
+ * Order for a single feed’s column: that feed’s own positive first, then its
+ * weaker readings, then absence. Never a composite across feeds.
+ */
+export const TONE_RANK: Record<Tone, number> = {
+  pos: 0,
+  neu: 1,
+  inf: 2,
+  neg: 3,
+  error: 4,
+  none: 5,
+}
+
 const FROM_READING: Record<Reading, Tone> = { positive: 'pos', neutral: 'neu', negative: 'neg' }
 
 /** The feed's own word or band in a headline, when its rule finds one there. */
 export const ruleWord = (feed: Feed, value?: string): string | null =>
   statusWord(feed.status, value)
+
+/**
+ * The headline as the feed's `status.display` words it — the figure after a
+ * label — when the value matches; null leaves the value as published. Drawn
+ * only: the stored value, and the rule that reads its band, are untouched.
+ */
+export const displayOf = (feed: Feed, value?: string): { label: string; figure: string } | null => {
+  const display = feed.status?.display
+  if (!display || !value) return null
+  try {
+    const figure = new RegExp(display.match, 'i').exec(value)?.[1]
+    return figure ? { label: display.label, figure } : null
+  } catch {
+    return null
+  }
+}
 
 export const toneOf = (feed: Feed, data?: FeedData): Tone => {
   if (!data || data.status === 'none') return 'none'

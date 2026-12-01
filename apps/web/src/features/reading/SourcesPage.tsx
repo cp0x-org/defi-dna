@@ -79,6 +79,13 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
                 {feed.focus} We store what it publishes and convert nothing into another feed’s
                 units — so a value here can only be compared with other values from this same feed.
               </p>
+              <p>
+                {feed.status
+                  ? `Colour: ${feed.status.rule}`
+                  : `No colour: ${feed.name}’s scale gives no reading of its values, so they are shown as neutral data.`}
+                {feed.detailStatus ? ` Chip colours: ${feed.detailStatus.rule}` : ''} We set no
+                threshold of our own.
+              </p>
               <p className="small muted">
                 Coverage describes our collection, not the feed’s whole catalogue.
               </p>

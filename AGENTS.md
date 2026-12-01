@@ -88,21 +88,32 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
   (that word, lower-case → `positive`, `neutral` or `negative`). Anything that
   does not match stays neutral. The registry rejects a rule it cannot apply;
   `readStatus` (`packages/core/src/status.ts`) applies it, and `bundle` copies
-  the reading — never the value — into `index.json` as `readings`. Add the
-  feed's real headlines to `apps/web/src/shared/lib/status.test.ts`.
+  the reading into `index.json` as `readings`. An optional `display` (`label`,
+  `match`: the first group is the figure) words a headline whose band word the
+  colour already carries, as `Score: 43` with the figure coloured; the stored
+  `value` is unchanged and the band word stays in the figure's title. Add the feed's real headlines to
+  `apps/web/src/shared/lib/status.test.ts`.
+- `bundle` also copies a short quote of each cell into `index.json` as `briefs`
+  (`FeedBrief`): the headline, the first six `details` as name and value, and
+  the start of `summary`, all verbatim. The dashboard's hover tip shows it under
+  its own feed; the tip words nothing itself and adds nothing up.
 - `detailStatus` in `feed.json`: the same shape, applied to the `value` of each
-  `details` entry on the protocol page, for a feed that grades parts of its
-  assessment on its own scale (DeFiPunk’d's slices). It colours that entry's
-  name only; it never feeds the headline, the dashboard or `readings`.
+  `details` entry on the protocol page and in the dashboard's hover tip, for a
+  feed that grades parts of its assessment on its own scale (DeFiPunk’d's
+  slices). It colours that entry's name only; it never feeds the headline, the
+  dashboard's dot or `readings`.
 - Shape of what `collect()` returns: `adapters/feeds/feed-output.schema.json`.
   The runner validates every result against the schema before storing it.
-  `extra` holds only the shapes in `ExtraData` (`packages/core/src/types.ts`):
-  `facts`, `reviews`, `findings`, `vaults`, `incidents`, `components`, `text`.
-  Pick from them; only a genuinely new shape needs a type, a schema entry and
-  a component. When nothing fits, use `extra.text`.
-- Cap lists you put into `extra` (100 vaults is the current cap); a protocol
-  record should stay well under ~200 KB. A new `extra` shape is not visible
-  on the page until it has a component.
+  A feed's data beyond the headline is `blocks`, typed blocks the page draws in
+  order (`FeedBlock`, `packages/core/src/types.ts`): `facts`, `text`,
+  `findings`, `table`, `bars`. Pick from them; only a genuinely new shape needs
+  a type, a schema entry and a component. When nothing fits, use a `text` block.
+  A bar is drawn against a `max` only when the feed publishes its scale
+  (a score out of 100); otherwise against the largest value in the block or
+  column. Never set a scale of our own.
+- Cap lists you put into `blocks` (100 entries is the current cap); a protocol
+  record should stay well under ~200 KB. A new block type is not visible on the
+  page until it has a component. Metrics keep their own `extra` (`MetricExtra`).
 - Tests sit next to the code as `*.test.ts` / `*.test.tsx` (vitest, node
   environment, `renderToStaticMarkup` for components). An adapter test runs the
   adapter through `fakeContext` (`@defi-dna/core/testing`) over `fixtures/`
@@ -133,7 +144,7 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
   curation with a date and a link.
 - Do not change `CHARTER.md` section 1.
 - Do not show raw data in the interface: no "Raw record" dropdown, no `<pre>`
-  or `JSON.stringify` dump of a record, a cell or `extra`. The stored JSON is
+  or `JSON.stringify` dump of a record, a cell or a block. The stored JSON is
   public in git (`cp0x-org/defi-dna-data`, charter §2); the page renders it
   through components only.
 

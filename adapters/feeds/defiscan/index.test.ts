@@ -1,3 +1,4 @@
+import { validateFeedData } from '@defi-dna/core'
 import { fakeContext } from '@defi-dna/core/testing'
 import { describe, expect, it } from 'vitest'
 import adapter, { assess, assessReview, countsOf, findingsOf, headlineOf } from './index.ts'
@@ -76,6 +77,37 @@ const sample = {
     { isExternal: true, proxyType: 'immutable' },
   ],
   dependencies: [{ entity: 'Ethereum Deposit Contract', functions: [] }],
+  funds: [
+    {
+      name: 'WithdrawalQueueERC721 (stETH)',
+      balances: { totalUsdValue: 81_747_527.2 },
+      positions: { totalUsdValue: 33_671_872.6 },
+    },
+    {
+      name: 'Lido stETH Token (ETH Buffer)',
+      balances: { totalUsdValue: 121_922.66 },
+      tokenInfo: { symbol: 'stETH', tokenValue: 26_662_225_806.76 },
+    },
+    { name: 'Nothing held', balances: null },
+  ],
+  audits: [
+    {
+      author: 'Sigma Prime',
+      date: '2020-12',
+      scope: 'Initial security assessment',
+      url: 'https://github.com/lidofinance/audits/blob/main/sigma.pdf',
+    },
+    { author: 'Quantstamp', date: '2020-12', scope: 'Protocol audit' },
+  ],
+  governance: {
+    framework: 'Aragon',
+    voteExecution: 'onchain',
+    votingUnit: 'LDO',
+    proposalRequirements: 'LDO holders',
+    votingProcess: '5d vote, then a 3d timelock.',
+    proposalPeriod: { kind: 'fieldRef', resolved: true, seconds: 432_000 },
+    executionDelay: { kind: 'fixed', value: '~3 days' },
+  },
 }
 
 describe('findingsOf', () => {
@@ -187,11 +219,106 @@ describe('assessReview', () => {
       { name: 'Contracts', value: '256' },
       { name: 'Permissioned functions', value: '498' },
     ])
-    expect(assessed?.details.find((detail) => detail.name === 'Lido DAO Agent')).toMatchObject({
-      name: 'Lido DAO Agent',
-      value: '$115.5M reachable',
-    })
+    // Admins moved to their own table; the breakdown keeps the totals only.
+    expect(assessed?.details.some((detail) => detail.name === 'Lido DAO Agent')).toBe(false)
     expect(assessed?.findings).toHaveLength(4)
+  })
+
+  it('draws what DeFiScan lists as blocks, in page order', () => {
+    const blocks = assessReview('lido', sample)?.blocks ?? []
+    expect(blocks.map((block) => [block.type, 'title' in block ? block.title : undefined])).toEqual(
+      [
+        ['findings', undefined],
+        ['facts', 'Governance'],
+        ['text', 'Voting process'],
+        ['bars', 'Funds held by contracts'],
+        ['bars', 'Token supply value'],
+        ['table', 'Admins'],
+        ['table', 'Audits'],
+      ],
+    )
+  })
+
+  it('states governance fields as published, reading a contract field as its period', () => {
+    const governance = assessReview('lido', sample)?.blocks.find((block) => block.type === 'facts')
+    expect(governance).toMatchObject({
+      items: [
+        { name: 'Framework', value: 'Aragon' },
+        { name: 'Vote execution', value: 'onchain' },
+        { name: 'Voting unit', value: 'LDO' },
+        { name: 'Proposal requirements', value: 'LDO holders' },
+        { name: 'Proposal period', value: '5 days' },
+        { name: 'Execution delay', value: '~3 days' },
+      ],
+    })
+    const voting = assessReview('lido', sample)?.blocks.find((block) => block.type === 'text')
+    expect(voting).toMatchObject({
+      title: 'Voting process',
+      paragraphs: ['5d vote, then a 3d timelock.'],
+    })
+  })
+
+  it('keeps contract holdings apart from the token’s market value, largest bar first', () => {
+    const bars = assessReview('lido', sample)?.blocks.filter((block) => block.type === 'bars')
+    expect(bars?.[0]).toMatchObject({
+      scale: 'USD held by each contract in DeFiScan’s funds list',
+      items: [
+        { label: 'WithdrawalQueueERC721 (stETH)', value: 81_747_527.2 },
+        { label: 'WithdrawalQueueERC721 (stETH) · positions', value: 33_671_872.6 },
+        { label: 'Lido stETH Token (ETH Buffer)', value: 121_922.66 },
+      ],
+    })
+    expect(bars?.[1]).toMatchObject({
+      items: [{ label: 'Lido stETH Token (ETH Buffer)', value: 26_662_225_806.76 }],
+    })
+  })
+
+  it('lists every admin in DeFiScan’s order and each audit with its report link', () => {
+    const tables = assessReview('lido', sample)?.blocks.filter((block) => block.type === 'table')
+    const admins = tables?.[0]
+    expect(admins?.type === 'table' && admins.rows.map((row) => row.name)).toEqual([
+      'Deposit Guardian EOA',
+      'Lido DAO Agent',
+      'Emergency Execution 5/7 Multisig',
+    ])
+    expect(admins?.type === 'table' && admins.rows[1]).toMatchObject({
+      type: 'Contract',
+      governance: 'Yes',
+      capital: 115_541_322.47,
+      tokens: null,
+    })
+    const audits = tables?.[1]
+    expect(audits?.type === 'table' && audits.rows).toEqual([
+      {
+        author: 'Sigma Prime',
+        url: 'https://github.com/lidofinance/audits/blob/main/sigma.pdf',
+        date: '2020-12',
+        scope: 'Initial security assessment',
+      },
+      { author: 'Quantstamp', url: null, date: '2020-12', scope: 'Protocol audit' },
+    ])
+  })
+
+  it('says so when a list is cut to the block limit', () => {
+    const audits = Array.from({ length: 120 }, (_, index) => ({ author: `Auditor ${index}` }))
+    const table = assessReview('big', { ...sample, audits })?.blocks.find(
+      (block) => block.type === 'table' && block.title === 'Audits',
+    )
+    expect(table?.type === 'table' && table.rows).toHaveLength(100)
+    expect(table).toMatchObject({ note: 'First 100 of 120 audits.' })
+  })
+
+  it('omits a block DeFiScan gives nothing for', () => {
+    const { project, totals, admins } = sample
+    const types = assessReview('bare', { project, totals, admins })?.blocks.map(
+      (block) => block.type,
+    )
+    expect(types).toEqual(['findings', 'table'])
+  })
+
+  it('produces cells the schema accepts', () => {
+    const result = assess([assessReview('lido', sample)!])
+    expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
   })
 
   it('returns null when the review has no usable totals', () => {
@@ -209,8 +336,14 @@ describe('assess', () => {
     expect(result.note).toContain('Review covers Ethereum.')
     expect(result.note).toContain('derives from this review, under its rules and in its words')
     expect(result.note).toContain('compiled JSON was rebuilt on 2026-09-30')
-    expect(result.extra?.findings).toHaveLength(4)
-    expect(result.extra?.text).toBeUndefined()
+    expect(result.blocks?.find((block) => block.type === 'findings')).toMatchObject({
+      items: expect.arrayContaining([expect.objectContaining({ title: '$26.78B TVS' })]),
+    })
+    expect(
+      result.blocks?.some(
+        (block) => block.type === 'text' && block.title === 'Reviews read for this protocol',
+      ),
+    ).toBe(false)
   })
 })
 
@@ -239,7 +372,11 @@ describe('collect', () => {
       url: 'https://www.defiscan.info/protocol/lido',
     })
     expect(result?.note).toContain('2 reviews: lido, lido-csm')
-    expect(result?.extra?.text).toHaveLength(2)
+    const reviews = result?.blocks?.find(
+      (block) => block.type === 'text' && block.title === 'Reviews read for this protocol',
+    )
+    expect(reviews).toMatchObject({ title: 'Reviews read for this protocol' })
+    expect(reviews?.type === 'text' && reviews.paragraphs).toHaveLength(2)
     expect(ctx.requests).toHaveLength(3)
   })
 

@@ -84,6 +84,19 @@ export interface StatusRule {
   match: string
   /** That word or band, lower-case, to the feed's own characterization. Anything else stays neutral. */
   values: Record<string, Reading>
+  /**
+   * How the page words a headline whose band word the colour already carries
+   * (`43 · red` → `Score: 43`, the number in the band's colour). The stored
+   * `value` is never changed; this only decides what is drawn.
+   */
+  display?: StatusDisplay
+}
+
+export interface StatusDisplay {
+  /** The word before the figure, the feed's own name for it. */
+  label: string
+  /** A regular expression over the headline `value`; its first group is the figure shown. */
+  match: string
 }
 
 /**
@@ -103,15 +116,8 @@ export interface Detail {
   description?: string
 }
 
-export interface ExtraReview {
-  file: string
-  stage: string
-  risks: string[]
-  date: string | null
-  url: string
-}
-
-export interface ExtraFinding {
+/** A finding a feed reports, with its own severity and category. */
+export interface Finding {
   title: string
   severity: string | null
   category: string | null
@@ -135,17 +141,6 @@ export interface ExtraGovernanceBody {
   signers?: number
 }
 
-export interface ExtraVault {
-  name: string
-  version: string | null
-  curator: string | null
-  tier: string | null
-  score: number | null
-  tvlUsd: number | null
-  scoredAt: string | null
-  url: string
-}
-
 export interface ExtraIncident {
   date: string
   name: string
@@ -163,27 +158,103 @@ export interface ExtraTvlComponent {
 }
 
 /**
- * Structured data beyond the headline, in the shapes the protocol page can
- * render. The shapes are generic — a list of facts, a table of vaults — so a
- * new feed picks from them; only a genuinely new shape needs a new type here,
- * a schema entry and a component.
+ * What a metric adds beyond its number, in the shapes the protocol page can
+ * render. Only metrics carry it: a feed's data goes into `blocks`. A new shape
+ * needs a type here, a schema entry and a component.
  */
-export interface ExtraData {
-  /** Facts about the record in the source's own terms: "Vaults listed: 197", "Risk level: medium". */
+export interface MetricExtra {
+  /** Facts about the record in the source's own terms: "Timelock delay: 2 days". */
   facts?: Detail[]
-  /** Reviews the source files separately under this row, one deployment each. */
-  reviews?: ExtraReview[]
-  /** Findings the source reports, with its own severity and category. */
-  findings?: ExtraFinding[]
-  /** Individually rated vaults, largest first. */
-  vaults?: ExtraVault[]
   incidents?: ExtraIncident[]
   components?: ExtraTvlComponent[]
   /** Who decides, as the governance metric read it: token votes, multisigs with their thresholds, single keys. */
   bodies?: ExtraGovernanceBody[]
-  /** Optional feed- or metric-supplied paragraphs; never synthesized by us. */
+  /** Optional source-supplied paragraphs; never synthesized by us. */
   text?: string[]
 }
+
+/** A cell of a `table` block: text as published, a number the column formats, or nothing. */
+export type TableCell = string | number | null
+
+export interface TableColumn {
+  /** Names the field of each row this column shows. */
+  key: string
+  label: string
+  /**
+   * `usd`: the number is dollars, shown compact. `bar`: the number is shown as
+   * it is, with a bar beside it. Without a format a number is shown as it is.
+   */
+  format?: 'usd' | 'bar'
+  /**
+   * `bar` only: the top of the feed's own scale, so a bar's length reads against
+   * the scale the feed publishes. Without it the bars are drawn against the
+   * largest value in the column.
+   */
+  max?: number
+  /** The key of the row field that holds the URL this column's text links to. */
+  href?: string
+}
+
+export interface BarItem {
+  label: string
+  /** Only the bar's length is drawn from it, against the largest value in the block. */
+  value: number
+  /** The figure as the reader should see it, in the feed's own terms: "$3.79B", "18.2%". */
+  display: string
+  href?: string
+}
+
+/** What every block may carry. `note` is scope or provenance, never our reading of the data. */
+interface BlockBase {
+  title?: string
+  note?: string
+}
+
+/** Name/value pairs in the feed's own terms. */
+export interface FactsBlock extends BlockBase {
+  type: 'facts'
+  items: Detail[]
+}
+
+/** Paragraphs the feed supplied for information that has no more specific shape. */
+export interface TextBlock extends BlockBase {
+  type: 'text'
+  paragraphs: string[]
+}
+
+/** Findings the feed reports, with its own severity and category. */
+export interface FindingsBlock extends BlockBase {
+  type: 'findings'
+  items: Finding[]
+}
+
+/** Rows the feed publishes in a table: vaults, audits, admins. */
+export interface TableBlock extends BlockBase {
+  type: 'table'
+  columns: TableColumn[]
+  rows: Record<string, TableCell>[]
+}
+
+/**
+ * A bar chart of what the feed publishes as a distribution. `scale` says what
+ * the bars measure in the feed's words; bars are neutral in colour and are
+ * never drawn against another block's or another feed's. `max` is the top of
+ * the feed's own scale when it publishes one (a score out of 100); without it
+ * the bars are drawn against the largest one in the block.
+ */
+export interface BarsBlock extends BlockBase {
+  type: 'bars'
+  scale: string
+  max?: number
+  items: BarItem[]
+}
+
+/**
+ * One block of a feed's own data on the protocol page, drawn by the component
+ * for its `type`. A new way to show data is a new member here, a definition in
+ * schemas/protocol-record.schema.json and one component.
+ */
+export type FeedBlock = FactsBlock | TextBlock | FindingsBlock | TableBlock | BarsBlock
 
 /**
  * What a feed adapter returns for one protocol. Every field is optional
@@ -202,8 +273,8 @@ export interface FeedResult {
   url?: string
   /** What the data covers, or why there is none. */
   note?: string
-  /** Structured optional fields, defined in schemas/protocol-record.schema.json. */
-  extra?: ExtraData
+  /** The feed's data in the shapes the protocol page draws, in the order it shows them. */
+  blocks?: FeedBlock[]
 }
 
 /** One protocol × one feed, as stored in data/protocols/<id>.json. */
@@ -224,7 +295,7 @@ export interface MetricResult {
   updatedAt?: string
   url?: string
   note?: string
-  extra?: ExtraData
+  extra?: MetricExtra
 }
 
 export interface MetricData extends MetricResult {
@@ -272,12 +343,30 @@ export interface RunStatus {
 }
 
 /**
+ * The few lines of one feed's cell that the dashboard's hover tip quotes, so
+ * the tip can say why a dot has its colour without loading the protocol file.
+ * Every string is the feed's own, copied as published (the summary cut at a
+ * word, never reworded); nothing here is computed from it.
+ */
+export interface FeedBrief {
+  /** The feed's headline value: its overall reading where it publishes one. */
+  value: string
+  /** The first parts of its assessment, in the feed's order: name and value as published. */
+  details?: Pick<Detail, 'name' | 'value'>[]
+  /** How many parts the feed lists beyond `details`; the protocol page has them all. */
+  more?: number
+  /** The start of the feed's own text about the protocol. */
+  summary?: string
+}
+
+/**
  * One dashboard row, as generated.
  *
- * It carries the TVL figure and, per feed, whether data exists and how the feed
- * itself reads its value. Names and grouping come from the hand-maintained
- * registry, and the values themselves stay on the protocol page: feeds assess
- * different things on different scales, so a row never puts them side by side.
+ * It carries the TVL figure and, per feed, whether data exists, how the feed
+ * itself reads its value and a short quote of what it published (`briefs`).
+ * Names and grouping come from the hand-maintained registry. Feeds assess
+ * different things on different scales, so a row never puts them side by side:
+ * each brief stays under its own feed.
  */
 export interface IndexRow {
   id: string
@@ -290,6 +379,12 @@ export interface IndexRow {
    * Older bundles have no field at all; read that as "no reading".
    */
   readings?: Record<string, Reading>
+  /**
+   * feed id -> a short quote of the feed's cell, for the hover tip. Absent for
+   * a feed with no data. Older bundles have no field at all; read that as
+   * "nothing to quote" and show the tip without it.
+   */
+  briefs?: Record<string, FeedBrief>
 }
 
 /** data/index.json — one request, everything the dashboard needs at runtime. */

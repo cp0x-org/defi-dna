@@ -1,9 +1,12 @@
 import {
   formatUsd,
+  type BarItem,
   type Detail,
-  type ExtraFinding,
+  type Finding,
   type FeedAdapter,
+  type FeedBlock,
   type FeedResult,
+  type TableCell,
 } from '@defi-dna/core'
 
 const DATA = 'https://www.defiscan.info/data'
@@ -11,8 +14,12 @@ const SITE = 'https://www.defiscan.info/protocol'
 const DAY = 86_400
 /** Longest excerpt we quote from DeFiScan’s own protocol description. */
 const SUMMARY_CHARS = 700
-/** Named admins listed individually on the protocol page, largest by reachable capital. */
-const TOP_ADMINS = 5
+/** The most rows or bars one block holds; the stored schema rejects more. */
+const BLOCK_CAP = 100
+/** Longest excerpt of an admin’s description kept in the admins table. */
+const ADMIN_TEXT_CHARS = 200
+/** Longest excerpt of the governance "voting process" text. */
+const PROCESS_CHARS = 1_000
 /** The admin types DeFiScan’s page counts as holding permissioned access. */
 const PERMISSIONED = new Set(['EOA', 'EOAPermissioned', 'Multisig', 'Timelock'])
 /** Proxy types DeFiScan’s page leaves out when it asks whether every contract is immutable. */
@@ -65,6 +72,45 @@ interface ReviewContract {
   proxyType?: string | null
 }
 
+interface ReviewUsd {
+  totalUsdValue?: number
+}
+
+/** One entry of the `funds` list: what a contract holds, and a token's supply value. */
+interface ReviewFund {
+  address?: string
+  name?: string
+  balances?: ReviewUsd | null
+  positions?: ReviewUsd | null
+  tokenInfo?: { symbol?: string; tokenValue?: number } | null
+  aggregate?: (ReviewUsd & { label?: string }) | null
+}
+
+interface ReviewAudit {
+  author?: string
+  date?: string
+  scope?: string
+  url?: string
+}
+
+/** A governance period is either written out by the reviewers or read from a contract field. */
+interface ReviewPeriod {
+  kind?: string
+  value?: string
+  resolved?: boolean
+  seconds?: number
+}
+
+interface ReviewGovernance {
+  framework?: string
+  voteExecution?: string
+  votingUnit?: string
+  proposalRequirements?: string
+  votingProcess?: string
+  proposalPeriod?: ReviewPeriod
+  executionDelay?: ReviewPeriod
+}
+
 interface CompiledReview {
   project?: string
   publishedAt?: string
@@ -82,6 +128,9 @@ interface CompiledReview {
   admins?: ReviewAdmin[]
   contracts?: ReviewContract[]
   dependencies?: ReviewDependency[]
+  funds?: ReviewFund[]
+  audits?: ReviewAudit[]
+  governance?: ReviewGovernance
 }
 
 export interface AssessedReview {
@@ -89,7 +138,9 @@ export interface AssessedReview {
   headline: string
   summary?: string
   details: Detail[]
-  findings: ExtraFinding[]
+  findings: Finding[]
+  /** What the protocol page draws below the breakdown, in page order. */
+  blocks: FeedBlock[]
   updatedAt?: string
   url: string
   chain?: string
@@ -120,7 +171,7 @@ const spanOf = (seconds: number): string => {
   return `${seconds}s`
 }
 
-const finding = (severity: string, title: string, description: string): ExtraFinding => ({
+const finding = (severity: string, title: string, description: string): Finding => ({
   title,
   severity,
   category: null,
@@ -133,10 +184,10 @@ const finding = (severity: string, title: string, description: string): ExtraFin
  * JSON. Each rule is one of the page's six; none is ours. A review that lacks
  * the fields a rule reads simply yields no finding from it.
  */
-export const findingsOf = (review: CompiledReview): ExtraFinding[] => {
+export const findingsOf = (review: CompiledReview): Finding[] => {
   const admins = review.admins ?? []
   const totals = review.totals ?? {}
-  const found: (ExtraFinding | null)[] = []
+  const found: (Finding | null)[] = []
 
   // Immutability: no admin with permissioned access at all, else every contract immutable code.
   const ownCode = (review.contracts ?? []).filter(
@@ -228,10 +279,7 @@ export const findingsOf = (review: CompiledReview): ExtraFinding[] => {
 }
 
 /** How many of the functions that can reach funds carry a mitigation, and of what kinds. */
-const mitigationsOf = (
-  admins: ReviewAdmin[],
-  dependencies: ReviewDependency[],
-): ExtraFinding | null => {
+const mitigationsOf = (admins: ReviewAdmin[], dependencies: ReviewDependency[]): Finding | null => {
   const all: ReviewMitigation[] = []
   let total = 0
   let mitigated = 0
@@ -295,7 +343,7 @@ const mitigationsOf = (
  * the review carries no finding at all.
  */
 export const headlineOf = (
-  findings: ExtraFinding[],
+  findings: Finding[],
   totals: ReviewTotals | undefined,
 ): string | null => {
   const flagged = findings.filter(
@@ -328,6 +376,150 @@ export const countsOf = (totals: ReviewTotals | undefined): string | null => {
 const dateOf = (review: CompiledReview): string | undefined => {
   const raw = [review.lastModified, review.publishedAt].find(Boolean)
   return raw ? raw.slice(0, 10) : undefined
+}
+
+/** The first BLOCK_CAP of a list, and a note saying so when the list was longer. */
+const capped = <T>(list: T[], what: string): { shown: T[]; note?: string } => ({
+  shown: list.slice(0, BLOCK_CAP),
+  ...(list.length > BLOCK_CAP ? { note: `First ${BLOCK_CAP} of ${list.length} ${what}.` } : {}),
+})
+
+const text = (value: string | null | undefined): string | null => value?.trim() || null
+
+/** A governance period the way the reviewers gave it: their words, or the contract field's seconds. */
+const periodOf = (period: ReviewPeriod | undefined): string | null => {
+  if (!period) return null
+  if (period.kind === 'fixed') return text(period.value)
+  return period.resolved && typeof period.seconds === 'number' ? spanOf(period.seconds) : null
+}
+
+/**
+ * How proposals are made and executed, each field as the review states it. The
+ * short fields are facts; the prose "voting process" is a paragraph of its own,
+ * because a sentence does not fit a fact tile.
+ */
+const governanceBlocks = (governance: ReviewGovernance | undefined): FeedBlock[] => {
+  if (!governance) return []
+  const items = (
+    [
+      ['Framework', text(governance.framework)],
+      ['Vote execution', text(governance.voteExecution)],
+      ['Voting unit', text(governance.votingUnit)],
+      ['Proposal requirements', text(governance.proposalRequirements)],
+      ['Proposal period', periodOf(governance.proposalPeriod)],
+      ['Execution delay', periodOf(governance.executionDelay)],
+    ] as [string, string | null][]
+  ).flatMap(([name, value]) => (value ? [{ name, value }] : []))
+  const prose = trim(governance.votingProcess, PROCESS_CHARS)
+  return [
+    ...(items.length > 0
+      ? [{ type: 'facts', title: 'Governance', items } satisfies FeedBlock]
+      : []),
+    ...(prose
+      ? [{ type: 'text', title: 'Voting process', paragraphs: [prose] } satisfies FeedBlock]
+      : []),
+  ]
+}
+
+const barOf = (label: string, value: number | null | undefined): BarItem | null =>
+  value != null && Number.isFinite(value) && value > 0
+    ? { label, value, display: usd(value) }
+    : null
+
+const barsBlock = (title: string, scale: string, bars: (BarItem | null)[]): FeedBlock | null => {
+  const items = bars.filter((bar) => bar !== null).sort((a, b) => b.value - a.value)
+  if (items.length === 0) return null
+  const { shown, note } = capped(items, 'entries, largest first')
+  return { type: 'bars', title, scale, items: shown, ...(note ? { note } : {}) }
+}
+
+/**
+ * The `funds` list as two bar blocks: what contracts hold, and the value of a
+ * token's supply (a protocol token, or a receipt token such as an aToken). They
+ * stay apart because a token's supply value is a different quantity, not more
+ * funds held.
+ * Positions are a contract's second figure, listed as their own bar.
+ */
+const fundBlocks = (funds: ReviewFund[] | undefined): FeedBlock[] => {
+  const held: (BarItem | null)[] = []
+  const tokens: (BarItem | null)[] = []
+  for (const fund of funds ?? []) {
+    const name = text(fund.name) ?? text(fund.aggregate?.label) ?? text(fund.address) ?? 'Unnamed'
+    held.push(barOf(name, fund.balances?.totalUsdValue ?? fund.aggregate?.totalUsdValue))
+    held.push(barOf(`${name} · positions`, fund.positions?.totalUsdValue))
+    const symbol = text(fund.tokenInfo?.symbol)
+    tokens.push(
+      barOf(
+        symbol && !name.includes(symbol) ? `${name} (${symbol})` : name,
+        fund.tokenInfo?.tokenValue,
+      ),
+    )
+  }
+  return [
+    barsBlock(
+      'Funds held by contracts',
+      'USD held by each contract in DeFiScan’s funds list',
+      held,
+    ),
+    barsBlock(
+      'Token supply value',
+      'USD value of each token’s supply, from DeFiScan’s funds list',
+      tokens,
+    ),
+  ].filter((block) => block !== null)
+}
+
+/** Every admin DeFiScan lists, in its order, with what it can reach. */
+const adminsBlock = (admins: ReviewAdmin[] | undefined): FeedBlock | null => {
+  const named = (admins ?? []).filter((admin) => admin.name)
+  if (named.length === 0) return null
+  const { shown, note } = capped(named, 'admins')
+  const reach = (value: number | undefined): TableCell =>
+    value != null && Number.isFinite(value) ? value : null
+  return {
+    type: 'table',
+    title: 'Admins',
+    ...(note ? { note } : {}),
+    columns: [
+      { key: 'name', label: 'Admin' },
+      { key: 'type', label: 'Type' },
+      { key: 'governance', label: 'Governance' },
+      { key: 'capital', label: 'Reachable capital', format: 'usd' },
+      { key: 'tokens', label: 'Reachable token value', format: 'usd' },
+      { key: 'about', label: 'About' },
+    ],
+    rows: shown.map((admin) => ({
+      name: admin.name ?? null,
+      type: admin.adminType ?? null,
+      governance: admin.isGovernance ? 'Yes' : null,
+      capital: reach(admin.totalReachableCapital),
+      tokens: reach(admin.totalReachableTokenValue),
+      about: trim(admin.description, ADMIN_TEXT_CHARS) ?? null,
+    })),
+  }
+}
+
+/** The audits DeFiScan lists, in its order, each linked to its report where it has one. */
+const auditsBlock = (audits: ReviewAudit[] | undefined): FeedBlock | null => {
+  const listed = (audits ?? []).filter((audit) => audit.author || audit.scope)
+  if (listed.length === 0) return null
+  const { shown, note } = capped(listed, 'audits')
+  return {
+    type: 'table',
+    title: 'Audits',
+    ...(note ? { note } : {}),
+    columns: [
+      { key: 'author', label: 'Auditor', href: 'url' },
+      { key: 'date', label: 'Date' },
+      { key: 'scope', label: 'Scope' },
+    ],
+    rows: shown.map((audit) => ({
+      author: text(audit.author),
+      url: text(audit.url),
+      date: text(audit.date),
+      scope: text(audit.scope),
+    })),
+  }
 }
 
 /** Turn one compiled-review.json into the fields we store for a protocol cell. */
@@ -364,23 +556,13 @@ export const assessReview = (slug: string, review: CompiledReview): AssessedRevi
     ] as { name: string; value: string | null }[]
   ).flatMap(({ name, value }) => (value ? [{ name, value }] : []))
 
-  const admins = [...(review.admins ?? [])]
-    .filter((admin) => admin.name)
-    .sort((a, b) => (b.totalReachableCapital ?? 0) - (a.totalReachableCapital ?? 0))
-    .slice(0, TOP_ADMINS)
-
-  for (const admin of admins) {
-    const reachable =
-      formatUsd(admin.totalReachableCapital) ?? formatUsd(admin.totalReachableTokenValue)
-    const roles = [admin.isGovernance ? 'governance' : null, admin.adminType].filter(Boolean)
-    details.push({
-      name: admin.name as string,
-      value: reachable ? `${reachable} reachable` : roles.join(' · ') || 'admin',
-      description: [roles.length > 0 ? roles.join(' · ') : null, trim(admin.description, 400)]
-        .filter(Boolean)
-        .join(' — '),
-    })
-  }
+  const blocks = [
+    findings.length > 0 ? ({ type: 'findings', items: findings } satisfies FeedBlock) : null,
+    ...governanceBlocks(review.governance),
+    ...fundBlocks(review.funds),
+    adminsBlock(review.admins),
+    auditsBlock(review.audits),
+  ].filter((block) => block !== null)
 
   const updatedAt = dateOf(review)
   const compiledAt = review.compiledAt?.slice(0, 10)
@@ -390,6 +572,7 @@ export const assessReview = (slug: string, review: CompiledReview): AssessedRevi
     ...(trim(review.metadata?.description) ? { summary: trim(review.metadata?.description) } : {}),
     details,
     findings,
+    blocks,
     ...(updatedAt ? { updatedAt } : {}),
     url: `${SITE}/${slug}`,
     ...(review.metadata?.chain ? { chain: review.metadata.chain } : {}),
@@ -429,6 +612,24 @@ export const assess = (reviews: AssessedReview[]): FeedResult => {
     )
   }
 
+  const blocks: FeedBlock[] = [
+    ...primary.blocks,
+    ...(reviews.length > 1
+      ? [
+          {
+            type: 'text',
+            title: 'Reviews read for this protocol',
+            paragraphs: reviews.map(
+              (review) =>
+                `${review.slug}: ${review.headline}` +
+                (review.updatedAt ? ` (${review.updatedAt})` : '') +
+                ` — ${review.url}`,
+            ),
+          } satisfies FeedBlock,
+        ]
+      : []),
+  ]
+
   return {
     value: headlines.join(' · '),
     ...(primary.summary ? { summary: primary.summary } : {}),
@@ -436,23 +637,7 @@ export const assess = (reviews: AssessedReview[]): FeedResult => {
     ...(updatedAt ? { updatedAt } : {}),
     url: primary.url,
     ...(notes.length > 0 ? { note: notes.join(' ') } : {}),
-    ...(primary.findings.length > 0 || reviews.length > 1
-      ? {
-          extra: {
-            ...(primary.findings.length > 0 ? { findings: primary.findings } : {}),
-            ...(reviews.length > 1
-              ? {
-                  text: reviews.map(
-                    (review) =>
-                      `${review.slug}: ${review.headline}` +
-                      (review.updatedAt ? ` (${review.updatedAt})` : '') +
-                      ` — ${review.url}`,
-                  ),
-                }
-              : {}),
-          },
-        }
-      : {}),
+    ...(blocks.length > 0 ? { blocks } : {}),
   }
 }
 

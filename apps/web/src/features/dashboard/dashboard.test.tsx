@@ -34,6 +34,7 @@ const row: Row = {
   },
   feeds: { [feedId]: true },
   tones: { [feedId]: 'inf' },
+  briefs: {},
   incidents: null,
   changes: [change],
 }
@@ -63,7 +64,9 @@ describe('dashboard rows and cards', () => {
     )
     expect(html).toContain('Curve')
     expect(html).toContain('NEW · 1')
-    expect(html).toContain(`1 of ${feeds.length} feeds have data`)
+    for (const feed of feeds) {
+      expect(html).toContain(`aria-label="${feed.name}:`)
+    }
     // Governance as the contracts report it: the delay in words, the seconds behind it, each body by what it is.
     expect(html).toContain('2 days')
     expect(html).toContain('title="172,800 seconds"')
@@ -101,16 +104,13 @@ describe('dashboard rows and cards', () => {
     expect(html).not.toContain('Ethereum</small>')
   })
 
-  it('lists every feed in the coverage card and the move in the changes card', () => {
-    const render = (kind: 'coverage' | 'changes') =>
-      renderToStaticMarkup(
-        <MemoryRouter>
-          <PopCard kind={kind} row={row} pinned={false} now={NOW} onClose={() => {}} />
-        </MemoryRouter>,
-      )
-    const coverage = render('coverage')
-    for (const feed of feeds) expect(coverage).toContain(feed.name)
-    expect(render('changes')).toContain('published a first value')
+  it('lists the move in the changes card', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <PopCard kind="changes" row={row} pinned={false} now={NOW} onClose={() => {}} />
+      </MemoryRouter>,
+    )
+    expect(html).toContain('published a first value')
   })
 
   it('lists the readings behind the timelock figure, addresses left to the tab', () => {

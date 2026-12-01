@@ -209,11 +209,13 @@
 /* ------------------------------------------------------------------ overview */
 .ftiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 8px;
 }
+/* Name on top, the headline in the middle, scope and date at the foot, so tiles of one row line up. */
 .ftile {
   display: grid;
+  grid-template-rows: auto 1fr auto;
   gap: 2px;
   padding: 8px 10px 9px;
   border: 1px solid var(--line);
@@ -232,7 +234,6 @@
 .ftile.st-neg {
   border-top-color: var(--neg-seg);
 }
-.ftile.st-none,
 .ftile.st-error {
   background: var(--subtle);
 }
@@ -263,7 +264,6 @@
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
-.ftile.st-none .ft-head,
 .ftile.st-error .ft-head {
   color: var(--muted);
 }
@@ -291,19 +291,6 @@
   font-size: 12px;
   color: var(--muted);
 }
-/* The colour rule in the feed's words, two lines on the tile and whole in the title. */
-.ft-rule {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--faint);
-  margin-top: 2px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  max-height: 2.8em;
-  overflow: hidden;
-}
-
 .tl-body {
   padding-top: 4px;
   padding-bottom: 4px;
@@ -480,7 +467,20 @@
   height: 12px;
   color: var(--muted);
 }
-.links-list .link-row:hover b {
+.links-list a.link-row:hover b,
+.links-list .link-name:hover b {
+  color: var(--accent);
+}
+/* A feed row has two targets: the name stays on the site, the host leaves it. */
+.links-list .link-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.links-list .link-ext:hover {
   color: var(--accent);
 }
 .card-f .text-link svg {
@@ -642,50 +642,20 @@
 .mapping {
   background: var(--subtle);
 }
-.attrib .cb {
-  margin-left: auto;
-  white-space: nowrap;
-  font-size: 14px;
-  gap: 6px;
-}
-.attrib .cb input {
-  width: 13px;
-  height: 13px;
-}
 .attrib b {
   color: var(--ink);
 }
 
 .blocks {
   margin: 4px 16px 14px;
-  border-left: 3px solid var(--source-1);
-  padding-left: 14px;
 }
 .blk {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 12px;
+  min-width: 0;
   padding: 11px 0;
   border-bottom: 1px dashed var(--line);
 }
 .blk:last-child {
   border-bottom: 0;
-}
-.blk-type {
-  font: 600 12px/1.2 var(--mono);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--faint);
-  padding-top: 4px;
-}
-.hide-types .blk {
-  grid-template-columns: minmax(0, 1fr);
-}
-.hide-types .blk-type {
-  display: none;
-}
-.blk-body {
-  min-width: 0;
 }
 .b-title {
   font-size: 14px;
@@ -710,6 +680,7 @@
   border-left: 2px solid var(--line-strong);
   padding-left: 10px;
   color: var(--ink);
+  text-align: justify;
 }
 .b-score-row {
   display: flex;
@@ -834,6 +805,64 @@
 .b-more {
   margin-top: 8px;
 }
+.b-bars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b-bars li {
+  display: grid;
+  grid-template-columns: minmax(120px, 260px) minmax(80px, 1fr) minmax(64px, auto);
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.b-bar-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Neutral on purpose: a bar's colour would have to be the feed's own reading. */
+.b-bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--subtle);
+  overflow: hidden;
+}
+.b-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.b-bar-value {
+  font: 600 14px/1.35 var(--mono);
+  text-align: right;
+}
+/* A bar column inside a table: the track and the feed's own figure side by side. */
+.t-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 120px;
+}
+.t-bar .b-bar-track {
+  flex: 1;
+  min-width: 60px;
+}
+.t-bar .mono {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .b-bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .b-bar-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
 .b-link {
   display: inline-flex;
   align-items: center;
@@ -873,7 +902,7 @@
 }
 .empty-src .facts.one > div {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
 }
 .empty-src .facts.one dd {
   text-align: left;
@@ -976,14 +1005,9 @@
   }
   .blocks {
     margin: 4px 10px 12px;
-    padding-left: 10px;
   }
-  .blk,
   .b-dims > div,
   .empty-src .facts.one > div {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .blk-type {
-    padding-top: 0;
   }
 }

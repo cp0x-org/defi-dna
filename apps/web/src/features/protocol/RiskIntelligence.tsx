@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Feed, FeedData, IndexBundle, Protocol, ProtocolDetail } from '@defi-dna/data'
 import { feedById, feeds } from '../../shared/lib/registry.ts'
@@ -6,8 +5,8 @@ import type { RecordSummary } from './record.ts'
 import { coverageCount } from '../dashboard/rows.ts'
 import { TONE_LABELS, detailToneOf, ruleWord, toneOf, type Tone } from '../../shared/lib/status.ts'
 import { ageLabel, assessesLabel, dateInfo, hostOf, timeLabel } from '../../shared/lib/view.ts'
-import { StatusPill } from '../../shared/ui/Coverage.tsx'
-import { FeedExtras } from './extra/FeedExtras.tsx'
+import { HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
+import { FeedBlocks } from './blocks/FeedBlocks.tsx'
 import { SliceChips } from './SliceChips.tsx'
 import { Block, DataAgeHelp, ExternalLink, SourceMark } from '../../shared/ui/UI.tsx'
 
@@ -39,7 +38,6 @@ export const FeedSource = ({
   /** How many protocol versions this feed has data for, when the index is loaded. */
   covered?: string
 }) => {
-  const [showTypes, setShowTypes] = useState(true)
   const status = data?.status ?? 'none'
   const tone = toneOf(feed, data)
   const word = ruleWord(feed, data?.value)
@@ -112,7 +110,7 @@ export const FeedSource = ({
               <dd>{timeLabel(lastRead) ?? 'Not known'}</dd>
             </div>
             <div>
-              <dt>Protocol versions this risk feed covers</dt>
+              <dt>Protocols this risk feed covers</dt>
               <dd>{covered ?? '—'}</dd>
             </div>
             {data?.note ? (
@@ -162,18 +160,10 @@ export const FeedSource = ({
           Everything below is published by <b>{feed.name}</b> and shown as collected. defidna does
           not edit, summarise or score it.
         </span>
-        <label className="cb">
-          <input
-            type="checkbox"
-            checked={showTypes}
-            onChange={(event) => setShowTypes(event.target.checked)}
-          />
-          Show field names
-        </label>
       </div>
-      <div className={`blocks${showTypes ? '' : ' hide-types'}`}>
+      <div className="blocks">
         {data.value ? (
-          <Block type="value">
+          <Block>
             <div className="b-score">
               <div className="b-title">Headline value</div>
               {feed.detailStatus && details.length > 0 ? (
@@ -183,7 +173,9 @@ export const FeedSource = ({
               ) : null}
               <div className="b-score-row">
                 <span className={feed.detailStatus && details.length > 0 ? 'v small' : 'v'}>
-                  {data.value}
+                  <HeadlineValue feed={feed} value={data.value} tone={tone}>
+                    {data.value}
+                  </HeadlineValue>
                 </span>
                 <span className="scale">as {feed.name} publishes it</span>
               </div>
@@ -191,20 +183,20 @@ export const FeedSource = ({
           </Block>
         ) : null}
         {data.note ? (
-          <Block type="note">
+          <Block>
             <div className="b-warn">
               <b>Note:</b> {data.note}
             </div>
           </Block>
         ) : null}
         {data.summary ? (
-          <Block type="summary">
+          <Block>
             <h4 className="b-title">In {feed.name}’s words</h4>
             <p className="b-text quote">{data.summary}</p>
           </Block>
         ) : null}
         {details.length > 0 ? (
-          <Block type="details" count={details.length}>
+          <Block>
             <h4 className="b-title">{feed.name}’s breakdown</h4>
             {feed.detailStatus ? (
               <p className="b-note">Chip colours: {feed.detailStatus.rule}</p>
@@ -236,8 +228,8 @@ export const FeedSource = ({
             </dl>
           </Block>
         ) : null}
-        <FeedExtras extra={data.extra} feedName={feed.name} />
-        <Block type="url">
+        <FeedBlocks blocks={data.blocks} feedName={feed.name} />
+        <Block>
           <ExternalLink className="b-link" href={source}>
             <b>{data.url ? 'Open the original assessment' : `${feed.name} website`}</b>
             <span>{hostOf(source)}</span>

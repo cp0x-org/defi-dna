@@ -1,20 +1,44 @@
 import { feedName, feeds } from '../../shared/lib/registry.ts'
-import { dataCount, groupRows, type Group, type Row } from './rows.ts'
+import { TONE_RANK } from '../../shared/lib/status.ts'
+import { dataCount, groupRows, groupTone, type Group, type Row } from './rows.ts'
 import { categoryLabel } from '../../shared/lib/view.ts'
 
 /**
- * The orders a visitor can pick. The default is TVL, a measured quantity —
- * never anything that reads as a risk ranking. Coverage and incident counts are
- * facts too, but sorting by them is a deliberate choice, not where the table starts.
+ * Orders available from the column headers. The default is TVL, a measured
+ * quantity — never a composite risk ranking. A feed column sorts by that
+ * feed’s own reading only; incident counts are facts too. Each column has a
+ * primary direction and a reverse on the second click of its header.
  */
-export const SORTS = {
-  'tvl-desc': 'TVL · high to low',
-  'tvl-asc': 'TVL · low to high',
-  'name-asc': 'Name · A–Z',
-  'coverage-desc': 'Feed coverage · most first',
-  'incidents-desc': 'Incidents · most first',
-} as const
-export type SortKey = keyof typeof SORTS
+const BASE_SORT_KEYS = [
+  'tvl-desc',
+  'tvl-asc',
+  'name-asc',
+  'name-desc',
+  'incidents-desc',
+  'incidents-asc',
+] as const
+
+export type BaseSortKey = (typeof BASE_SORT_KEYS)[number]
+export type FeedSortDir = 'desc' | 'asc'
+export type FeedSortKey = `feed-${FeedSortDir}:${string}`
+export type SortKey = BaseSortKey | FeedSortKey
+
+/** Primary feed sort is positive first (`desc`); the reverse is no-data first. */
+export const feedSortKey = (feedId: string, dir: FeedSortDir = 'desc'): FeedSortKey =>
+  `feed-${dir}:${feedId}`
+
+export const isFeedSort = (sort: SortKey): sort is FeedSortKey =>
+  sort.startsWith('feed-desc:') || sort.startsWith('feed-asc:')
+
+export const feedIdOfSort = (sort: FeedSortKey): string => sort.slice(sort.indexOf(':') + 1)
+
+export const feedSortDir = (sort: FeedSortKey): FeedSortDir =>
+  sort.startsWith('feed-asc:') ? 'asc' : 'desc'
+
+const SORT_KEYS = new Set<string>([
+  ...BASE_SORT_KEYS,
+  ...feeds.flatMap((feed) => [feedSortKey(feed.id, 'desc'), feedSortKey(feed.id, 'asc')]),
+])
 
 export const TVL_MIN = {
   '10m': { label: '> $10M', min: 1e7 },
@@ -57,6 +81,8 @@ const list = (value: string | null): string[] => (value ? value.split(',').filte
 const known = <T extends object>(table: T, key: string): key is Extract<keyof T, string> =>
   Object.hasOwn(table, key)
 
+const isSortKey = (key: string): key is SortKey => SORT_KEYS.has(key)
+
 /** Unknown or stale values in a shared link fall back to the default instead of emptying the table. */
 export const readQuery = (params: URLSearchParams): MatrixQuery => {
   const feedIds = feeds.map((feed) => feed.id)
@@ -71,7 +97,13 @@ export const readQuery = (params: URLSearchParams): MatrixQuery => {
     has: list(params.get('has')).filter((id) => feedIds.includes(id)),
     missing: list(params.get('missing')).filter((id) => feedIds.includes(id)),
     incidents: params.get('incidents') === '1',
-    sort: known(SORTS, sort) ? sort : EMPTY_QUERY.sort,
+    // Drop retired sorts; map the short-lived `feed:<id>` URLs to positive-first.
+    sort: (() => {
+      if (isSortKey(sort)) return sort
+      const legacy = /^feed:([^:]+)$/.exec(sort)
+      if (legacy?.[1] && feedIds.includes(legacy[1])) return feedSortKey(legacy[1], 'desc')
+      return EMPTY_QUERY.sort
+    })(),
   }
 }
 
@@ -163,21 +195,37 @@ const byNumber = (a: number | null, b: number | null, dir: 'asc' | 'desc' = 'des
       ? b - a
       : a - b
 
+/** One feed’s own reading; `desc` is positive first, `asc` is the reverse. */
+const byFeedTone = (feedId: string, dir: FeedSortDir) => (a: Group, b: Group) => {
+  const delta = TONE_RANK[groupTone(a, feedId)] - TONE_RANK[groupTone(b, feedId)]
+  return (dir === 'desc' ? delta : -delta) || byNumber(a.tvl, b.tvl)
+}
+
 /**
  * Filter the versions, nest them by protocol and order the groups. Pure: the
  * same rows and query always give the same table.
  */
 export const matrixGroups = (rows: Row[], query: MatrixQuery): Group[] => {
-  const feedIds = feeds.map((feed) => feed.id)
-  const order: Record<SortKey, (a: Group, b: Group) => number> = {
-    'tvl-desc': (a, b) => byNumber(a.tvl, b.tvl),
-    'tvl-asc': (a, b) => byNumber(a.tvl, b.tvl, 'asc'),
-    'name-asc': () => 0,
-    'coverage-desc': (a, b) =>
-      byNumber(dataCount(a.feeds, feedIds), dataCount(b.feeds, feedIds)) || byNumber(a.tvl, b.tvl),
-    'incidents-desc': (a, b) => byNumber(a.incidents, b.incidents) || byNumber(a.tvl, b.tvl),
+  const order = (a: Group, b: Group): number => {
+    if (isFeedSort(query.sort)) {
+      return byFeedTone(feedIdOfSort(query.sort), feedSortDir(query.sort))(a, b)
+    }
+    switch (query.sort) {
+      case 'tvl-desc':
+        return byNumber(a.tvl, b.tvl)
+      case 'tvl-asc':
+        return byNumber(a.tvl, b.tvl, 'asc')
+      case 'name-asc':
+        return 0
+      case 'name-desc':
+        return b.name.localeCompare(a.name)
+      case 'incidents-desc':
+        return byNumber(a.incidents, b.incidents) || byNumber(a.tvl, b.tvl)
+      case 'incidents-asc':
+        return byNumber(a.incidents, b.incidents, 'asc') || byNumber(a.tvl, b.tvl)
+    }
   }
   return groupRows(rows.filter((row) => rowMatches(row, query))).sort(
-    (a, b) => order[query.sort](a, b) || a.name.localeCompare(b.name),
+    (a, b) => order(a, b) || a.name.localeCompare(b.name),
   )
 }

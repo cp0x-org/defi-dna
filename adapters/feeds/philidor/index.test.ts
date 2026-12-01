@@ -1,3 +1,4 @@
+import { validateFeedData } from '@defi-dna/core'
 import { fakeContext } from '@defi-dna/core/testing'
 import { describe, expect, it } from 'vitest'
 import morpho from './fixtures/vaults-morpho.json' with { type: 'json' }
@@ -31,15 +32,47 @@ describe('philidor', () => {
       ['Steakhouse USDT', 'Prime 8.84'],
       ['Steakhouse USDC', 'Core 7.90'],
     ])
-    expect(result?.extra?.facts).toContainEqual({ name: 'Versions', value: 'v1, v2' })
-    expect(result?.extra?.vaults?.[0]).toMatchObject({
+    expect(result?.blocks?.map((block) => block.type)).toEqual(['facts', 'table'])
+    expect(result?.blocks?.[0]).toMatchObject({
+      items: expect.arrayContaining([{ name: 'Versions', value: 'v1, v2' }]),
+    })
+    const table = result?.blocks?.find((block) => block.type === 'table')
+    expect(table).toMatchObject({ title: 'Vaults (3)' })
+    expect(table?.type === 'table' && table.rows[0]).toMatchObject({
       name: 'Sentora RLUSD Main',
       version: 'v2',
       curator: 'Sentora',
       tier: 'Core',
-      tvlUsd: 421154651,
+      tvl: 421154651,
     })
+    expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
     expect(ctx.requests).toHaveLength(2) // the per-protocol pass touches no network
+  })
+
+  it('puts each vault’s score in a bar column on Philidor’s own 0–10 scale', async () => {
+    const ctx = fakeContext({ [page('morpho')]: morpho, [page('spark')]: spark }, { mapping })
+    const prepared = await adapter.prepare!(ctx)
+    const result = await adapter.collect({
+      protocol: { id: 'morpho-vaults', name: 'Morpho Vaults', category: 'yield' },
+      ctx,
+      prepared,
+    })
+    const table = result?.blocks?.find((block) => block.type === 'table')
+    expect(
+      table?.type === 'table' && table.columns.find((column) => column.key === 'score'),
+    ).toEqual({ key: 'score', label: 'Score', format: 'bar', max: 10 })
+    expect(table?.note).toContain('out of 10')
+    // Largest TVL first, as listed; tier and score are the published values.
+    expect(
+      table?.type === 'table' && table.rows.map((row) => [row.name, row.tier, row.score]),
+    ).toEqual([
+      ['Sentora RLUSD Main', 'Core', 7.8],
+      ['Steakhouse USDT', 'Prime', 8.84],
+      ['Steakhouse USDC', 'Core', 7.9],
+    ])
+    expect(table?.type === 'table' && table.rows[0]?.url).toMatch(
+      /^https:\/\/analytics\.philidor\.io\/vault\/ethereum\/0x/,
+    )
   })
 
   it('leaves shut-down vaults out of the count and says so', async () => {
@@ -52,6 +85,8 @@ describe('philidor', () => {
     })
     expect(result?.value).toBe('1 vaults rated')
     expect(result?.note).toContain('1 shut-down vault(s) left out')
-    expect(result?.extra?.facts).toContainEqual({ name: 'Vaults shut down', value: '1' })
+    expect(result?.blocks?.[0]).toMatchObject({
+      items: expect.arrayContaining([{ name: 'Vaults shut down', value: '1' }]),
+    })
   })
 })

@@ -20,7 +20,14 @@ describe('pages without the dataset', () => {
     expect(html).toContain('no risk found')
     for (const feed of feeds) expect(html).toContain(feed.name)
     expect(html).not.toContain('group-row')
-    expect(html).not.toContain('No protocol versions match')
+    expect(html).not.toContain('No protocols match')
+  })
+
+  it('pins a copy of the column names that assistive technology skips', () => {
+    const html = render(<DashboardPage index={null} error={null} onRetry={retry} />)
+    expect(html).toContain('<div class="pinned-head" aria-hidden="true">')
+    // One real header, one picture of it.
+    expect(html.match(/<thead>/g)).toHaveLength(2)
   })
 
   it('shows a loading state while the dataset is on its way', () => {
@@ -40,6 +47,23 @@ describe('pages without the dataset', () => {
     expect(html).toContain('Aave v3')
     expect(html).toContain('Loading what the feeds publish')
     expect(html).toMatch(/aria-current="page"[^>]*>Risk intelligence/)
+  })
+
+  it('keeps the open tab when switching to another version', () => {
+    const page = (path: string) =>
+      renderToStaticMarkup(
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/protocol/:id/:tab?/:feed?" element={<ProtocolPage index={null} />} />
+          </Routes>
+        </MemoryRouter>,
+      )
+
+    expect(page('/protocol/aave-v3')).toContain('href="/protocol/aave-v4"')
+    expect(page('/protocol/aave-v3/governance')).toContain('href="/protocol/aave-v4/governance"')
+    expect(page('/protocol/aave-v3/risk/defiscan')).toContain(
+      'href="/protocol/aave-v4/risk/defiscan"',
+    )
   })
 
   it('renders the hand-maintained pages with coverage left blank', () => {
@@ -62,18 +86,22 @@ describe('the feeds page', () => {
 
 describe('the dashboard with the dataset', () => {
   it('shows whether feeds have data and never a feed’s value', () => {
+    const first = feeds[0]
     const html = render(
       <DashboardPage
         index={{
           generatedAt: '2026-10-11T00:00:00.000Z',
-          rows: [{ id: 'curve', tvl: 2e9, feeds: { [feeds[0]?.id ?? '']: true } }],
+          rows: [{ id: 'curve', tvl: 2e9, feeds: { [first?.id ?? '']: true } }],
         }}
         error={null}
         onRetry={retry}
       />,
     )
     expect(html).toContain('Curve')
-    expect(html).toContain(`aria-label="1 of ${feeds.length} feeds have data`)
+    expect(first && html).toContain(`aria-label="${first?.name}: Data available"`)
+    for (const feed of feeds.slice(1)) {
+      expect(html).toContain(`aria-label="${feed.name}: No data"`)
+    }
     expect(html).not.toContain('Loading the latest collected data')
   })
 

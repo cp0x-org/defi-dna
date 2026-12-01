@@ -100,80 +100,6 @@
 .search input::placeholder {
   color: var(--muted);
 }
-.sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 6px 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface);
-  font-size: 14px;
-  color: var(--muted);
-}
-.sort:hover {
-  border-color: var(--line-strong);
-}
-.sort-label {
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sort-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 38px;
-  padding: 0 6px 0 4px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.sort-trigger:hover {
-  color: var(--accent);
-}
-.sort-trigger[aria-expanded='true'] {
-  color: var(--accent);
-}
-.sort-trigger svg {
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-  transition: transform 0.15s;
-}
-.sort-trigger[aria-expanded='true'] svg {
-  color: var(--accent);
-  transform: rotate(180deg);
-}
-.pop-list.sort-options {
-  min-width: 220px;
-  padding: 6px;
-}
-.pop-list.sort-options li {
-  padding: 0;
-}
-.pop-list.sort-options button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 7px 9px;
-  border-radius: 5px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: left;
-}
-.pop-list.sort-options button:hover {
-  background: var(--subtle);
-}
-.pop-list.sort-options button.on {
-  background: var(--accent-tint);
-  color: var(--accent);
-}
 .result-count {
   font-size: 14px;
   color: var(--muted);
@@ -189,7 +115,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   padding: 0 14px 12px;
 }
 .fchip {
@@ -314,7 +240,10 @@ table.grid {
 }
 .grid tbody tr.group-row {
   cursor: default;
-  background: var(--subtle);
+}
+/* Push nested names off the parent’s text column so the next top-level row reads as new. */
+.grid tbody tr.version-row .pcell {
+  padding-left: 24px;
 }
 
 .pcell {
@@ -397,17 +326,131 @@ button.hit:hover {
 .hit.static {
   opacity: 0.75;
 }
-.cov-count {
-  font: 600 14px var(--mono);
+.grid th.feed-col,
+.grid td.feed-col {
+  width: 40px;
+  padding-inline: 6px;
+  text-align: center;
 }
-.cov-count span {
+.feed-head {
+  gap: 2px;
+  padding: 2px;
+  margin: -2px;
+}
+.feed-head .source-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+.feed-col .dot {
+  width: 10px;
+  height: 10px;
+}
+.feed-tip {
+  position: relative;
+  display: inline-flex;
+}
+.feed-reading-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+}
+.feed-reading-trigger:hover,
+.feed-reading-trigger[aria-expanded='true'],
+.feed-reading-trigger:focus-visible {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.feed-tip-panel {
+  position: fixed;
+  z-index: 80;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 32px));
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--surface);
   color: var(--muted);
-  font-weight: 400;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px #0002;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
 }
-.group-row .cov-count small {
-  display: inline;
-  margin-left: 6px;
-  font-family: var(--font);
+.feed-tip-panel strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+.feed-reading-tone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+/* The quote of a feed's cell needs more room than a one-line tip. */
+.feed-tip-panel:has(.feed-brief, .feed-brief-quote) {
+  max-width: min(300px, calc(100vw - 32px));
+}
+.feed-brief {
+  display: grid;
+  gap: 6px;
+}
+.feed-brief-value {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.feed-brief-quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.feed-brief-parts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feed-brief-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.feed-brief-parts li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.feed-brief-parts b {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.feed-brief small {
+  color: var(--muted);
+}
+.feed-reading-link {
+  justify-self: start;
+  font-weight: 600;
+  color: var(--accent);
+}
+.feed-reading-link:hover {
+  text-decoration: underline;
 }
 .evt {
   font-weight: 600;
@@ -416,15 +459,6 @@ button.hit:hover {
   color: var(--muted);
   font-weight: 400;
 }
-.grid .go {
-  color: var(--faint);
-  width: 28px;
-  text-align: center;
-}
-.grid tr:hover .go {
-  color: var(--accent);
-}
-
 .empty {
   padding: 48px 20px;
   text-align: center;
@@ -823,6 +857,21 @@ button.hit:hover {
    last column), so they cannot widen the page and give it a scrollbar. */
 .table-scroll {
   position: relative;
+}
+/* Column names stay under the site header while the page scrolls: a copy of
+   the header in a fixed block (see PinnedHead.tsx). It sits above the rows and
+   below the site header and the popovers. Its position, width and sideways
+   offset are set by the script; it stays hidden until the real header leaves. */
+.pinned-head {
+  position: fixed;
+  z-index: 25;
+  display: none;
+  overflow: hidden;
+  background: var(--subtle);
+}
+.pinned-head table.grid {
+  width: auto;
+  table-layout: fixed;
 }
 .grid .th-sub {
   white-space: normal;

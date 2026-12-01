@@ -1,4 +1,4 @@
-import type { Detail, FeedAdapter, FeedResult } from '@defi-dna/core'
+import type { BarItem, Detail, FeedAdapter, FeedBlock, FeedResult } from '@defi-dna/core'
 
 const API = 'https://defiscoring.com/api/score'
 const SITE = 'https://defiscoring.com/protocols'
@@ -48,6 +48,49 @@ const pillarDescription = (pillar: Pillar): string | undefined => {
   return parts.length > 0 ? parts.join(' · ') : undefined
 }
 
+/**
+ * The top of DeFi Scoring's own scale: its colour bands run to 100, and its
+ * formula weights the pillars into a score, so a pillar sits on the same scale.
+ * Used only while every published value fits under it; a value above 100 would
+ * mean the scale is not what we read it as, and then the bars carry no max.
+ */
+const SCALE_MAX = 100
+
+/**
+ * The score and each pillar as bars on the feed's own scale. A pillar the feed
+ * flags `real: false` says so beside its figure, in the feed's own field name.
+ */
+const scoreBars = (
+  score: number,
+  band: string | undefined,
+  pillars: Record<string, Pillar>,
+): FeedBlock | null => {
+  const items: BarItem[] = [
+    { label: 'Score', value: score, display: band ? `${score} · ${band}` : String(score) },
+    ...Object.entries(pillars).flatMap(([key, pillar]) =>
+      typeof pillar.value === 'number' && Number.isFinite(pillar.value)
+        ? [
+            {
+              label: title(key),
+              value: pillar.value,
+              display:
+                pillar.real === false ? `${pillar.value} · real: false` : String(pillar.value),
+            },
+          ]
+        : [],
+    ),
+  ].filter((item) => item.value >= 0)
+  if (items.length === 0) return null
+  const fits = items.every((item) => item.value <= SCALE_MAX)
+  return {
+    type: 'bars',
+    title: 'Score and pillars',
+    scale: `${fits ? 'Out of 100: the' : 'The'} score and each pillar, as DeFi Scoring publishes them`,
+    ...(fits ? { max: SCALE_MAX } : {}),
+    items,
+  }
+}
+
 /** Map one API payload into the fields we store for a protocol cell. */
 export const assess = (slug: string, data: ScoreResponse): FeedResult => {
   const url = `${SITE}/${slug}`
@@ -78,6 +121,14 @@ export const assess = (slug: string, data: ScoreResponse): FeedResult => {
   }
   if (data.sources?.length) notes.push(`Sources named by DeFi Scoring: ${data.sources.join(', ')}.`)
 
+  const bars = scoreBars(data.score, band, data.pillars ?? {})
+  const blocks: FeedBlock[] = [
+    ...(bars ? [bars] : []),
+    ...(data.disclaimer
+      ? [{ type: 'text', title: 'Disclaimer', paragraphs: [data.disclaimer] } satisfies FeedBlock]
+      : []),
+  ]
+
   const updatedAt = data.timestamp?.slice(0, 10)
   return {
     value: band ? `${data.score} · ${band}` : String(data.score),
@@ -86,13 +137,7 @@ export const assess = (slug: string, data: ScoreResponse): FeedResult => {
     ...(updatedAt ? { updatedAt } : {}),
     url,
     ...(notes.length > 0 ? { note: notes.join(' ') } : {}),
-    extra: {
-      facts: [
-        { name: 'Score', value: String(data.score) },
-        ...(band ? [{ name: 'Band', value: band }] : []),
-      ],
-      ...(data.disclaimer ? { text: [data.disclaimer] } : {}),
-    },
+    ...(blocks.length > 0 ? { blocks } : {}),
   }
 }
 

@@ -94,15 +94,15 @@ a coverage gap.
 
 What a result holds (`../feed-output.schema.json` has every field):
 
-| Field       | What it is                                                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`     | the headline, verbatim, as a string: "Stage 1", "4.8/10 · medium", "7 vaults rated". No rounding, conversion or label of ours                                                     |
-| `summary`   | the feed's own text about the protocol, quoted and trimmed to ~700 characters. Never our prose                                                                                    |
-| `details`   | the feed's own breakdown — dimensions, sub-scores, top vaults — about ten entries; `description` sits behind a dropdown                                                           |
-| `updatedAt` | the feed's date for this assessment (ISO). Sentinels like `1970-01-01` are not dates                                                                                              |
-| `url`       | the feed's page for this protocol. Required with a value                                                                                                                          |
-| `note`      | what the data covers and what was left out: counts, versions, shut-down vaults. A fact, never a judgement                                                                         |
-| `extra`     | structured data in the shapes the site renders: `facts`, `reviews`, `findings`, `vaults`, `incidents`, `components`, `text`. Cap lists (100 vaults); use `text` when nothing fits |
+| Field       | What it is                                                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`     | the headline, verbatim, as a string: "Stage 1", "4.8/10 · medium", "7 vaults rated". No rounding, conversion or label of ours                                                                                       |
+| `summary`   | the feed's own text about the protocol, quoted and trimmed to ~700 characters. Never our prose                                                                                                                      |
+| `details`   | the feed's own breakdown — dimensions, sub-scores, top vaults — about ten entries; `description` sits behind a dropdown                                                                                             |
+| `updatedAt` | the feed's date for this assessment (ISO). Sentinels like `1970-01-01` are not dates                                                                                                                                |
+| `url`       | the feed's page for this protocol. Required with a value                                                                                                                                                            |
+| `note`      | what the data covers and what was left out: counts, versions, shut-down vaults. A fact, never a judgement                                                                                                           |
+| `blocks`    | the feed's data as typed blocks, drawn in this order: `facts`, `text`, `findings`, `table` (a column may be a `bar`, drawn on the feed's own `max`), `bars`. Cap lists at 100; use a `text` block when nothing fits |
 
 `ctx` is everything the adapter may touch:
 

@@ -1,7 +1,7 @@
 import type { FeedData } from '@defi-dna/data'
 import { describe, expect, it } from 'vitest'
 import { feeds } from './registry.ts'
-import { detailToneOf, toneFromIndex, toneOf, type Tone } from './status.ts'
+import { detailToneOf, displayOf, toneFromIndex, toneOf, type Tone } from './status.ts'
 
 const feed = (id: string) => {
   const found = feeds.find((candidate) => candidate.id === id)
@@ -33,6 +33,22 @@ describe('toneOf', () => {
     expect(toneOf(feed('pigi'))).toBe('none')
     expect(toneOf(feed('pigi'), { status: 'none', since: '2026-10-11T00:00:00Z' })).toBe('none')
     expect(toneOf(feed('pigi'), { status: 'error', since: '2026-10-11T00:00:00Z' })).toBe('error')
+  })
+})
+
+describe('displayOf', () => {
+  it('words DeFi Scoring’s headline as a figure, the band left to the colour', () => {
+    expect(displayOf(feed('defiscoring'), '43 · red')).toEqual({ label: 'Score', figure: '43' })
+    expect(displayOf(feed('defiscoring'), '62.5 · yellow')).toEqual({
+      label: 'Score',
+      figure: '62.5',
+    })
+  })
+
+  it('leaves a value as published when the feed declares nothing or it does not match', () => {
+    expect(displayOf(feed('defiscoring'), '43')).toBeNull()
+    expect(displayOf(feed('pigi'), 'C 67.35/100')).toBeNull()
+    expect(displayOf(feed('defiscoring'), undefined)).toBeNull()
   })
 })
 

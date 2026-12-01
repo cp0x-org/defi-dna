@@ -1,3 +1,4 @@
+import { validateFeedData } from '@defi-dna/core'
 import { fakeContext } from '@defi-dna/core/testing'
 import { describe, expect, it } from 'vitest'
 import aaveV3 from './fixtures/aave-v3.json' with { type: 'json' }
@@ -57,14 +58,30 @@ describe('defipunkd adapter', () => {
     )
     // The tier is review depth, not safety: a fact, never part of the headline.
     expect(result?.value).not.toContain('silver')
-    expect(result?.extra?.facts).toEqual([
-      { name: 'Tier', value: 'silver · Weak AI consensus on all dimensions' },
-      { name: 'Category', value: 'Lending' },
-      { name: 'Upgradeability', value: 'upgradeable' },
-      { name: 'Bug bounty', value: 'https://audits.sherlock.xyz/bug-bounties/300' },
-      { name: 'Governance forum', value: 'https://governance.aave.com' },
-      { name: 'Docs', value: 'https://aave.com/docs' },
+    expect(result?.blocks).toEqual([
+      {
+        type: 'facts',
+        items: [
+          { name: 'Tier', value: 'silver · Weak AI consensus on all dimensions' },
+          { name: 'Category', value: 'Lending' },
+          { name: 'Upgradeability', value: 'upgradeable' },
+        ],
+      },
+      {
+        type: 'table',
+        title: 'Links',
+        columns: [
+          { key: 'what', label: 'Page', href: 'url' },
+          { key: 'url', label: 'Address' },
+        ],
+        rows: [
+          { what: 'Bug bounty', url: 'https://audits.sherlock.xyz/bug-bounties/300' },
+          { what: 'Governance forum', url: 'https://governance.aave.com' },
+          { what: 'Docs', url: 'https://aave.com/docs' },
+        ],
+      },
     ])
+    expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
     expect(ctx.requests).toEqual([INDEX, `${API}/protocol/aave-v3.json`])
   })
 
@@ -91,14 +108,27 @@ describe('defipunkd adapter', () => {
         'separately and every one is shown, grades in the order Control, Ability to exit, ' +
         'Autonomy, Open Access, Verifiability.',
     )
-    expect(result?.extra?.facts).toContainEqual({
-      name: 'Tier (crvUSD)',
-      value: 'wood · At least one model submission, no quorum yet',
+    // Each deployment keeps its own blocks, titled with its own name.
+    const titled = (name: string) =>
+      result?.blocks?.find((block) => block.type === 'facts' && block.title === name)
+    expect(titled('crvUSD')).toMatchObject({
+      items: expect.arrayContaining([
+        { name: 'Tier', value: 'wood · At least one model submission, no quorum yet' },
+      ]),
     })
-    expect(result?.extra?.text).toEqual([
-      'Curve DEX: https://defipunkd.com/protocol/curve-dex',
-      'crvUSD: https://defipunkd.com/protocol/crvusd',
-    ])
+    expect(titled('Curve DEX')).toBeDefined()
+    expect(
+      result?.blocks?.filter((block) => block.type === 'table').map((block) => block.title),
+    ).toEqual(expect.arrayContaining(['Links · Curve DEX']))
+    expect(result?.blocks?.find((block) => block.type === 'text')).toEqual({
+      type: 'text',
+      title: 'Assessments read for this protocol',
+      paragraphs: [
+        'Curve DEX: https://defipunkd.com/protocol/curve-dex',
+        'crvUSD: https://defipunkd.com/protocol/crvusd',
+      ],
+    })
+    expect(validateFeedData({ ...result, status: 'ok', since: '2026-11-29' })).toBeNull()
   })
 
   it('reports a mapped slug the index does not list as a note, and an unmapped row as null', async () => {

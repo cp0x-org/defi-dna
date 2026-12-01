@@ -1,4 +1,4 @@
-import type { Detail, FeedAdapter, FeedResult } from '@defi-dna/core'
+import type { Detail, FeedAdapter, FeedBlock, FeedResult } from '@defi-dna/core'
 
 /** Documented: POST only, authenticated with a `ClientSecret` header. */
 const API = 'https://api.credora.io/graphql'
@@ -24,7 +24,7 @@ const ETHEREUM = 1
 const VAULT_PRODUCTS = new Set(['vault', 'vaults', 'vaults_v2', 'savings'])
 /** Vaults listed individually on the protocol page. */
 const TOP_VAULTS = 10
-/** Vaults carried into `extra`. Keeps a record of a big protocol well under ~200 KB. */
+/** Vaults carried into the table. Keeps a record of a big protocol well under ~200 KB. */
 const MAX_VAULTS = 100
 
 /** One item of the unified `ratings` query, the fields this adapter reads. */
@@ -91,6 +91,34 @@ const countBy = (vaults: Rating[], key: (vault: Rating) => string): [string, num
   for (const vault of vaults) counts.set(key(vault), (counts.get(key(vault)) ?? 0) + 1)
   return [...counts]
 }
+
+/** The vaults as Credora lists them, each linked to its own page there. */
+const vaultTable = (vaults: Rating[]): FeedBlock => ({
+  type: 'table',
+  title: `Vaults (${vaults.length})`,
+  columns: [
+    { key: 'name', label: 'Vault', href: 'url' },
+    // Credora's product name tells a Morpho v1 vault from a Vault V2.
+    { key: 'product', label: 'Product' },
+    { key: 'curator', label: 'Curator' },
+    { key: 'rating', label: 'Rating' },
+    { key: 'psl', label: 'PSL' },
+    { key: 'published', label: 'Published' },
+  ],
+  rows: vaults.map((vault) => ({
+    name: vault.name,
+    // The page is keyed by the address: the API's `id` of a Vault V2 (`1-0x…`) finds nothing.
+    // Without one, the list page; the fragment keeps each row's link distinct.
+    url: vault.address
+      ? `${VAULTS}/${vault.address}`
+      : `${VAULTS}#${encodeURIComponent(vault.name)}`,
+    product: vault.product,
+    curator: curatorOf(vault),
+    rating: vault.Metrics.rating,
+    psl: vault.Metrics.psl,
+    published: publishedOn(vault),
+  })),
+})
 
 /**
  * Credora — DeFi credit ratings for individual vaults.
@@ -212,37 +240,26 @@ const adapter: FeedAdapter<VaultsByProtocol> = {
         (omitted > 0
           ? ` The first ${MAX_VAULTS} by name are listed here; ${omitted} more are at the source.`
           : ''),
-      extra: {
-        facts: [
-          { name: 'Credora protocol', value: mapped.join(', ') },
-          { name: 'Vaults rated', value: String(vaults.length) },
-          { name: 'Credora product', value: products },
-          ...byType.map(([type, count]) => ({
-            name: `${type[0]?.toUpperCase()}${type.slice(1)} ratings`,
-            value: String(count),
-          })),
-          {
-            name: 'PSL (the Score column)',
-            value:
-              'Probability of Significant Loss — annualized probability of a 1% loss on market supply',
-          },
-        ],
-        vaults: vaults.slice(0, MAX_VAULTS).map((vault) => ({
-          name: vault.name,
-          // Credora's product name tells a Morpho v1 vault from a Vault V2.
-          version: vault.product,
-          curator: curatorOf(vault),
-          tier: vault.Metrics.rating,
-          score: vault.Metrics.psl,
-          tvlUsd: null,
-          scoredAt: publishedOn(vault),
-          // The page is keyed by the address: the API's `id` of a Vault V2 (`1-0x…`) finds nothing.
-          // Without one, the list page; the fragment keeps each row's link distinct.
-          url: vault.address
-            ? `${VAULTS}/${vault.address}`
-            : `${VAULTS}#${encodeURIComponent(vault.name)}`,
-        })),
-      },
+      blocks: [
+        {
+          type: 'facts',
+          items: [
+            { name: 'Credora protocol', value: mapped.join(', ') },
+            { name: 'Vaults rated', value: String(vaults.length) },
+            { name: 'Credora product', value: products },
+            ...byType.map(([type, count]) => ({
+              name: `${type[0]?.toUpperCase()}${type.slice(1)} ratings`,
+              value: String(count),
+            })),
+            {
+              name: 'PSL',
+              value:
+                'Probability of Significant Loss — annualized probability of a 1% loss on market supply',
+            },
+          ],
+        },
+        vaultTable(vaults.slice(0, MAX_VAULTS)),
+      ],
     }
   },
 }
