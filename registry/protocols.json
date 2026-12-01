@@ -61,7 +61,7 @@
       "name": "Curve",
       "category": "dex",
       "website": "https://curve.fi",
-      "description": "Stable and crypto AMM pools, plus the crvUSD markets."
+      "description": "Stable and crypto AMM pools, the crvUSD markets and the LlamaLend lending markets."
     },
     {
       "id": "euler",
@@ -188,7 +188,7 @@
       "name": "Yearn",
       "category": "yield",
       "website": "https://yearn.fi",
-      "description": "Automated yield vaults (v2 and v3)."
+      "description": "Automated yield vaults (v2 and v3) and the yETH pool of liquid staking tokens."
     },
     {
       "id": "zerox",

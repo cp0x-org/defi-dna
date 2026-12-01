@@ -1,7 +1,7 @@
 {
   "_comment": "Read by the adapter for its --verbose log only; nothing here attributes an event. `pending` lists events whose actor names, or looks like it names, a tracked protocol and that are not mapped, with why. A person decides and moves a key to mapping.json.",
   "pending": {
-    "382": "Reviewed: Yearn Finance 2021-02-04, $11M: the v1 yDAI vault (Yearn's disclosure of 2021-02-04). The 'yearn' row covers v2 and v3 vaults; same reason as DeFiHackLabs 'Yearn YDai'. Do not map.",
+    "382": "Reviewed: Yearn Finance 2021-02-04, $11M: the v1 yDAI vault (Yearn's disclosure of 2021-02-04). The 'yearn' row covers the v2 and v3 vaults and yETH; same reason as DeFiHackLabs 'Yearn YDai'. Do not map.",
     "469": "Reviewed: Balancer 2020-06-28: Balancer v1 pools (deflationary STA token). The registry tracks v2 and v3. Do not map.",
     "480": "Reviewed: Uniswap 2020-04-18: Uniswap v1 (imBTC reentrancy). The registry tracks v2, v3 and v4. Do not map.",
     "429": "Reviewed: Curve Finance 2020-10-11 fake ads, coded Intermediary: Curve's name was imitated. Do not map.",
