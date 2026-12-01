@@ -156,7 +156,7 @@ naming the field.
 
 ```bash
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
-npm run dev   # open /#/protocol/<id> and /#/sources, check the card and the column
+npm run dev   # open /protocol/<id> and /sources, check the card and the column
 ```
 
 PR description: the feed card from step 0, sample output for one protocol,
