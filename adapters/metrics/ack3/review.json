@@ -1,0 +1,11 @@
+{
+  "_comment": "Read by the adapter for its --verbose log only; nothing here attributes an incident. `pending` lists ack3 incidents that name a tracked protocol, or look as if they do, and are not mapped, with why. A person decides and moves an id to mapping.json.",
+  "pending": {
+    "H142": "SwapNet, 'integrated into Matcha Meta / 0x': a third-party aggregator, on Base, BSC and Arbitrum. Neither the 0x contracts nor Ethereum mainnet. Do not map to 'zerox' without a team decision.",
+    "H031": "Reviewed: dTRINITY dLEND, an Aave V3 fork; not Aave. Do not map.",
+    "H014": "Reviewed: CrossCurve (formerly EYWA), a bridge; not Curve. Do not map.",
+    "H107": "Reviewed: Token of Power (TOP); a Balancer V1 pool was only where the minted tokens were sold. Do not map.",
+    "H070": "Reviewed: INK Finance on Polygon; a Balancer V2 flash loan was only a tool. Do not map.",
+    "H133": "Reviewed: a malicious third-party Safe module impersonating Squid; not a tracked protocol. Do not map."
+  }
+}

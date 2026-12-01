@@ -1,0 +1,68 @@
+{
+  "id": 21906487,
+  "conceptrecid": "21906486",
+  "doi": "10.5281/zenodo.21906487",
+  "doi_url": "https://doi.org/10.5281/zenodo.21906487",
+  "created": "2026-08-12T20:47:24.703342+00:00",
+  "updated": "2026-08-17T11:53:12.939665+00:00",
+  "status": "published",
+  "metadata": {
+    "title": "The ack3 H1 2026 DeFi Incident Dataset: Audit Coverage and Incident Data",
+    "publication_date": "2026-07-24",
+    "creators": [
+      {
+        "name": "ack3",
+        "affiliation": null
+      },
+      {
+        "name": "Gattermayer, Josef",
+        "affiliation": "Czech Technical University in Prague",
+        "orcid": "0009-0004-4143-9674"
+      },
+      {
+        "name": "Kalivoda, Jan",
+        "affiliation": "ACK3 LTD"
+      },
+      {
+        "name": "Bašović, Arman",
+        "affiliation": "Czech Technical University in Prague"
+      }
+    ],
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "version": "1.0",
+    "related_identifiers": [
+      {
+        "identifier": "https://ack3.ai/research/defi-hacks-h1-2026/",
+        "relation": "isDocumentedBy",
+        "resource_type": "other",
+        "scheme": "url"
+      },
+      {
+        "identifier": "arXiv:2608.13792",
+        "relation": "isDocumentedBy",
+        "resource_type": "publication-preprint",
+        "scheme": "arxiv"
+      }
+    ]
+  },
+  "files": [
+    {
+      "key": "ack3-h1-2026-defi-incidents-v1.0.csv",
+      "size": 103880,
+      "checksum": "md5:85851df2608c14d1384cd8b9dd1ee9ab",
+      "links": {
+        "self": "https://zenodo.org/api/records/21906487/files/ack3-h1-2026-defi-incidents-v1.0.csv/content"
+      }
+    },
+    {
+      "key": "ack3-h1-2026-defi-incidents-v1.0.json",
+      "size": 284605,
+      "checksum": "md5:58f929563b3b1f917d32c94178d45027",
+      "links": {
+        "self": "https://zenodo.org/api/records/21906487/files/ack3-h1-2026-defi-incidents-v1.0.json/content"
+      }
+    }
+  ]
+}

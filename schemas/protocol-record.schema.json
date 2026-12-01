@@ -345,15 +345,7 @@
     "incident": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "date",
-        "name",
-        "amountUsd",
-        "classification",
-        "technique",
-        "returnedFunds",
-        "source"
-      ],
+      "required": ["date", "name", "amountUsd", "classification", "returnedFunds", "source"],
       "properties": {
         "date": {
           "type": "string"
@@ -362,6 +354,7 @@
           "type": "string"
         },
         "amountUsd": {
+          "description": "A USD figure as the source published it; null when it published none or another unit.",
           "type": ["number", "null"]
         },
         "classification": {
@@ -375,6 +368,39 @@
         },
         "source": {
           "type": ["string", "null"]
+        },
+        "id": {
+          "description": "Stable identifier of the incident within its source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "lossText": {
+          "description": "The loss exactly as the source wrote it, when it is short.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "details": {
+          "description": "Short labels the source gives the incident, verbatim (its id, chains, evidence grade).",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
         }
       }
     },

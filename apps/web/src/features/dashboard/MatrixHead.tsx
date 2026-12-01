@@ -104,8 +104,12 @@ export const MatrixHead = ({
           : null}
         {show('incidents') ? (
           <th aria-sort={ariaSort('incidents-desc', 'incidents-asc')}>
-            {sortButton('incidents-desc', 'Incidents', 'incidents-asc')}
-            <Info label="Incidents">Incidents recorded by DefiLlama for this version.</Info>
+            {sortButton('incidents-desc', 'Incidents (DefiLlama)', 'incidents-asc')}
+            <Info label="Incidents (DefiLlama)">
+              Incidents recorded by DefiLlama for this version. Only DefiLlama’s list is counted
+              here; other incident sources are shown separately on the protocol page and are never
+              added to this number.
+            </Info>
           </th>
         ) : null}
       </tr>

@@ -1,0 +1,8 @@
+{
+  "id": "defihacklabs",
+  "name": "DeFiHackLabs · Incident history",
+  "homepage": "https://github.com/SunWeb3Sec/DeFiHackLabs",
+  "kind": "incidents",
+  "attribution": "Incident list from DeFiHackLabs by SunWeb3Sec, licensed under Apache-2.0. defidna keeps the date, name, label, loss and reference link of each listed incident; no proof-of-concept code.",
+  "licenseUrl": "https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/LICENSE"
+}

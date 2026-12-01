@@ -194,7 +194,7 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
           feedId={feedParam}
         />
       ) : tab === 'governance' ? (
-        <GovernanceTab record={record} />
+        <GovernanceTab record={record} index={index} />
       ) : (
         <OverviewTab
           protocol={protocol}

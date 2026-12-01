@@ -117,6 +117,9 @@ export const buildRows = (index: IndexBundle, sources: RowSources = {}): Row[] =
   const log = sources.changes
   return protocols.map((protocol) => {
     const generated = collected.get(protocol.id)
+    // One named source only. Other incident sources stay on the protocol page:
+    // adding their counts would count one event twice, and deduplicating them
+    // would be a reconciled figure (CHARTER §1).
     const incidents = sources.metrics?.[protocol.id]?.[INCIDENTS_METRIC]
     const governance = sources.metrics?.[protocol.id]?.[GOVERNANCE_METRIC]
     const list = incidentsByDate(incidents)

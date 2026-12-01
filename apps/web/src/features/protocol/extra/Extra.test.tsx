@@ -24,15 +24,30 @@ describe('metric extra views', () => {
             returnedFunds: 50,
             source: 'https://example.com/report',
           },
+          {
+            id: 'defihacklabs:20250311:ZeroExSettler',
+            date: '2025-03-11',
+            name: 'ZeroExSettler',
+            amountUsd: null,
+            lossText: '3,008 USDT',
+            classification: 'Arbitrary External Call',
+            returnedFunds: null,
+            source: null,
+          },
         ]}
+        sourceName="DefiLlama"
       />,
     )
     expect(incidents).toContain('Incident')
     expect(incidents).toContain('Report')
-    expect(renderToStaticMarkup(<IncidentsExtra />)).toBe('')
-    expect(renderToStaticMarkup(<IncidentsExtra incidents={[]} />)).toContain(
-      'DefiLlama records no incident',
-    )
+    expect(incidents).toContain('Incident history recorded by DefiLlama')
+    // No technique and no USD figure: dashes, and the loss as the source wrote it.
+    expect(incidents).toContain('3,008 USDT')
+    expect(incidents).toContain('<td class="muted">—</td>')
+    expect(renderToStaticMarkup(<IncidentsExtra sourceName="DefiLlama" />)).toBe('')
+    expect(
+      renderToStaticMarkup(<IncidentsExtra incidents={[]} sourceName="DeFiHackLabs" />),
+    ).toContain('DeFiHackLabs lists no incident against this protocol version.')
     expect(renderToStaticMarkup(<TextExtra />)).toBe('')
   })
 })

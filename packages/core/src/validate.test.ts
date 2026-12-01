@@ -129,6 +129,38 @@ describe('validateMetricData', () => {
     expect(validateMetricData({ value: '12.5', fetchedAt: since })).toContain('number')
   })
 
+  it('takes incidents with or without a technique, an id and the loss as written', () => {
+    const base = {
+      date: '2025-03-11',
+      name: 'ZeroExSettler',
+      amountUsd: null,
+      classification: 'Arbitrary External Call',
+      returnedFunds: null,
+      source: 'https://example.com/report',
+    }
+    const stored = (incident: object) =>
+      validateMetricData({ value: 1, fetchedAt: since, extra: { incidents: [incident] } })
+
+    expect(stored({ ...base, technique: 'Flashloan' })).toBeNull()
+    expect(
+      stored({ ...base, id: 'defihacklabs:20250311:ZeroExSettler', lossText: '3,008 USDT' }),
+    ).toBeNull()
+    expect(stored({ ...base, lossText: 'x'.repeat(81) })).toContain('80')
+    expect(stored({ ...base, id: '' })).toContain('fewer than 1')
+    expect(stored({ ...base, poc: 'src/test/x.sol' })).toContain('additional properties')
+    const details = [{ name: 'Verification', value: 'confirmed' }]
+    expect(stored({ ...base, id: 'H027', details })).toBeNull()
+    expect(stored({ ...base, details: [{ name: 'Verification', value: '' }] })).toContain(
+      'fewer than 1',
+    )
+    expect(stored({ ...base, details: [{ name: 'Audit', value: 'x'.repeat(121) }] })).toContain(
+      '120',
+    )
+    const withoutClassification: Partial<typeof base> = { ...base }
+    delete withoutClassification.classification
+    expect(stored(withoutClassification)).toContain('classification')
+  })
+
   it('knows the governance bodies the governance metric stores', () => {
     const bodies = [
       { name: 'Governor', address: '0x309a', kind: 'token-vote', token: 'COMP' },

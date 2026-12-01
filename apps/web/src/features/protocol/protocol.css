@@ -189,6 +189,46 @@
   background-color: color-mix(in srgb, var(--accent) 5%, transparent);
   transition: none;
 }
+/* One incident source at a time: its own count, dates, table and credit. */
+.inc-tabs {
+  margin-bottom: 10px;
+}
+/* base.css drops outlines site-wide; the arrow-key tabs and their panel still show where focus is. */
+.inc-tabs button:focus-visible,
+.inc-panel:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.inc-panel {
+  border-radius: 7px;
+}
+.inc-facts {
+  margin-bottom: 10px;
+}
+/* Amber, as for an old data date: a fact about our pipeline, not about the protocol. */
+.inc-stale {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--amber-line);
+  border-radius: 7px;
+  background: var(--amber-tint);
+  color: var(--amber);
+  font-size: 14px;
+}
+.inc-scope {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.inc-links {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.loss-text,
+.inc-details {
+  display: block;
+  font-size: 12px;
+  color: var(--faint);
+}
 .two {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 420px;
@@ -943,6 +983,10 @@
   /* The header is two rows here (see base.css): the sticky tabs sit under it. */
   .tabs {
     top: 100px;
+  }
+  /* `.facts.three` outranks the one-column `.facts` below; the incident facts stack too. */
+  .facts.inc-facts {
+    grid-template-columns: minmax(0, 1fr);
   }
   .tabs-anchor {
     scroll-margin-top: 100px;

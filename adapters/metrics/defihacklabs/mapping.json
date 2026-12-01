@@ -1,0 +1,13 @@
+{
+  "_comment": "Our protocol id -> DeFiHackLabs entries. A value is either an exact entry name as DeFiHackLabs writes it ('BalancerV2': every entry with exactly that name) or 'YYYYMMDD Name' (that one entry), for names that could later match another version or a fork. Exact, case-sensitive; nothing is matched by substring or by guess. An entry is listed when the protocol's own contracts or infrastructure were hit, in the version and on the chain the registry row covers: core contracts, its own periphery (Aave's repay adapter, Curve's burner), a market on its own singleton (Morpho Blue) and the vaults that lent into it, its settlement contract drained through a solver (CoW), and a disclosed flaw in its own market (cTUSD). Other versions without a registry row, forks, third-party integrations and impersonations are not listed (research/incident-phase-1-review.md, research/incident-phase-3-zenodo-results.md). '20251201 yETH' is on 'yearn' by the team's decision of 2026-11-30 (yETH belongs to the row, although Yearn files it apart from its v2 and v3 vaults). Everything else waits in review.json.",
+  "aave-v3": ["20240828 AAVE"],
+  "balancer-v2": ["20230827 Balancer", "BalancerV2"],
+  "compound-v2": ["20220322 CompoundTUSDSweepTokenBypass", "20240223 CompoundUni"],
+  "cowswap": ["20230207 CowSwap", "20241107 CoW"],
+  "curve": ["20230730 Curve", "20230802 CurveBurner", "20260302 Curve LlamaLend"],
+  "morpho-blue": ["20241013 MorphoBlue"],
+  "morpho-vaults": ["20241013 MorphoBlue"],
+  "oneinch": ["1inch FusionV1 Settlement"],
+  "yearn": ["20251201 yETH"],
+  "zerox": ["ZeroExSettler"]
+}

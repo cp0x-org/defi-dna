@@ -107,6 +107,16 @@ export interface Metric {
   id: string
   name: string
   homepage: string
+  /**
+   * `incidents`: the metric publishes an incident list (`extra.incidents`).
+   * Each such source gets its own tab on the protocol page; their lists and
+   * counts are never merged.
+   */
+  kind?: 'incidents'
+  /** Credit line the source's licence asks for, shown with its data. */
+  attribution?: string
+  /** The licence the source publishes its data under. */
+  licenseUrl?: string
 }
 
 /** A named part of an assessment, in the feed's own words. */
@@ -141,14 +151,30 @@ export interface ExtraGovernanceBody {
   signers?: number
 }
 
+/**
+ * One incident as one source lists it. Incident sources are never merged: the
+ * same event in two sources is two records, each with its own figures.
+ */
 export interface ExtraIncident {
   date: string
+  /** The source's own name for the target, verbatim. */
   name: string
+  /** Only a USD figure the source published; never converted from a token amount. */
   amountUsd: number | null
   classification: string
-  technique: string
+  /** A second label, where the source has one. */
+  technique?: string
   returnedFunds: number | null
   source: string | null
+  /** Stable within the source: the same incident keeps it from run to run. */
+  id?: string
+  /** The loss as the source wrote it ("~$2M", "3,008 USDT"), when that is short. */
+  lossText?: string
+  /**
+   * Short labels the source gives this incident, verbatim: its own id, the
+   * chains it lists, its evidence grade. Never a label of ours.
+   */
+  details?: Detail[]
 }
 
 export interface ExtraTvlComponent {

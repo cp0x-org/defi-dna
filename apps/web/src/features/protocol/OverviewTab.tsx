@@ -313,7 +313,7 @@ export const OverviewTab = ({
                   </dd>
                 </div>
                 <div>
-                  <dt>Latest incident</dt>
+                  <dt>Latest DefiLlama incident</dt>
                   <dd>
                     {summary.latestIncident ? dateInfo(summary.latestIncident.date).label : '—'}
                     {summary.latestIncident ? (

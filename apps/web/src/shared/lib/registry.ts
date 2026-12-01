@@ -45,3 +45,15 @@ export const metrics: Metric[] = collect(
 export const TVL_METRIC = 'tvl'
 export const INCIDENTS_METRIC = 'incidents'
 export const GOVERNANCE_METRIC = 'governance'
+
+/**
+ * Metrics that publish an incident list (`"kind": "incidents"` in metric.json),
+ * one tab each on the protocol page. The source the dashboard counts comes
+ * first; the rest follow by id. Their counts are never added together.
+ */
+export const incidentSources: Metric[] = metrics
+  .filter((metric) => metric.kind === 'incidents')
+  .sort((a, b) => Number(b.id === INCIDENTS_METRIC) - Number(a.id === INCIDENTS_METRIC))
+
+/** "DeFiHackLabs · Incident history" → "DeFiHackLabs": the provider, for a tab or a sentence. */
+export const providerName = (metric: Metric): string => metric.name.split(' · ')[0] ?? metric.name

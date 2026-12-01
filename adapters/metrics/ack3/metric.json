@@ -1,0 +1,8 @@
+{
+  "id": "ack3",
+  "name": "ack3 · H1 2026 incident dataset, version 1.0",
+  "homepage": "https://doi.org/10.5281/zenodo.21906487",
+  "kind": "incidents",
+  "attribution": "ack3. (2026). The ack3 H1 2026 DeFi Incident Dataset: Audit Coverage and Incident Data (Version 1.0) [Data set]. ACK3 LTD. https://doi.org/10.5281/zenodo.21906487, licensed under CC BY 4.0. defidna keeps each listed incident's id, date, name, chains, loss estimate, attack description (left out when longer than 120 characters), evidence grade, source count and one source link, unchanged.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+}
