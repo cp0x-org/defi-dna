@@ -36,8 +36,8 @@ The registry and adapter metadata are maintained by hand and compiled into the
 frontend. Generated data is not kept in this repository: the
 [refresh workflow](.github/workflows/refresh-data.yml) publishes it to
 [cp0x-org/defi-dna-data](https://github.com/cp0x-org/defi-dna-data). The site
-reads data at runtime from the URL in `config.json`. The container and GitHub
-Pages use [configs/config.json](configs/config.json), which points to that
+reads data at runtime from the URL in `config.json`. The container uses
+[configs/config.json](configs/config.json), which points to that
 repository; the local frontend defaults to `./data`, a git-ignored local copy.
 This allows data updates without rebuilding the site.
 
@@ -116,6 +116,13 @@ docker compose up --build    # http://127.0.0.1:8080
 The image serves the static app. Docker Compose mounts
 `configs/config.json`, which chooses where the app reads generated data. To
 serve from a repository subpath, set `DEFI_DNA_BASE=/defi-dna/` for the build.
+
+A prebuilt image is published to the GitHub Container Registry by the
+[Docker image workflow](.github/workflows/docker-image.yml), started by hand
+on a branch (a preview tagged `<branch>-<sha>`) or on a `vX.Y.Z` tag (a
+release tagged `X.Y.Z` and `latest`). Its job summary prints the image
+reference and a `docker-compose.yml` that runs it against the published data,
+so a build can be checked on any machine with Docker.
 
 By default, port 8080 is bound to the host's loopback address. If a reverse
 proxy runs in another Docker container and connects through
