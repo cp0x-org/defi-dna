@@ -4,6 +4,7 @@ import {
   GOVERNANCE_METRIC,
   INCIDENTS_METRIC,
   TVL_METRIC,
+  VOLUME_METRIC,
   feedName,
   feeds,
 } from '../../shared/lib/registry.ts'
@@ -17,6 +18,7 @@ import {
   hostOf,
 } from '../../shared/lib/view.ts'
 import { CoverageRing, HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
+import { Linked } from '../../shared/ui/Linked.tsx'
 import { ExternalLink, Info, SourceMark } from '../../shared/ui/UI.tsx'
 import { TvlComponentsExtra } from './extra/MetricExtras.tsx'
 import { TextExtra } from './extra/TextExtra.tsx'
@@ -48,6 +50,7 @@ export const OverviewTab = ({
 }) => {
   const base = `/protocol/${protocol.id}`
   const tvl = record.metrics?.[TVL_METRIC]
+  const volume = record.metrics?.[VOLUME_METRIC]
   const incidents = record.metrics?.[INCIDENTS_METRIC]
   const governance = record.metrics?.[GOVERNANCE_METRIC]
   const feedLinks = feeds.filter(
@@ -77,11 +80,25 @@ export const OverviewTab = ({
               {formatUsd(tvl?.value) ?? (record.metrics ? 'Not available' : 'Could not be loaded')}
             </div>
             <p className="tvl-note">
-              The Ethereum-mainnet figure, as DefiLlama publishes it. A measured quantity — never
-              combined with what a feed says.
+              {tvl?.value === null && tvl.note ? (
+                <Linked text={tvl.note} />
+              ) : (
+                'The Ethereum-mainnet figure, as DefiLlama publishes it. A measured quantity — never combined with what a feed says.'
+              )}
             </p>
             <TvlComponentsExtra components={tvl?.extra?.components} />
             <TextExtra text={tvl?.extra?.text} />
+            {volume?.url && (typeof volume.value === 'number' || volume.note) ? (
+              <section className="tvl-components">
+                <h3>30-day volume</h3>
+                <div className="tvl-big">{formatUsd(volume.value) ?? 'Not available'}</div>
+                <p className="tvl-note">
+                  {volume.note ? `${volume.note} ` : ''}
+                  Data cut {dateInfo(volume.updatedAt ?? volume.fetchedAt).label}.
+                </p>
+                {volume.url ? <ExternalLink href={volume.url}>DefiLlama</ExternalLink> : null}
+              </section>
+            ) : null}
           </div>
         </section>
         <section className="card">

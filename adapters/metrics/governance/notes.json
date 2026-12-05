@@ -1,0 +1,19 @@
+{
+  "_comment": "Rows with no governance system in mapping.json: why nothing is read on-chain, with the source. Curated by hand; corrections are pull requests.",
+  "liquity-v1": {
+    "note": "Liquity v1 has no governance: its contracts have no admin keys and cannot be upgraded, so there is nothing to read on-chain.",
+    "url": "https://docs.liquity.org/liquity-v1/faq/general"
+  },
+  "liquity-v2": {
+    "note": "Liquity v2's contracts are immutable and not upgradeable; its governance only directs protocol incentives and has no other powers. No governance contract is mapped, so nothing is read on-chain.",
+    "url": "https://docs.liquity.org/v2-faq/general"
+  },
+  "mellow": {
+    "note": "Control over Mellow vaults is set per deployment: each lists its own vault admin, proxy admins and curator. No single governance contract is mapped for Mellow, so nothing is read on-chain.",
+    "url": "https://docs.mellow.finance/restaking-vaults/simple-lrt/simple-deployments"
+  },
+  "morpho-vaults": {
+    "note": "Each Morpho vault has its own owner, curator, allocators and guardian or sentinels, and its own timelock; vault code cannot be upgraded. Morpho DAO governance is read on the Morpho Blue row.",
+    "url": "https://docs.morpho.org/curate/concepts/roles/"
+  }
+}

@@ -150,7 +150,7 @@ export const filterChips = (query: MatrixQuery): { label: string; without: Matri
       without: { ...query, has: drop(query.has, id) },
     })),
     ...query.missing.map((id) => ({
-      label: `No data from ${feedName(id)}`,
+      label: `Not yet covered by ${feedName(id)}`,
       without: { ...query, missing: drop(query.missing, id) },
     })),
     ...(query.incidents
@@ -182,7 +182,7 @@ export const rowMatches = (row: Row, query: MatrixQuery): boolean => {
     return false
   }
   if (query.has.some((id) => !row.feeds[id])) return false
-  if (query.missing.some((id) => row.feeds[id])) return false
+  if (query.missing.some((id) => row.tones[id] !== 'none')) return false
   if (query.incidents && !row.incidents?.count) return false
   return true
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { TVL_MIN, keysOf, withoutFilters, type MatrixQuery } from './matrix.ts'
 import { feeds } from '../../shared/lib/registry.ts'
+import { TONE_LABELS } from '../../shared/lib/status.ts'
 import { coverageCount, type Row } from './rows.ts'
 import { categoryLabel } from '../../shared/lib/view.ts'
 import { IconClose } from '../../shared/ui/Icons.tsx'
@@ -236,7 +237,7 @@ export const FilterDrawer = ({
                       options={[
                         ['', 'Any'],
                         ['has', 'Has data'],
-                        ['missing', 'No data'],
+                        ['missing', TONE_LABELS.none],
                       ]}
                       onChange={(next) =>
                         set({

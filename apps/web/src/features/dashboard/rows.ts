@@ -69,18 +69,16 @@ export interface Group {
 }
 
 /**
- * One feed’s colour on a group row: none when no version has data; the shared
- * tone when every version with data agrees; otherwise informational (data
- * exists, but versions do not share one reading).
+ * One feed’s colour on a group row: the shared tone when versions with data
+ * agree, informational when they differ, and a collection error or gap when
+ * there is no data.
  */
 export const groupTone = (group: Group, feedId: string): Tone => {
-  if (!group.feeds[feedId]) return 'none'
-  const tones = group.rows
-    .map((row) => row.tones[feedId] ?? 'none')
-    .filter((tone) => tone !== 'none')
-  const first = tones[0]
-  if (!first) return 'none'
-  return tones.every((tone) => tone === first) ? first : 'inf'
+  const tones = group.rows.map((row) => row.tones[feedId] ?? 'none')
+  const readings = tones.filter((tone) => tone !== 'none' && tone !== 'error')
+  const first = readings[0]
+  if (!first) return tones.includes('error') ? 'error' : 'none'
+  return readings.every((tone) => tone === first) ? first : 'inf'
 }
 
 /** Read beside the index. Either may still be loading, or have failed: rows then carry no such facts. */

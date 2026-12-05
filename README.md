@@ -145,7 +145,12 @@ Ethereum mainnet itself: the governance metric reads timelock delays, multisig
 thresholds and voting parameters over JSON-RPC (`ETH_RPC_URL`; a public
 endpoint is used when it is not set). Every contract and every view it calls is
 listed in `adapters/metrics/governance/systems.json`, so each figure can be
-repeated on Etherscan. A feed with no data for a protocol is
+repeated on Etherscan. Where a seed protocol has no Ethereum TVL (CoW Swap and
+0x are DEX aggregators), its page shows DefiLlama's 30-day Ethereum trading
+volume instead (`adapters/metrics/volume`). A row with no TVL or no governance
+to read carries a short curated note with its source, kept in
+`adapters/metrics/tvl/notes.json` and `adapters/metrics/governance/notes.json`.
+A feed with no data for a protocol is
 distinct from a collection error; a failed refresh retains the previous value.
 
 Incident lists come from DefiLlama and from
@@ -170,6 +175,37 @@ protocol mapping, then implement `collect()` in `index.ts`. See the
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the
 [Code of Conduct](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
+
+## Corrections
+
+defidna quotes its sources and never edits what they say; a correction fixes how a source is
+quoted, mapped or labelled. Typical cases:
+
+- a feed is quoted wrongly, or a link points to the wrong page;
+- a value is stale, or a failed refresh kept an old value in a cell;
+- a protocol is mapped to the wrong entry of a feed, of DefiLlama or of a governance system;
+- a curated note is wrong or out of date.
+
+Where each thing lives:
+
+- protocols and their versions: `registry/protocols.json`;
+- how a feed or a measurement maps to each protocol: `adapters/feeds/<feed>/mapping.json` and
+  `adapters/metrics/<metric>/mapping.json`;
+- governance contracts and the views read on them: `adapters/metrics/governance/systems.json`;
+- notes for rows with no TVL or no governance to read: `adapters/metrics/tvl/notes.json` and
+  `adapters/metrics/governance/notes.json`.
+
+The published data in [cp0x-org/defi-dna-data](https://github.com/cp0x-org/defi-dna-data) is
+generated from these files by the collection run and is never edited by hand: fix the source here,
+and the next run publishes the change.
+
+1. Open an issue with the **Correction** template, or a pull request that changes the files above.
+2. Link the source that shows the correct value: the feed's own page, the contract on Etherscan or
+   the DefiLlama page.
+3. A maintainer listed in `.github/CODEOWNERS` checks the change against that source. Once merged,
+   a corrected mapping or note reaches defidna.io with the next collection run (twice a day); a
+   change to `registry/protocols.json` also needs the site to be rebuilt and deployed.
+   A corrected feed headline also appears in the changelog.
 
 ## License
 

@@ -1,6 +1,8 @@
 import type { MetricAdapter, MetricResult } from '@defi-dna/core'
+import notesFile from './notes.json' with { type: 'json' }
 
 const LIST = 'https://api.llama.fi/lite/protocols2'
+const notes: Record<string, { note: string; url: string } | string> = notesFile
 
 interface Entry {
   name: string
@@ -33,7 +35,12 @@ const adapter: MetricAdapter<Map<string, Entry>> = {
 
   async collect({ protocol, ctx, prepared: listed }): Promise<MetricResult | null> {
     const ids = ctx.mapping[protocol.id] ?? []
-    if (ids.length === 0) return null
+    if (ids.length === 0) {
+      const entry = notes[protocol.id]
+      return !protocol.id.startsWith('_') && typeof entry === 'object'
+        ? { value: null, note: entry.note, url: entry.url }
+        : null
+    }
 
     // Whole dollars: DefiLlama's fractional cents are float noise, not a measurement.
     const components = ids.flatMap((id) => {

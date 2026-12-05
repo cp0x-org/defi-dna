@@ -8,8 +8,8 @@ import { TONE_LABELS, displayOf, ruleWord, type Tone } from '../lib/status.ts'
  * lib/status.ts) — never a judgement of ours.
  */
 
-export const StatusDot = ({ tone }: { tone: Tone }) => (
-  <i className={`dot st-${tone}`} aria-hidden="true" />
+export const StatusDot = ({ tone, partial }: { tone: Tone; partial?: boolean }) => (
+  <i className={`dot st-${tone}${partial ? ' partial' : ''}`} aria-hidden="true" />
 )
 
 export const StatusPill = ({ tone, dot = false }: { tone: Tone; dot?: boolean }) => (
