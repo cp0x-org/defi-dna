@@ -1,4 +1,7 @@
-name: CI
+name: Checks
+
+# Formatting, lint, types, tests and a build of every pull request and of main.
+# It checks the code only: the image is built and pushed by docker-image.yml.
 
 on:
   pull_request:
@@ -12,12 +15,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  ci:
-    name: ci
+  checks:
+    name: checks
     runs-on: ubuntu-latest
 
     steps:

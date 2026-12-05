@@ -83,7 +83,8 @@ npm run collect -- --offline
 
 `--offline` reads the local HTTP cache; it requires an earlier online collection
 for the requested sources. The Git hook runs formatting, linting and type
-checking on commits. CI also runs tests and a build.
+checking on commits. The [checks workflow](.github/workflows/checks.yml) runs
+the same plus tests and a build on every pull request.
 
 The scheduled [refresh workflow](.github/workflows/refresh-data.yml) runs twice a
 day and can also be started manually. It restores the previous snapshot before
