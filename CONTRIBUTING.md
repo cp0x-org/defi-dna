@@ -41,7 +41,7 @@ Use a short, descriptive name with one of these prefixes:
 
 ## Before opening a pull request
 
-Run the same checks CI runs:
+Run the same checks the checks workflow runs on a pull request:
 
 ```bash
 npm run lint

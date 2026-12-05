@@ -63,7 +63,8 @@ npm run dev                  # dashboard on :5173
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 ```
 
-CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
+The checks workflow (`.github/workflows/checks.yml`) runs the last line on
+every pull request. The pre-commit hook runs lint-staged and typecheck.
 `PIGI_API_KEY` lives in `.env` locally (see `.env.example`) and in Actions secrets.
 
 ## Conventions
@@ -152,6 +153,6 @@ CI runs the last line. The pre-commit hook runs lint-staged and typecheck.
 
 - Before editing an adapter, run it once (`--source <id> --verbose`) and read the
   generated `data/protocols/<protocol>.json`.
-- Finish with the full CI command line above. Report test output verbatim.
+- Finish with the full check command line above. Report test output verbatim.
 - The team writes internal notes in Russian; code, comments and repo docs are
   in English.
