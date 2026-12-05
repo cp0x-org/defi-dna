@@ -1,0 +1,7 @@
+{
+  "_comment": "Rows with no DefiLlama id in mapping.json: why there is no TVL to show, with the source. Curated by hand; corrections are pull requests.",
+  "morpho-vaults": {
+    "note": "DefiLlama does not list Morpho vaults as a protocol of their own, so this row has no TVL. DefiLlama's figure for the Morpho markets is shown on the Morpho Blue row.",
+    "url": "https://defillama.com/protocol/morpho-blue"
+  }
+}

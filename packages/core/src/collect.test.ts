@@ -110,9 +110,29 @@ describe('collect', () => {
     expect(cell).toEqual(first) // value, status and since all kept
     expect((await read<RunStatus>('status.json')).sources['f1']).toMatchObject({
       lastOkAt: first?.since,
-      note: '2 of 2 protocols could not be read.',
+      // The ids, sorted, say which cells to look at; each cell keeps its own error text.
+      note: '2 of 2 protocols could not be read: p1, p2.',
     })
     expect(await read<Change[]>('changelog.json')).toHaveLength(1)
+  })
+
+  it('keeps the source’s own words where it failed: in the status of a skipped source and in a cell', async () => {
+    const unavailable = () => {
+      throw new Error('HTTP 503 for https://api.example.com/ratings')
+    }
+    await run(registry([answering('f1', { p1: A }, { prepare: async () => unavailable() })]))
+    expect((await read<RunStatus>('status.json')).sources['f1']?.note).toBe(
+      'HTTP 503 for https://api.example.com/ratings',
+    )
+
+    const broken = () => {
+      throw new Error('HTTP 500 for https://api.example.com/p1')
+    }
+    await run(registry([answering('f2', { p1: broken })]))
+    expect((await record('p1')).feeds['f2']).toMatchObject({
+      status: 'error',
+      note: 'HTTP 500 for https://api.example.com/p1',
+    })
   })
 
   it('skips the whole column when prepare() fails or a secret is missing', async () => {
@@ -231,5 +251,24 @@ describe('bundle', () => {
       'metrics.json',
       'protocols',
     ])
+  })
+
+  it('names the feeds whose read failed with nothing to keep, so the dashboard does not call them uncovered', async () => {
+    const broken = () => {
+      throw new Error('HTTP 500 for https://api.example.com/p1')
+    }
+    const reg = registry([answering('f1', { p1: broken, p2: A })])
+    await run(reg)
+    const { bundle: index } = await bundle({
+      dataDir: dir,
+      webDir: path.join(dir, 'web'),
+      registry: reg,
+    })
+    const p1 = index.rows.find((row) => row.id === 'p1')
+    const p2 = index.rows.find((row) => row.id === 'p2')
+    expect(p1).toMatchObject({ feeds: { f1: false }, errors: ['f1'] })
+    // No empty structures: a row without a failed feed has no errors field at all.
+    expect(p2?.feeds).toEqual({ f1: true })
+    expect(p2).not.toHaveProperty('errors')
   })
 })

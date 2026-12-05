@@ -154,7 +154,8 @@ describe('governance', () => {
       },
     ])
 
-    expect(await adapter.collect({ protocol: protocol('liquity-v1'), ctx, prepared })).toBeNull()
+    // A row with no governance system and no curated note stays empty (notes.test.ts covers the notes).
+    expect(await adapter.collect({ protocol: protocol('pendle'), ctx, prepared })).toBeNull()
   })
 
   it('fails the protocols of a system whose contract does not answer, not the run', async () => {

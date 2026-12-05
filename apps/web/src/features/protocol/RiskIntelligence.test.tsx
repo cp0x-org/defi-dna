@@ -121,7 +121,7 @@ describe('FeedSource', () => {
   it('explains an empty feed as a gap, and a failed read as ours', () => {
     const none = render({ status: 'none', note: 'Nothing mapped.', since: '2026-10-01T00:00:00Z' })
     expect(none).toContain('has not published anything we could map to Example v1')
-    expect(none).toContain('No data is not a signal')
+    expect(none).toContain('Not yet covered is not a signal')
     expect(none).toContain('Nothing mapped.')
     expect(none).not.toContain('&quot;status&quot;')
 

@@ -23,6 +23,13 @@
   font-size: 16px;
   margin-top: 7px;
 }
+.methodology-list {
+  max-width: 75ch;
+  padding-inline-start: 1.5em;
+}
+.methodology-list li + li {
+  margin-top: 8px;
+}
 .section-aside {
   display: inline-flex;
   align-items: center;
@@ -266,7 +273,7 @@
   .section-aside {
     font-size: 12px;
   }
-  .matrix-scroll {
+  .matrix-scroll:not(.methodology-scroll) {
     display: none;
   }
   .reading-strip {

@@ -3,7 +3,14 @@ import type { Feed, FeedData, IndexBundle, Protocol, ProtocolDetail } from '@def
 import { feedById, feeds } from '../../shared/lib/registry.ts'
 import type { RecordSummary } from './record.ts'
 import { coverageCount } from '../dashboard/rows.ts'
-import { TONE_LABELS, detailToneOf, ruleWord, toneOf, type Tone } from '../../shared/lib/status.ts'
+import {
+  TONE_LABELS,
+  coverageOf,
+  detailToneOf,
+  ruleWord,
+  toneOf,
+  type Tone,
+} from '../../shared/lib/status.ts'
 import { ageLabel, assessesLabel, dateInfo, hostOf, timeLabel } from '../../shared/lib/view.ts'
 import { HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
 import { FeedBlocks } from './blocks/FeedBlocks.tsx'
@@ -14,7 +21,7 @@ import { Block, DataAgeHelp, ExternalLink, SourceMark } from '../../shared/ui/UI
 const GROUPS: [Tone[], string][] = [
   [['neg', 'neu', 'pos'], 'Reporting · own reading'],
   [['inf'], 'Reporting · no reading on its scale'],
-  [['none'], 'No data'],
+  [['none'], TONE_LABELS.none],
   [['error'], 'Collection error'],
 ]
 
@@ -52,6 +59,14 @@ export const FeedSource = ({
         <div className="src-title">
           <h2>{feed.name}</h2>
           <StatusPill tone={tone} dot />
+          {coverageOf(feed, data) === 'partial' ? (
+            <span
+              className="pill cov-partial"
+              title={`Rates individual vaults of ${protocol.name}, not the protocol.`}
+            >
+              Partial
+            </span>
+          ) : null}
         </div>
         <div className="src-meta">
           <span>{feed.topic}</span>
@@ -99,8 +114,8 @@ export const FeedSource = ({
               </span>
             ) : (
               <span>
-                <b>No data is not a signal.</b> It means this feed has not covered {protocol.name}{' '}
-                under anything we map — not that it looked and found nothing.
+                <b>Not yet covered is not a signal.</b> It means this feed has not covered{' '}
+                {protocol.name} under anything we map — not that it looked and found nothing.
               </span>
             )}
           </div>

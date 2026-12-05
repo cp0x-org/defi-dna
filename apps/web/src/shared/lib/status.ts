@@ -23,8 +23,33 @@ export const TONE_LABELS: Record<Tone, string> = {
   neu: 'Neutral',
   inf: 'Data available',
   neg: 'Negative',
-  none: 'No data',
+  none: 'Not yet covered',
   error: 'Collection error',
+}
+
+/** Coverage of one feed for one protocol: covered, partial or not yet covered. 'partial': the feed rates individual vaults of the protocol, not the protocol itself; it says nothing about the quality of the reading. */
+export type Coverage = 'covered' | 'partial' | 'none' | 'error'
+
+export const COVERAGE_LABELS: Record<Coverage, string> = {
+  covered: 'Covered',
+  partial: 'Partial',
+  none: TONE_LABELS.none,
+  error: TONE_LABELS.error,
+}
+
+export const coverageOf = (feed: Feed, data?: FeedData): Coverage => {
+  if (!data || data.status === 'none') return 'none'
+  if (data.status === 'error') return 'error'
+  return feed.assesses === 'vault' ? 'partial' : 'covered'
+}
+
+export const coverageFromIndex = (
+  row: Pick<IndexRow, 'feeds' | 'errors'>,
+  feed: Feed,
+): Coverage => {
+  if (row.errors?.includes(feed.id)) return 'error'
+  if (row.feeds[feed.id] !== true) return 'none'
+  return feed.assesses === 'vault' ? 'partial' : 'covered'
 }
 
 /**
@@ -76,7 +101,11 @@ export const detailToneOf = (feed: Feed, value: string): Tone | null => {
 }
 
 /** A dashboard row: the bundle copied each feed's own reading into the index. */
-export const toneFromIndex = (row: Pick<IndexRow, 'feeds' | 'readings'>, feedId: string): Tone => {
+export const toneFromIndex = (
+  row: Pick<IndexRow, 'feeds' | 'readings' | 'errors'>,
+  feedId: string,
+): Tone => {
+  if (row.errors?.includes(feedId)) return 'error'
   if (!row.feeds[feedId]) return 'none'
   const reading = row.readings?.[feedId]
   return reading ? FROM_READING[reading] : 'inf'

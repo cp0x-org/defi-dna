@@ -81,8 +81,10 @@ export async function bundle(
     if (record) records.push(record)
     const readings: Record<string, Reading> = {}
     const briefs: Record<string, FeedBrief> = {}
+    const errors: string[] = []
     for (const feed of feeds) {
       const cell = record?.feeds[feed.id]
+      if (cell?.status === 'error') errors.push(feed.id)
       const reading = readStatus(feed, cell)
       if (reading) readings[feed.id] = reading
       const brief = briefOf(cell)
@@ -92,6 +94,7 @@ export async function bundle(
       id: protocol.id,
       tvl: metrics[protocol.id]?.['tvl']?.value ?? null,
       feeds: Object.fromEntries(feeds.map(({ id }) => [id, record?.feeds[id]?.status === 'ok'])),
+      ...(errors.length > 0 ? { errors: errors.sort() } : {}),
       readings,
       briefs,
     })

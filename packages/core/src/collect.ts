@@ -111,10 +111,12 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
     protocol: null,
     message: why,
   }))
-  const failed = new Map<string, number>()
+  const failed = new Map<string, Set<string>>()
   const fail = (source: string, protocol: string, error: unknown) => {
     failures.push({ source, protocol, message: message(error) })
-    failed.set(source, (failed.get(source) ?? 0) + 1)
+    const ids = failed.get(source) ?? new Set<string>()
+    ids.add(protocol)
+    failed.set(source, ids)
   }
 
   const feedIds = registry.feeds.map(({ feed }) => feed.id)
@@ -224,10 +226,11 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
     (id) => {
       const skip = skipped.get(id)
       if (skip) return { note: skip }
-      const count = failed.get(id) ?? 0
-      return count > 0
-        ? { note: `${count} of ${protocols.length} protocols could not be read.` }
-        : { ok: true }
+      const ids = failed.get(id)
+      if (!ids) return { ok: true }
+      return {
+        note: `${ids.size} of ${protocols.length} protocols could not be read: ${[...ids].sort().join(', ')}.`,
+      }
     },
     fetchedAt,
   )

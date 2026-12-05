@@ -63,10 +63,11 @@ Everything must pass. Do not bypass the Git hooks (`--no-verify`).
 
 ## Corrections to published data
 
-Corrections to what a feed is quoted as saying — a
-misquote, a wrong source link, a stale entry — will follow the same pull request
-flow, against the data files, with the source link in the description. The
-generated data is collected by the pipeline and published separately.
+Corrections to what a feed is quoted as saying — a misquote, a wrong source link, a stale entry —
+follow the same pull request flow: change the source file (a mapping, the registry or a curated
+note) and put the source link in the description. The generated data is collected by the pipeline,
+published separately and never edited by hand. The steps are in
+[README → Corrections](README.md#corrections).
 
 ## License
 

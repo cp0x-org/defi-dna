@@ -1,0 +1,38 @@
+{
+  "protocols": [
+    {
+      "name": "CoWSwap",
+      "slug": "cowswap",
+      "breakdown30d": {
+        "ethereum": {
+          "CoWSwap": 4000000000.4
+        },
+        "base": {
+          "CoWSwap": 5
+        }
+      }
+    },
+    {
+      "name": "0x Aggregator",
+      "slug": "0x-aggregator",
+      "breakdown30d": {
+        "ethereum": {
+          "0x Aggregator": 2500000000
+        }
+      }
+    },
+    {
+      "name": "Base Only",
+      "slug": "base-only",
+      "breakdown30d": {
+        "base": {
+          "Base Only": 10
+        }
+      }
+    },
+    {
+      "name": "No Breakdown",
+      "slug": "no-breakdown"
+    }
+  ]
+}

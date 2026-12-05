@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { Feed, FeedBrief } from '@defi-dna/data'
-import { TONE_LABELS, detailToneOf, type Tone } from '../../shared/lib/status.ts'
+import { COVERAGE_LABELS, TONE_LABELS, detailToneOf, type Tone } from '../../shared/lib/status.ts'
 import { HeadlineValue, StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FeedTip } from './FeedTip.tsx'
 
@@ -93,7 +93,8 @@ export const FeedReadingCell = ({
   brief?: FeedBrief | undefined
 }) => {
   const href = `/protocol/${protocolId}/risk/${feed.id}`
-  const label = `${feed.name}: ${TONE_LABELS[tone]}`
+  const partial = feed.assesses === 'vault' && tone !== 'none' && tone !== 'error'
+  const label = `${feed.name}: ${partial ? `${COVERAGE_LABELS.partial} · ` : ''}${TONE_LABELS[tone]}`
 
   return (
     <FeedTip
@@ -104,13 +105,19 @@ export const FeedReadingCell = ({
         <>
           <strong>{feed.name}</strong>
           <FeedBriefBody feed={feed} tone={tone} brief={brief} />
+          {partial ? (
+            <small className="feed-partial">
+              Partial coverage: {feed.name} rates individual vaults of this protocol, not the
+              protocol.
+            </small>
+          ) : null}
           <Link className="feed-reading-link" to={href} onClick={close}>
             Details →
           </Link>
         </>
       )}
     >
-      <StatusDot tone={tone} />
+      <StatusDot tone={tone} partial={partial} />
     </FeedTip>
   )
 }

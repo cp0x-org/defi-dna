@@ -399,6 +399,8 @@ export interface IndexRow {
   tvl: number | null
   /** feed id -> true when that feed has data for this protocol. */
   feeds: Record<string, boolean>
+  /** Feed ids whose read failed for this protocol with no earlier value to keep: the dashboard shows a collection error there, not a gap. Absent when there are none; older bundles have no field at all. */
+  errors?: string[]
   /**
    * feed id -> the feed's own reading of its headline, where its feed.json
    * states how its scale reads. Absent for a feed with no data or no reading.

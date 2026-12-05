@@ -3,26 +3,10 @@ import { useLocation } from 'react-router-dom'
 import type { IndexBundle, ProtocolDetail } from '@defi-dna/data'
 import { GOVERNANCE_METRIC } from '../../shared/lib/registry.ts'
 import { dateInfo } from '../../shared/lib/view.ts'
+import { Linked } from '../../shared/ui/Linked.tsx'
 import { GovernanceExtra } from './extra/MetricExtras.tsx'
 import { IncidentSources } from './IncidentSources.tsx'
 import { ExternalLink } from '../../shared/ui/UI.tsx'
-
-const LINK = /(https?:\/\/[^\s)]+)/
-
-/** A note with its URLs clickable, for a metric that names where to look (a Snapshot space). */
-const Linked = ({ text }: { text: string }) => (
-  <>
-    {text.split(LINK).map((part, k) =>
-      LINK.test(part) ? (
-        <ExternalLink key={k} href={part}>
-          {part.replace(/^https?:\/\//, '')}
-        </ExternalLink>
-      ) : (
-        part
-      ),
-    )}
-  </>
-)
 
 /**
  * Who decides and how fast, as the protocol's governance contracts report it
@@ -38,6 +22,10 @@ export const GovernanceTab = ({
   index?: IndexBundle | null
 }) => {
   const governance = record.metrics?.[GOVERNANCE_METRIC]
+  const facts = governance?.extra?.facts
+  const hasFacts = !!(governance && facts?.length)
+  const gapNote = hasFacts ? undefined : governance?.note
+  const factsNote = hasFacts ? governance.note : undefined
   const location = useLocation()
   const incidentsRef = useRef<HTMLElement>(null)
 
@@ -71,13 +59,21 @@ export const GovernanceTab = ({
         <div className="card-h">
           <h2>Governance</h2>
           <span className="aside">
-            read on-chain · data cut{' '}
-            {dateInfo(governance?.updatedAt ?? governance?.fetchedAt).label}
+            {gapNote && governance?.url
+              ? 'curated note'
+              : `read on-chain · data cut ${dateInfo(governance?.updatedAt ?? governance?.fetchedAt).label}`}
           </span>
         </div>
         <div className="card-b">
-          {governance?.extra?.facts?.length ? (
-            <GovernanceExtra value={governance.value} facts={governance.extra.facts} />
+          {hasFacts ? (
+            <GovernanceExtra value={governance.value} facts={facts} />
+          ) : gapNote ? (
+            <>
+              <p className="muted">
+                <Linked text={gapNote} />
+              </p>
+              {governance?.url ? <ExternalLink href={governance.url}>Source</ExternalLink> : null}
+            </>
           ) : record.metrics ? (
             <p className="muted">
               No governance contracts are mapped for this version; nothing was read.
@@ -91,16 +87,22 @@ export const GovernanceTab = ({
         </div>
         <div className="card-f">
           <span>
-            {governance?.note ? (
-              <Linked text={governance.note} />
+            {factsNote ? (
+              <>
+                <Linked text={factsNote} /> Each fact names the view and the contract it was read
+                from; open the contract on Etherscan (Contract → Read) to repeat it.
+              </>
             ) : (
-              'Contracts, the views called on them and their sources are listed in systems.json in the repository. A measured quantity — never combined with what a feed says.'
+              <>
+                Contracts, the views called on them and their sources are listed in systems.json in
+                the repository.
+                {gapNote ? null : ' A measured quantity — never combined with what a feed says.'}
+              </>
             )}
-            {governance?.note
-              ? ' Each fact names the view and the contract it was read from; open the contract on Etherscan (Contract → Read) to repeat it.'
-              : ''}
           </span>
-          {governance?.url ? <ExternalLink href={governance.url}>Etherscan</ExternalLink> : null}
+          {!gapNote && governance?.url ? (
+            <ExternalLink href={governance.url}>Etherscan</ExternalLink>
+          ) : null}
         </div>
       </section>
 

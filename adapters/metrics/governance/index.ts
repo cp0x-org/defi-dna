@@ -5,6 +5,7 @@ import {
   type ExtraGovernanceBody,
   type MetricAdapter,
 } from '@defi-dna/core'
+import notesFile from './notes.json' with { type: 'json' }
 import systemsFile from './systems.json' with { type: 'json' }
 
 /**
@@ -15,6 +16,7 @@ const PUBLIC_RPC = 'https://ethereum-rpc.publicnode.com'
 /** Governance parameters move by proposal, not by the minute; a run is twice a day. */
 const TTL = 1800
 const ETHERSCAN = 'https://etherscan.io/address/'
+const notes: Record<string, { note: string; url: string } | string> = notesFile
 
 /**
  * Function selectors of every view systems.json may name: the first four
@@ -472,7 +474,12 @@ const adapter: MetricAdapter<Prepared> = {
 
   async collect({ protocol, ctx, prepared }) {
     const id = ctx.mapping[protocol.id]?.[0]
-    if (!id) return null
+    if (!id) {
+      const entry = notes[protocol.id]
+      return !protocol.id.startsWith('_') && typeof entry === 'object'
+        ? { value: null, note: entry.note, url: entry.url }
+        : null
+    }
     const reading = prepared.systems.get(id)
     if (!reading) throw new Error(`${id} was not read`)
     if (reading instanceof Error) throw reading
