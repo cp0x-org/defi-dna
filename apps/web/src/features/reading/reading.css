@@ -100,7 +100,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  align-items: start;
 }
 .directory-card {
   border: 1px solid var(--line);
@@ -349,6 +348,15 @@
 .registry-table td:first-child {
   font-weight: 700;
   white-space: nowrap;
+}
+.coverage-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.coverage-label .dot {
+  width: 12px;
+  height: 12px;
 }
 .registry-table .text-link {
   font-size: 14px;

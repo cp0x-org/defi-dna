@@ -202,7 +202,10 @@ export const MethodologyPage = () => (
             <tbody>
               <tr>
                 <td>
-                  <StatusDot tone="neu" /> <span>{COVERAGE_LABELS.covered}</span>
+                  <span className="coverage-label">
+                    <StatusDot tone="neu" />
+                    <span>{COVERAGE_LABELS.covered}</span>
+                  </span>
                 </td>
                 <td>
                   The feed published an assessment of the protocol, or of its deployment on
@@ -211,7 +214,10 @@ export const MethodologyPage = () => (
               </tr>
               <tr>
                 <td>
-                  <StatusDot tone="neu" partial /> <span>{COVERAGE_LABELS.partial}</span>
+                  <span className="coverage-label">
+                    <StatusDot tone="neu" partial />
+                    <span>{COVERAGE_LABELS.partial}</span>
+                  </span>
                 </td>
                 <td>
                   The feed rates individual vaults of the protocol, not the protocol itself:{' '}
@@ -220,7 +226,10 @@ export const MethodologyPage = () => (
               </tr>
               <tr>
                 <td>
-                  <StatusDot tone="none" /> <span>{COVERAGE_LABELS.none}</span>
+                  <span className="coverage-label">
+                    <StatusDot tone="none" />
+                    <span>{COVERAGE_LABELS.none}</span>
+                  </span>
                 </td>
                 <td>
                   The feed has published nothing we can map to the protocol. This is not a signal
@@ -229,7 +238,10 @@ export const MethodologyPage = () => (
               </tr>
               <tr>
                 <td>
-                  <StatusDot tone="error" /> <span>{COVERAGE_LABELS.error}</span>
+                  <span className="coverage-label">
+                    <StatusDot tone="error" />
+                    <span>{COVERAGE_LABELS.error}</span>
+                  </span>
                 </td>
                 <td>
                   We could not read the feed, and there is no earlier value to show. Where an
