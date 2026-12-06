@@ -20,6 +20,11 @@ describe('toneOf', () => {
     expect(read('pigi', 'B 83.64/100')).toBe('pos')
     expect(read('pigi', 'C 67.88/100')).toBe('neu')
     expect(read('pigi', 'D 50.16/100')).toBe('neg')
+    // Hindenrank: 0 is the lowest risk; only A is drawn green on its own pages.
+    expect(read('hindenrank', 'A- 8/100')).toBe('pos')
+    expect(read('hindenrank', 'B 24/100')).toBe('neu')
+    expect(read('hindenrank', 'C+ 42/100')).toBe('neu')
+    expect(read('hindenrank', 'D- 78/100')).toBe('neg')
   })
 
   it('leaves data neutral where the scale gives no reading, and never guesses', () => {

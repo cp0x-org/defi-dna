@@ -1,0 +1,215 @@
+{
+  "data": [
+    {
+      "slug": "aave-v3",
+      "name": "Aave V3",
+      "sector": "Lending",
+      "website": "https://aave.com",
+      "tvl": 13900000000,
+      "funding": 75500000,
+      "fdv": 1462991329,
+      "grade": "C",
+      "rawScore": 49,
+      "gradeBreakdown": {
+        "mechanismNovelty": 0,
+        "interactionSeverity": 14,
+        "oracleSurface": 5,
+        "documentationQuality": 1,
+        "trackRecord": 10,
+        "scaleExposure": 9,
+        "regulatoryRisk": 5,
+        "protocolVitality": 5
+      },
+      "topRisks": [
+        "Accepted stolen rsETH as e-mode collateral on April 18, 2026 after Kelp DAO's LayerZero bridge was exploited for $292M; attacker borrowed WETH against now-worthless collateral, leaving Aave V3 with $177-200M in bad debt. WETH pool hit 100% utilization, $6.2B in withdrawals, AAVE -17.7%. Recovery plan: a DeFi United coalition (Consensys, Lido, EtherFi, others) pledged $300M+ and published a technical proposal on April 28 to restore full rsETH backing without socializing losses; governance votes across Ethereum and Arbitrum deployments are pending as of April 30. Umbrella holds ~23,500 WETH (~$54M), covering ~60% of L1 Core losses; outstanding deficit contingent on vote outcome.",
+        "CAPO (Chainlink Adaptive Price Oracle) layer misfired March 10, 2026, causing $27M in wrongful liquidations across 34 accounts; snapshot-ratio/timestamp desynchronization in Aave's custom adaptive oracle layer proved a real failure mode beyond standard Chainlink feeds, with DAO reimbursing ~345 ETH from treasury.",
+        "Governance centralization risk following March 2026 departure of Aave Chan Initiative (61% of DAO governance actions) and BGD Labs; 'Aave Will Win' proposal passed at 52.58% with disputed Aave Labs insider votes, reducing independent DAO oversight at $26.5B scale."
+      ],
+      "mechanismCount": 10,
+      "interactionCount": 7,
+      "criticalCount": 1,
+      "highCount": 1,
+      "noveltySignalCount": 0,
+      "valueGrade": "B+",
+      "valueRawScore": 79,
+      "lastScanned": "2026-04-30",
+      "retailSummary": "Aave is the largest lending protocol in DeFi, where users deposit crypto to earn interest or borrow against their holdings. It manages $25B+ in deposits across 10+ blockchains with 5+ years of operation. On April 18, 2026, an attacker who had stolen $292M in rsETH from Kelp DAO deposited the stolen rsETH on Aave V3 as e-mode collateral and borrowed WETH against it. When Kelp paused rsETH in response to their hack, Aave was left with $177-200M in bad debt. The WETH pool hit 100% utilization, $6.2B fled the protocol, and AAVE dropped 17.7%. Its grade was downgraded from B- to C reflecting the first major bad debt event in Aave's history.",
+      "retailRisks": [
+        "On April 18, 2026, Aave took $177-200M in bad debt after accepting stolen rsETH as collateral for a large WETH borrow. The Umbrella backstop may not fully cover the shortfall, raising the prospect that AAVE stakers (stkAAVE holders) absorb some of the losses.",
+        "On March 10, 2026, Aave's CAPO oracle layer misfired on wstETH pricing, causing $27M in wrongful liquidations across 34 accounts. The DAO reimbursed affected users, but the incident confirmed that Aave's custom oracle adaptations introduce failure modes beyond standard Chainlink feeds.",
+        "The Aave Chan Initiative (61% of DAO governance actions) and BGD Labs (core development team) both departed in early 2026, thinning independent governance oversight at $25B+ scale. Governance changes concurrent with a major credit event is a recognized risk-multiplier pattern."
+      ],
+      "verdict": "Elevated risk — DeFi's most battle-tested lending protocol experienced its first major bad debt event on April 18, 2026 ($177-200M from stolen rsETH collateral cascade), downgraded from B- to C. Scale and battle-testing remain strong, but LRT listing governance and backstop sufficiency are now under active stress."
+    },
+    {
+      "slug": "curve-finance",
+      "name": "Curve Finance",
+      "sector": "DEX",
+      "website": "https://curve.fi",
+      "tvl": 1300000000,
+      "funding": null,
+      "fdv": 482939944,
+      "grade": "B",
+      "rawScore": 27,
+      "gradeBreakdown": {
+        "protocolVitality": 4,
+        "scaleExposure": 7,
+        "interactionSeverity": 6,
+        "trackRecord": 5,
+        "documentationQuality": 1,
+        "mechanismNovelty": 3,
+        "regulatoryRisk": 1,
+        "oracleSurface": 0
+      },
+      "topRisks": [
+        "Vyper compiler vulnerability (July 2023 exploit) eroded trust; language-level risks persist for Vyper-based contracts",
+        "crvUSD LLAMMA soft-liquidation mechanism is novel and largely untested through a severe prolonged downturn",
+        "veCRV governance concentration enables whale-driven emissions capture (Curve Wars dynamics)"
+      ],
+      "mechanismCount": 10,
+      "interactionCount": 6,
+      "criticalCount": 0,
+      "highCount": 3,
+      "noveltySignalCount": 3,
+      "valueGrade": "B",
+      "valueRawScore": 70,
+      "lastScanned": "2026-03-14",
+      "retailSummary": "The largest stablecoin exchange in DeFi, also offering its own stablecoin (crvUSD) and governing $1.8B in deposits. It pioneered the vote-locking model that spawned the Curve Wars. Its B- grade reflects a $73M hack in 2023 caused by a bug in the Vyper programming language, a risk unique to Curve.",
+      "retailRisks": [
+        "Curve is the only major protocol built entirely in Vyper. A compiler bug caused the $73M exploit in 2023. If a new Vyper bug is found, every Curve pool could be drained at once",
+        "crvUSD uses a new liquidation system (LLAMMA) that has never been tested through a prolonged crash. In a sustained downturn, your collateral could be slowly converted to crvUSD with no way to get it back",
+        "If you lock CRV for governance, it is stuck for up to four years. If the token crashes during that time, you watch your locked position lose value with no exit"
+      ],
+      "verdict": "Moderate risk — foundational DeFi protocol with $1.8B at stake, but Vyper language dependency creates a systemic risk that no other protocol shares"
+    },
+    {
+      "slug": "curve-llamalend",
+      "name": "Curve Llamalend",
+      "sector": "Lending",
+      "website": "https://www.curve.finance/lend/",
+      "tvl": 61000000,
+      "funding": null,
+      "fdv": 482939944,
+      "grade": "B-",
+      "rawScore": 34,
+      "gradeBreakdown": {
+        "regulatoryRisk": 2,
+        "oracleSurface": 4,
+        "interactionSeverity": 6,
+        "protocolVitality": 4,
+        "documentationQuality": 2,
+        "mechanismNovelty": 6,
+        "trackRecord": 5,
+        "scaleExposure": 5
+      },
+      "topRisks": [
+        "LLAMMA soft-liquidation mechanism is novel and has limited stress-testing through severe, prolonged multi-week price declines",
+        "Permissionless market creation means anyone can deploy lending markets with arbitrary collateral — the March 2026 sDOLA donation attack (40K loss) confirmed this vector through oracle manipulation of a user-created market",
+        "Vyper smart contract language dependency inherits systemic risk from Curve's broader codebase (2023 compiler exploit precedent)"
+      ],
+      "mechanismCount": 7,
+      "interactionCount": 5,
+      "criticalCount": 0,
+      "highCount": 2,
+      "noveltySignalCount": 2,
+      "valueGrade": "B",
+      "valueRawScore": 68,
+      "lastScanned": "2026-03-03",
+      "retailSummary": "Curve Llamalend is Curve Finance's lending platform that lets you borrow the crvUSD stablecoin against crypto collateral. Its unique feature is soft-liquidation: instead of a sudden liquidation if your collateral drops in value, the system gradually converts your collateral to crvUSD and back as prices move. With $77M TVL across multiple isolated markets, it offers a gentler lending experience — but the soft-liquidation mechanism is relatively new and unproven in extreme market crashes.",
+      "retailRisks": [
+        "Soft-liquidation sounds gentler than regular liquidation, but in a sustained price crash your collateral gets slowly converted with extra costs from repeated conversions. You could end up worse off than a single quick liquidation",
+        "Anyone can create a new lending market with any collateral token. Some markets may have thin liquidity or unreliable price feeds, meaning your deposited crvUSD could suffer losses from bad debt",
+        "All Llamalend contracts are written in Vyper, the same language that caused Curve's $73M exploit in 2023. A new Vyper bug could affect every lending market at once"
+      ],
+      "verdict": "Moderate risk — innovative soft-liquidation approach to DeFi lending with strong Curve ecosystem backing, but the novel LLAMMA mechanism lacks battle-testing through extreme market conditions"
+    },
+    {
+      "slug": "lido",
+      "name": "Lido",
+      "sector": "Liquid Staking",
+      "website": "https://lido.fi",
+      "tvl": 17800000000,
+      "funding": 72000000,
+      "fdv": 323064822,
+      "grade": "B",
+      "rawScore": 24,
+      "gradeBreakdown": {
+        "mechanismNovelty": 1,
+        "interactionSeverity": 3,
+        "oracleSurface": 2,
+        "documentationQuality": 1,
+        "trackRecord": 3,
+        "scaleExposure": 9,
+        "regulatoryRisk": 2,
+        "protocolVitality": 3
+      },
+      "topRisks": [
+        "~23% of all staked ETH controlled by one protocol creates Ethereum-level systemic centralization risk; market share has declined from a 2023 peak of ~32%, reducing proximity to the 33% consensus interference threshold",
+        "Operator set has grown to 683+ active operators via permissionless Community Staking Module, but top operators still concentrate a large share of stake; dual governance (July 2025) partially mitigates governance capture risk",
+        "stETH depeg risk during volatile markets can cascade through DeFi protocols that accept stETH as collateral; Lido Earn expansion (EarnETH, EarnUSD) introduces layered third-party bridge and smart contract risks beyond core staking"
+      ],
+      "mechanismCount": 9,
+      "interactionCount": 5,
+      "criticalCount": 0,
+      "highCount": 2,
+      "noveltySignalCount": 2,
+      "valueGrade": "B",
+      "valueRawScore": 72,
+      "lastScanned": "2026-06-11",
+      "retailSummary": "The largest liquid staking protocol in crypto, letting you stake ETH and receive stETH that earns rewards while staying liquid for use across DeFi. It manages ~$15B with ~23% of all staked ETH (down from a 32% peak) across 683+ operators. Dual governance (launched July 2025) gives stETH holders veto power over protocol changes. Its B grade reflects exceptional battle-testing and documentation, offset by the systemic risk of one protocol controlling so much of Ethereum's security.",
+      "retailRisks": [
+        "With ~23% of all staked ETH (down from a 32% peak), Lido remains the largest single staker but is now further from the 33% threshold where consensus interference becomes possible",
+        "683+ operators run validators across curated and permissionless modules. If several fail at once, stETH could trade at a discount like it did in June 2022. A Chorus One oracle key compromise in May 2025 showed real-world attack vector viability.",
+        "stETH is used as collateral everywhere in DeFi. A depeg would trigger cascading liquidations across Aave, Maker, and dozens of other protocols. Lido Earn products (EarnETH, EarnUSD) add further layered counterparty risk."
+      ],
+      "verdict": "Lower risk — DeFi's most battle-tested staking protocol, but its sheer size makes it a systemic risk to Ethereum itself"
+    },
+    {
+      "slug": "euler",
+      "name": "Euler Finance",
+      "sector": "Lending",
+      "website": "https://www.euler.finance",
+      "tvl": 333000000,
+      "funding": 40800000,
+      "fdv": 39847862,
+      "grade": "C",
+      "rawScore": 45,
+      "gradeBreakdown": {
+        "mechanismNovelty": 3,
+        "interactionSeverity": 8,
+        "oracleSurface": 3,
+        "documentationQuality": 2,
+        "trackRecord": 12,
+        "scaleExposure": 5,
+        "regulatoryRisk": 3,
+        "protocolVitality": 9
+      },
+      "topRisks": [
+        "History of $197M flash loan exploit in March 2023 (funds recovered) demonstrates protocol-level vulnerability precedent",
+        "Modular Euler Vault Kit allows permissionless vault creation, expanding smart contract attack surface",
+        "Ethereum Vault Connector linking arbitrary ERC-4626 vaults introduces cross-vault contagion vectors"
+      ],
+      "mechanismCount": 7,
+      "interactionCount": 5,
+      "criticalCount": 0,
+      "highCount": 3,
+      "noveltySignalCount": 3,
+      "valueGrade": "C+",
+      "valueRawScore": 52,
+      "lastScanned": "2026-04-26",
+      "retailSummary": "A lending protocol rebuilt from scratch after losing $197M in a 2023 hack (funds were later recovered). It holds $300M in deposits with a modular vault system that lets developers create custom lending markets. Its C+ grade reflects strong security spending against a proven track record of vulnerability.",
+      "retailRisks": [
+        "This protocol was hacked for $197M in March 2023. The money was returned, but the incident proved the team's code can have critical flaws",
+        "Anyone can create a new lending vault and connect it to others. A single malicious or poorly built vault can drain money from legitimate ones it links to",
+        "Connected vaults can trigger chain-reaction liquidations. A crash in one vault forces selling that crashes the next, and so on down the line"
+      ],
+      "verdict": "Moderate risk — recovering from a $197M exploit with a redesigned system that introduces different risks"
+    }
+  ],
+  "meta": {
+    "total": 838,
+    "count": 5,
+    "offset": 0,
+    "tier": "anon"
+  }
+}

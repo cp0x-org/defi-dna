@@ -1,0 +1,21 @@
+{
+  "id": "hindenrank",
+  "name": "Hindenrank",
+  "topic": "Risk grade",
+  "focus": "Economic design risk grade A–F per protocol, derived from a 0–100 score where 0 is the lowest risk and 100 the highest, built from mechanism novelty, interaction severity, oracle surface, documentation, track record and scale exposure; re-scanned on a rolling schedule and after major events.",
+  "assesses": "protocol",
+  "homepage": "https://hindenrank.com",
+  "methodologyUrl": "https://hindenrank.com/methodology",
+  "enabled": true,
+  "status": {
+    "rule": "Hindenrank grades “on a scale from A (lowest risk) to F (highest risk)” and describes each band: A “Battle-tested, low novelty, strong docs, clean track record”, B “Some novel mechanisms, moderate interaction risk”, C “Multiple novel mechanisms, notable interaction risks”, D “Extreme novelty, critical interactions, unproven at scale”, F “Multiple critical risks, confirmed vulnerabilities, or systemic concerns”; its pages draw A green, B blue, C yellow, D orange and F red. A reads as positive, B and C as neutral, D and F as negative.",
+    "match": "^\\s*([A-F])[+-]?\\s",
+    "values": {
+      "a": "positive",
+      "b": "neutral",
+      "c": "neutral",
+      "d": "negative",
+      "f": "negative"
+    }
+  }
+}
