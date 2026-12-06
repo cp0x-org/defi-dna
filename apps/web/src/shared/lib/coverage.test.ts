@@ -18,7 +18,7 @@ describe('coverage', () => {
     expect(COVERAGE_LABELS).toEqual({
       covered: 'Covered',
       partial: 'Partial',
-      none: 'Not yet covered',
+      none: 'No data',
       error: 'Collection error',
     })
     // The grey dot and the coverage label say the same thing.

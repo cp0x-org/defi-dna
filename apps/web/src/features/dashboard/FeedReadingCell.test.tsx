@@ -41,10 +41,10 @@ describe('FeedReadingCell coverage', () => {
     expect(html).not.toContain('Partial')
   })
 
-  it('says not yet covered where the feed has nothing, whatever it assesses', () => {
+  it('says no data where the feed has nothing, whatever it assesses', () => {
     for (const feed of [vaults, protocol]) {
       const html = render(feed, 'none')
-      expect(html).toContain(`aria-label="${feed.name}: Not yet covered"`)
+      expect(html).toContain(`aria-label="${feed.name}: No data"`)
       expect(html).not.toContain('partial')
     }
   })

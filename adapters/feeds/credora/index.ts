@@ -31,7 +31,7 @@ const MAX_VAULTS = 100
 export interface Rating {
   id: string | null
   address: string | null
-  name: string
+  name: string | null
   chainId: number
   protocol: string
   /** "indicative" or "commissioned", in Credora's own terms. */
@@ -72,6 +72,10 @@ export const publishedOn = (vault: Rating): string | null => {
   return month >= 1 && month <= 12 && day >= 1 && day <= 31 ? date : null
 }
 
+/** Credora's own name for a vault; one listed without a name goes by its address or its id, null without all three. */
+const ownName = (vault: Rating): string | null =>
+  vault.name?.trim() ? vault.name : vault.address || vault.id || null
+
 /** `A- · PSL 0.00428` — the rating and the probability behind it, exactly as published. */
 const verdict = (vault: Rating): string =>
   vault.Metrics.psl == null
@@ -93,7 +97,7 @@ const countBy = (vaults: Rating[], key: (vault: Rating) => string): [string, num
 }
 
 /** The vaults as Credora lists them, each linked to its own page there. */
-const vaultTable = (vaults: Rating[]): FeedBlock => ({
+const vaultTable = (vaults: Rating[], nameOf: (vault: Rating) => string): FeedBlock => ({
   type: 'table',
   title: `Vaults (${vaults.length})`,
   columns: [
@@ -106,12 +110,12 @@ const vaultTable = (vaults: Rating[]): FeedBlock => ({
     { key: 'published', label: 'Published' },
   ],
   rows: vaults.map((vault) => ({
-    name: vault.name,
+    name: nameOf(vault),
     // The page is keyed by the address: the API's `id` of a Vault V2 (`1-0x…`) finds nothing.
     // Without one, the list page; the fragment keeps each row's link distinct.
     url: vault.address
       ? `${VAULTS}/${vault.address}`
-      : `${VAULTS}#${encodeURIComponent(vault.name)}`,
+      : `${VAULTS}#${encodeURIComponent(nameOf(vault))}`,
     product: vault.product,
     curator: curatorOf(vault),
     rating: vault.Metrics.rating,
@@ -195,10 +199,17 @@ const adapter: FeedAdapter<VaultsByProtocol> = {
     if (mapped.length === 0) return null
 
     const filed = mapped.map((id) => `"${id}"`).join(', ')
+    const nameOf = (vault: Rating): string => {
+      const name = ownName(vault)
+      if (name === null) {
+        throw new Error(`Credora lists a vault with no name, address or id under ${filed}.`)
+      }
+      return name
+    }
     // By name: an order by rating would read as a ranking of ours.
     const vaults = mapped
       .flatMap((id) => prepared.get(id) ?? [])
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
     if (vaults.length === 0) {
       return {
         url: VAULTS,
@@ -209,7 +220,7 @@ const adapter: FeedAdapter<VaultsByProtocol> = {
     }
 
     const details: Detail[] = vaults.slice(0, TOP_VAULTS).map((vault) => ({
-      name: vault.name,
+      name: nameOf(vault),
       value: verdict(vault),
       description: [
         curatorOf(vault) ? `Curated by ${curatorOf(vault)}` : null,
@@ -258,7 +269,7 @@ const adapter: FeedAdapter<VaultsByProtocol> = {
             },
           ],
         },
-        vaultTable(vaults.slice(0, MAX_VAULTS)),
+        vaultTable(vaults.slice(0, MAX_VAULTS), nameOf),
       ],
     }
   },

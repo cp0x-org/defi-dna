@@ -114,8 +114,8 @@ export const FeedSource = ({
               </span>
             ) : (
               <span>
-                <b>Not yet covered is not a signal.</b> It means this feed has not covered{' '}
-                {protocol.name} under anything we map — not that it looked and found nothing.
+                <b>No data is not a signal.</b> It means this feed has not covered {protocol.name}{' '}
+                under anything we map — not that it looked and found nothing.
               </span>
             )}
           </div>

@@ -23,13 +23,6 @@
   font-size: 16px;
   margin-top: 7px;
 }
-.methodology-list {
-  max-width: 75ch;
-  padding-inline-start: 1.5em;
-}
-.methodology-list li + li {
-  margin-top: 8px;
-}
 .section-aside {
   display: inline-flex;
   align-items: center;
@@ -272,7 +265,7 @@
   .section-aside {
     font-size: 12px;
   }
-  .matrix-scroll:not(.methodology-scroll) {
+  .matrix-scroll {
     display: none;
   }
   .reading-strip {
@@ -348,15 +341,6 @@
 .registry-table td:first-child {
   font-weight: 700;
   white-space: nowrap;
-}
-.coverage-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.coverage-label .dot {
-  width: 12px;
-  height: 12px;
 }
 .registry-table .text-link {
   font-size: 14px;

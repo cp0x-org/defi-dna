@@ -150,7 +150,7 @@ export const filterChips = (query: MatrixQuery): { label: string; without: Matri
       without: { ...query, has: drop(query.has, id) },
     })),
     ...query.missing.map((id) => ({
-      label: `Not yet covered by ${feedName(id)}`,
+      label: `No data from ${feedName(id)}`,
       without: { ...query, missing: drop(query.missing, id) },
     })),
     ...(query.incidents
