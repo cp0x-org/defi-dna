@@ -139,8 +139,10 @@ Risk feeds currently include [DeFiScan](https://www.defiscan.info),
 [Philidor](https://analytics.philidor.io),
 [pigi.finance](https://pigi.finance),
 [DeFi Scoring](https://defiscoring.com),
-[DeFiPunk'd](https://defipunkd.com) (five risk dimensions per deployment) and
-[Credora](https://www.credora.network) (vault ratings). Independent
+[DeFiPunk'd](https://defipunkd.com) (five risk dimensions per deployment),
+[Credora](https://www.credora.network) (vault ratings) and
+[ETHBEAT](https://ethbeat.org/defi/liquid-staking) (the six cells of its
+liquid staking risk comparison, each with ETHBEAT's own sentiment). Independent
 measurements come from DefiLlama's Ethereum TVL and incident history, and from
 Ethereum mainnet itself: the governance metric reads timelock delays, multisig
 thresholds and voting parameters over JSON-RPC (`ETH_RPC_URL`; a public
