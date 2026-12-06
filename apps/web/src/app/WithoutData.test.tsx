@@ -102,7 +102,7 @@ describe('the dashboard with the dataset', () => {
     const partial = first?.assesses === 'vault' ? 'Partial · ' : ''
     expect(first && html).toContain(`aria-label="${first?.name}: ${partial}Data available"`)
     for (const feed of feeds.slice(1)) {
-      expect(html).toContain(`aria-label="${feed.name}: Not yet covered"`)
+      expect(html).toContain(`aria-label="${feed.name}: No data"`)
     }
     expect(html).not.toContain('Loading the latest collected data')
   })

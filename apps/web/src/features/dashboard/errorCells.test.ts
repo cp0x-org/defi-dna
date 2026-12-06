@@ -21,7 +21,7 @@ const row = (id: string) => {
 }
 
 describe('a feed we failed to read', () => {
-  it('is a collection error on the dashboard, never "not yet covered"', () => {
+  it('is a collection error on the dashboard, never "no data"', () => {
     expect(row('aave-v3').tones['defiscan']).toBe('error')
     expect(row('curve').tones['defiscan']).toBe('none')
     const failed = index.rows[0]
@@ -35,7 +35,7 @@ describe('a feed we failed to read', () => {
     expect(toneFromIndex({ feeds: { defiscan: false } }, 'defiscan')).toBe('none')
   })
 
-  it('is left out of the "not yet covered" filter', () => {
+  it('is left out of the "no data" filter', () => {
     const query = { ...EMPTY_QUERY, missing: ['defiscan'] }
     expect(rowMatches(row('aave-v3'), query)).toBe(false)
     expect(rowMatches(row('curve'), query)).toBe(true)

@@ -37,6 +37,6 @@ describe('FeedSource coverage', () => {
   it('does not call a gap partial', () => {
     const html = render(make('vault'), { status: 'none', since: ok.since })
     expect(html).not.toContain('>Partial<')
-    expect(html).toContain('Not yet covered is not a signal')
+    expect(html).toContain('No data is not a signal')
   })
 })

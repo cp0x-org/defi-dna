@@ -23,11 +23,11 @@ export const TONE_LABELS: Record<Tone, string> = {
   neu: 'Neutral',
   inf: 'Data available',
   neg: 'Negative',
-  none: 'Not yet covered',
+  none: 'No data',
   error: 'Collection error',
 }
 
-/** Coverage of one feed for one protocol: covered, partial or not yet covered. 'partial': the feed rates individual vaults of the protocol, not the protocol itself; it says nothing about the quality of the reading. */
+/** Coverage of one feed for one protocol: covered, partial or no data. 'partial': the feed rates individual vaults of the protocol, not the protocol itself; it says nothing about the quality of the reading. */
 export type Coverage = 'covered' | 'partial' | 'none' | 'error'
 
 export const COVERAGE_LABELS: Record<Coverage, string> = {

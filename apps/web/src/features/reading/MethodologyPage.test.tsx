@@ -33,9 +33,12 @@ describe('methodology page', () => {
   })
 
   it('defines the four coverage labels and names the vault-level feeds from the registry', () => {
-    for (const label of ['Covered', 'Partial', 'Not yet covered', 'Collection error']) {
+    for (const label of ['Covered', 'Partial', 'No data', 'Collection error']) {
       expect(html).toContain(`>${label}<`)
     }
+    expect(html).toContain(
+      'a feed with nothing for a protocol is shown as “No data”, never as a guess',
+    )
     const vaultFeeds = feeds.filter((feed) => feed.enabled && feed.assesses === 'vault')
     expect(vaultFeeds.length).toBeGreaterThan(0)
     for (const feed of vaultFeeds) expect(html).toContain(feed.name)

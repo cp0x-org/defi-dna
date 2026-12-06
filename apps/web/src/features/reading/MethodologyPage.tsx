@@ -168,8 +168,8 @@ export const MethodologyPage = () => (
           scale gives no reading the value stays neutral.
         </li>
         <li>
-          It does not fill gaps: a feed with nothing for a protocol is shown as not yet covered,
-          never as a guess.
+          It does not fill gaps: a feed with nothing for a protocol is shown as “No data”, never as
+          a guess.
         </li>
       </ul>
       <p>

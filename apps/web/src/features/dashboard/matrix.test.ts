@@ -270,6 +270,11 @@ describe('filterChips', () => {
     ])
     expect(chips[1]?.without).toEqual(query({ categories: ['dex'] }))
   })
+
+  it('names a missing-feed filter as no data from that feed', () => {
+    const chips = filterChips(query({ missing: ['pigi'] }))
+    expect(chips.map((chip) => chip.label)).toEqual(['No data from pigi.finance'])
+  })
 })
 
 describe('matrixGroups', () => {
