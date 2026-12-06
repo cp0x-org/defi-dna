@@ -56,7 +56,11 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
               </div>
               <div>
                 <dt>How values are shown</dt>
-                <dd>Verbatim, with the feed’s own date and a link</dd>
+                <dd>
+                  {feed.assesses === 'vault'
+                    ? 'Our count of the vaults it rates; up to 100 of their ratings verbatim, with the feed’s own date and a link, and the rest at the source'
+                    : 'Verbatim, with the feed’s own date and a link'}
+                </dd>
               </div>
               <div>
                 <dt>Last read without errors</dt>
@@ -154,7 +158,9 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
     <section id="contribute" className="contribute-panel" tabIndex={-1}>
       <div>
         <span className="eyebrow">OPEN DATA, SHARED RESPONSIBILITY</span>
-        <h2>Corrections are pull requests.</h2>
+        <h2 id="corrections" tabIndex={-1}>
+          Corrections are pull requests.
+        </h2>
         <p>
           Everything on this site comes from plain JSON in a public AGPL-3.0 repository, and every
           refresh is committed — so the history of a value survives a feed editing its own page. A
