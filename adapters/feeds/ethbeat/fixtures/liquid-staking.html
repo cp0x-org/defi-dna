@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Liquid staking - ETHBEAT</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="application/json" id="ssr-data">
+      {
+        "page": "LiquidStakingPage",
+        "props": {
+          "entries": [
+            {
+              "id": "lido",
+              "slug": "lido",
+              "name": "Lido",
+              "icon": "/static/icons/lido.1525fad6.png",
+              "href": "/defi/projects/lido",
+              "description": "Lido is Ethereum’s largest liquid staking protocol. Users deposit ETH and receive stETH, a rebasing token whose supply tracks the protocol’s total pooled ETH staked across 5 node-operator modules. Because staked ETH lives on the beacon chain, the core trust surface is the execution-layer↔consensus-layer boundary, bridged by a 5-of-9 oracle committee (bounded by on-chain sanity checks) and by trustless EIP-4788 beacon-root proofs. Withdrawal credentials are set by the protocol, so node operators cannot take user principal. Every protocol-critical change is controlled by the Lido DAO through Dual Governance, which gives stETH holders a veto and a rage-quit exit against DAO proposals over a 3-day-plus timelock.",
+              "isUnderReview": false,
+              "isTracked": true,
+              "hasTrackedExit": true,
+              "tokens": [
+                { "symbol": "stETH", "href": "/tokens/Wvx33s/steth" },
+                { "symbol": "wstETH", "href": "/tokens/ObxzPG/lido/wsteth" }
+              ],
+              "risks": {
+                "minting": {
+                  "value": "Permissionless",
+                  "secondLine": "gated by DSM 4/6",
+                  "sentiment": "good",
+                  "description": "Anyone can stake ETH for stETH, up to 150,000 ETH; deposits use up that limit and it refills over 21 hours 20 minutes. Sending deposited ETH to new validators needs 4 of 6 guardian signatures, and any one guardian can pause that."
+                },
+                "operators": {
+                  "value": "Hybrid",
+                  "secondLine": "no bond; CSM bonded",
+                  "sentiment": "neutral",
+                  "description": "Most stake is run by curated operators who post no bond, so their slashing losses are shared by all holders. 646 permissionless operators in the Community Staking Module, capped at 9% of stake, post a bond that covers their penalties."
+                },
+                "backing": {
+                  "value": "Protocol vault",
+                  "secondLine": "creds: protocol",
+                  "sentiment": "good",
+                  "description": "Validators withdraw to a Lido contract set by the protocol, not by operators. Vaults can also mint stETH against their own collateral, capped at 30% of supply (0.05% today)."
+                },
+                "oracle": {
+                  "value": "5 of 9",
+                  "secondLine": "daily · ≤0.075%",
+                  "sentiment": "warning",
+                  "description": "A 5-of-9 oracle committee reports balances daily, and each report can raise the rate by at most 0.075%. If the committee stops, the rate and withdrawals freeze."
+                },
+                "exit": {
+                  "value": "Oracle-gated",
+                  "secondLine": "daily batches · pausable",
+                  "sentiment": "warning",
+                  "description": "Each oracle report finalizes a batch of eligible withdrawal requests, at the lower of the request and report rate. When the buffer cannot cover the queue, requests wait for validators to exit, which can take days, and during mass slashing the oracle's bunker mode holds finalization until losses are known. A 3/6 committee can pause the queue for 21 days, and another can extend that indefinitely."
+                },
+                "upgrades": {
+                  "value": "Lido DAO",
+                  "secondLine": "4d min · stETH veto",
+                  "sentiment": "neutral",
+                  "description": "Code changes go through Dual Governance and take at least 4 days. Holders locking 1% of stETH delay a change; at 10% they can exit before it applies. Until 2027-06-20, emergency committees can freeze execution."
+                }
+              },
+              "totalValueLockedUsd": 13961866240,
+              "totalValueLockedEth": 9661990,
+              "stakedEthShare": { "value": 0.2173814557029042, "timestamp": 1796428800 },
+              "yield": {
+                "value": 0.025378325092068756,
+                "timestamp": 1796515200,
+                "estimated": false
+              },
+              "costOfExit": {
+                "value": 3.5263961340056795,
+                "timestamp": 1796428800,
+                "estimated": true
+              }
+            },
+            {
+              "id": "rocketpool",
+              "slug": "rocketpool",
+              "name": "Rocket Pool",
+              "icon": "/static/icons/rocketpool.9e7abb11.png",
+              "href": "/defi/projects/rocketpool",
+              "description": "Rocket Pool is an Ethereum liquid staking protocol. Users deposit ETH and receive rETH, a token whose value tracks the protocol's pooled ETH and staking rewards. Validators are run by registered node operators who combine their own ETH bond with ETH supplied by the pool. Withdrawal credentials point to protocol contracts, so operators cannot take user principal. The core trust surface is a 5-of-8 oracle set that reports the balances used to price rETH, with each report limited to a 2% price move and one report every 1 day. The same oracle set can upgrade protocol contracts after a delay of 7 days, subject to a veto by a 2 of 3 (67%) security council Safe. On-chain redemptions cannot be paused, but depend on available protocol liquidity.",
+              "isUnderReview": false,
+              "isTracked": true,
+              "hasTrackedExit": true,
+              "tokens": [{ "symbol": "rETH", "href": "/tokens/Y01HLg/reth" }],
+              "risks": {
+                "minting": {
+                  "value": "Permissionless",
+                  "secondLine": "ungated FIFO queue",
+                  "sentiment": "good",
+                  "description": "Anyone can deposit ETH (minimum 0.01 ETH, 0.05% fee) for rETH. Deposits go to queued validators in order. The 2 of 3 (67%) security council or RPL governance can switch deposits off."
+                },
+                "operators": {
+                  "value": "Permissionless",
+                  "secondLine": "ETH bond",
+                  "sentiment": "good",
+                  "description": "Anyone can register as an operator (currently enabled). Operators bond part of each validator's ETH, which absorbs losses before holders. The protocol cannot force an operator to exit."
+                },
+                "backing": {
+                  "value": "Minipools",
+                  "secondLine": "creds: minipool",
+                  "sentiment": "good",
+                  "description": "Each validator withdraws to its own Rocket Pool contract, fixed when it is funded. Returned ETH is split onchain between the operator and the pool, and the vault and token contracts cannot be upgraded."
+                },
+                "oracle": {
+                  "value": "5 of 8",
+                  "secondLine": "daily · ≤2%",
+                  "sentiment": "warning",
+                  "description": "5 of 8 oracle DAO members report the rate daily, moving it at most 2% per report. If they stop, the last rate stays in force. The security council can switch reporting off."
+                },
+                "exit": {
+                  "value": "Burn from buffer",
+                  "secondLine": "instant · no pause",
+                  "sentiment": "good",
+                  "warning": {
+                    "value": "Pays only from the liquid buffer and reverts when it is empty; there is no forced validator exit.",
+                    "sentiment": "warning"
+                  },
+                  "description": "Anyone can burn rETH for ETH instantly, with no queue or pause. ETH comes only from a liquid buffer (target 1% of backing); when it is empty, the burn fails."
+                },
+                "upgrades": {
+                  "value": "Oracle DAO (5/8)",
+                  "secondLine": "14d · council veto",
+                  "sentiment": "warning",
+                  "description": "Only the oracle DAO (5-of-8 majority) can change the code: 7 days before voting, then 7 days in which the 2 of 3 (67%) security council can veto. The vault and token contracts cannot be upgraded."
+                }
+              },
+              "totalValueLockedUsd": 502698560,
+              "totalValueLockedEth": 353763.26868893794,
+              "stakedEthShare": { "value": 0.007959185873905785, "timestamp": 1796428800 },
+              "yield": {
+                "value": 0.018917435998534644,
+                "timestamp": 1796515200,
+                "estimated": false
+              },
+              "costOfExit": {
+                "value": 1647.0384568811219,
+                "timestamp": 1796428800,
+                "estimated": false
+              }
+            },
+            {
+              "id": "stader",
+              "slug": "stader",
+              "name": "Stader",
+              "icon": "/static/icons/stader.68172187.png",
+              "isUnderReview": false,
+              "isTracked": true,
+              "hasTrackedExit": true,
+              "tokens": [],
+              "totalValueLockedUsd": 67181416,
+              "totalValueLockedEth": 46392.422424706056,
+              "stakedEthShare": { "value": 0.0010437655514305706, "timestamp": 1796428800 },
+              "yield": {
+                "value": 0.02105368065712006,
+                "timestamp": 1796515200,
+                "estimated": false
+              },
+              "costOfExit": {
+                "value": 19.36010307967186,
+                "timestamp": 1796428800,
+                "estimated": false
+              }
+            }
+          ]
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -62,6 +62,15 @@ describe('detailToneOf', () => {
     expect(detailToneOf(punkd, 'tentative red')).toBe('neg')
   })
 
+  it('reads the sentiment ETHBEAT publishes with each liquid staking cell', () => {
+    const ethbeat = feed('ethbeat')
+    expect(detailToneOf(ethbeat, 'Permissionless · gated by DSM 4/6 · good')).toBe('pos')
+    expect(detailToneOf(ethbeat, 'Hybrid · no bond; CSM bonded · neutral')).toBe('neu')
+    expect(detailToneOf(ethbeat, '5 of 9 · daily · ≤0.075% · warning')).toBe('neg')
+    // The headline carries the six values and no sentiment: it stays uncoloured.
+    expect(toneOf(ethbeat, ok('Minting: Permissionless · Oracle: 5 of 9'))).toBe('inf')
+  })
+
   it('leaves an ungraded slice and a feed without a rule uncoloured', () => {
     expect(detailToneOf(feed('defipunkd'), 'unknown')).toBeNull()
     expect(detailToneOf(feed('defipunkd'), 'tentative unknown (2/3 models submitted)')).toBeNull()

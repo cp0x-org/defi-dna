@@ -1,0 +1,5 @@
+{
+  "_comment": "Our protocol id -> ETHBEAT project slug on its liquid staking page (`entries[].slug`). Only protocols ETHBEAT lists there: of our rows that is Lido and Rocket Pool. The other reviewed protocols (ether.fi, StakeWise, cbETH, wBETH) are not in our registry.",
+  "lido": "lido",
+  "rocketpool": "rocketpool"
+}

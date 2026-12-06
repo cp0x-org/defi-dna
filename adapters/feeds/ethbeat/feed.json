@@ -1,0 +1,19 @@
+{
+  "id": "ethbeat",
+  "name": "ETHBEAT",
+  "topic": "Liquid staking risks",
+  "focus": "Liquid staking risk comparison: six cells per protocol — minting, node operators, backing, oracle, exit and upgrades — each a short reading of who can do what, with ETHBEAT’s own sentiment (good, neutral or warning) for the cell.",
+  "assesses": "protocol",
+  "homepage": "https://ethbeat.org/defi/liquid-staking",
+  "methodologyUrl": "https://ethbeat.org/defi/liquid-staking",
+  "enabled": true,
+  "detailStatus": {
+    "rule": "ETHBEAT publishes a sentiment with every cell of its liquid staking risk comparison — good, neutral or warning — and colours the cell by it. The sentiment is the last word of each cell here; good reads as positive, neutral as neutral, warning as negative.",
+    "match": "·\\s*(good|neutral|warning)\\s*$",
+    "values": {
+      "good": "positive",
+      "neutral": "neutral",
+      "warning": "negative"
+    }
+  }
+}
