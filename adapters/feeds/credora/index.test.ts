@@ -175,3 +175,60 @@ describe('credora adapter', () => {
     expect(publishedOn(dated(null))).toBeNull()
   })
 })
+
+describe('credora adapter, a vault listed without a name', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  const collectWith = async (
+    change: (item: (typeof ratings.data.ratings.items)[number]) => unknown,
+  ) => {
+    vi.stubEnv('CREDORA_API_KEY', 'test-key')
+    const items = ratings.data.ratings.items.map(change)
+    const answer = { data: { ratings: { ...ratings.data.ratings, items } } }
+    const ctx = fakeContext({ [QUERY]: answer }, { mapping })
+    const prepared = await adapter.prepare!(ctx)
+    return adapter.collect({ protocol: row('morpho-vaults'), ctx, prepared })
+  }
+
+  it('names it by its address, or by Credora’s id without one, so the cell still passes the schema', async () => {
+    const morpho = await collectWith((item) =>
+      item.name === 'Yearn USDC'
+        ? { ...item, name: '' }
+        : item.name === 'KPK EURC Yield'
+          ? { ...item, name: '  ', address: null }
+          : item,
+    )
+    const yearn = '0x68Aea7b82Df6CcdF76235D46445Ed83f85F845A3'
+    const kpk = '1-0xa877D5bb0274dcCbA8556154A30E1Ca4021a275f'
+
+    const names = morpho?.details?.map((detail) => detail.name) ?? []
+    expect(names).toEqual(expect.arrayContaining([yearn, kpk]))
+    expect(names.some((name) => name.startsWith('Unnamed vault'))).toBe(false)
+    const rows = tableOf(morpho).rows
+    expect(rows.find((entry) => entry.name === yearn)?.url).toBe(`${VAULTS}/${yearn}`)
+    expect(rows.find((entry) => entry.name === kpk)?.url).toBe(
+      `${VAULTS}#${encodeURIComponent(kpk)}`,
+    )
+    expect(validateFeedData({ ...morpho, status: 'ok', since: '2026-12-06' })).toBeNull()
+  })
+
+  it('fails the read when a vault has no name, address or id, so the previous value is kept', async () => {
+    await expect(
+      collectWith((item) =>
+        item.name === 'Gauntlet USDC Prime' ? { ...item, name: '', address: null, id: null } : item,
+      ),
+    ).rejects.toThrow(/no name, address or id/)
+  })
+
+  it('treats a null name as no name, without failing the read', async () => {
+    const morpho = await collectWith((item) =>
+      item.name === 'Yearn USDC' ? { ...item, name: null } : item,
+    )
+    const yearn = '0x68Aea7b82Df6CcdF76235D46445Ed83f85F845A3'
+    expect(morpho?.details?.map((detail) => detail.name)).toContain(yearn)
+    expect(tableOf(morpho).rows.find((entry) => entry.name === yearn)?.url).toBe(
+      `${VAULTS}/${yearn}`,
+    )
+    expect(validateFeedData({ ...morpho, status: 'ok', since: '2026-12-06' })).toBeNull()
+  })
+})
