@@ -17,9 +17,9 @@ const html = renderToStaticMarkup(
 )
 
 describe('dashboard legend', () => {
-  it('names the grey dot as not yet covered', () => {
-    expect(html).toContain('Not yet covered')
-    expect(html).toContain('“Not yet covered” means the feed has not covered the version')
+  it('names the grey dot as no data', () => {
+    expect(html).toContain('No data')
+    expect(html).toContain('“No data” means the feed has not covered the version')
   })
 
   it('shows the dot of a collection error, now that the dashboard can tell it from a gap', () => {

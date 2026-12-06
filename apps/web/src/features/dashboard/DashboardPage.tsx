@@ -420,9 +420,9 @@ export const DashboardPage = ({
             </span>
             <span className="lg-note">
               — each feed’s own characterization on <b>its own published scale</b>. Data whose scale
-              gives no reading is neutral; “Not yet covered” means the feed has not covered the
-              version; a half dot marks partial coverage: the feed rates individual vaults of the
-              version, not the version itself.
+              gives no reading is neutral; “No data” means the feed has not covered the version; a
+              half dot marks partial coverage: the feed rates individual vaults of the version, not
+              the version itself.
             </span>
           </div>
         </div>
