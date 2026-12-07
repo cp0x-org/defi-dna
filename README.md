@@ -3,10 +3,17 @@
 Live at [defidna.io](https://defidna.io/).
 
 **defidna** is an open-source, neutral aggregator of DeFi risk intelligence for
-Ethereum mainnet protocols. It shows what each risk feed publishes, with the
-source and date, side by side. The dashboard shows coverage; it does not compute
-its own score, rating or ranking. See the [project charter](CHARTER.md) for the
-rules behind this approach.
+Ethereum mainnet protocols. It aggregates published assessments from
+[Credora](https://www.credora.network), [DeFiScan](https://www.defiscan.info),
+[DeFiPunk’d](https://defipunkd.com), [DeFi Scoring](https://defiscoring.com),
+[ETHBEAT](https://ethbeat.org/defi/liquid-staking),
+[Philidor Analytics](https://analytics.philidor.io) and
+[pigi.finance](https://pigi.finance) verbatim side by side, with each source
+link and assessment date. The dashboard shows coverage across 26 Ethereum
+mainnet protocol versions (including Aave, Morpho, Lido, Compound, Uniswap,
+Curve, Balancer, Euler, Spark, Pendle, Fluid, Liquity, Gearbox, Rocket Pool and
+Yearn); it does not compute its own score, rating or ranking. See the
+[project charter](CHARTER.md) for the rules behind this approach.
 
 The dashboard tracks protocol versions separately, one row per version: its
 TVL, a ring with one segment per feed, when a feed's value last changed, and

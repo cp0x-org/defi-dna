@@ -1,9 +1,24 @@
 # DeFi DNA Risk Intelligence by cp0x
 
-> DeFi DNA is an open-source, neutral aggregator of DeFi risk intelligence from cp0x. The dashboard shows risk feed coverage for Ethereum mainnet protocols. Protocol pages display the feeds' assessments side by side with sources and dates.
+> DeFi DNA is an open-source, neutral aggregator of DeFi risk intelligence from cp0x. The dashboard shows risk feed coverage for Ethereum mainnet protocols and displays each feed's verbatim assessment, source link and date side by side without computing a composite score.
+
+## Risk feeds
+
+- [Credora](https://www.credora.network): vault credit ratings (A+ to D) and Probability of Significant Loss
+- [DeFiScan](https://www.defiscan.info): on-chain admin rights and decentralization
+- [DeFiPunk’d](https://defipunkd.com): five protocol risk dimensions adapted from DeFiScan v2
+- [DeFi Scoring](https://defiscoring.com): protocol risk score across Trust, Liveness and Security pillars
+- [ETHBEAT](https://ethbeat.org/defi/liquid-staking): liquid staking risk comparison across six dimensions
+- [Philidor Analytics](https://analytics.philidor.io): vault-level resilience scores (0–10, Edge / Core / Prime)
+- [pigi.finance](https://pigi.finance): cumulative protocol and vault risk ratings (A–F)
+
+## Ethereum mainnet protocols
+
+Aave (v3, v4), Morpho (Blue, Vaults), Lido, Compound (v2, v3), Uniswap (v2, v3, v4), Curve, Balancer (v2, v3), Euler, Spark, Pendle, Fluid, Liquity (v1, v2), Gearbox, Rocket Pool, Yearn, CoW Swap, 1inch, 0x / Matcha, Mellow — plus DefiLlama TVL and recorded incidents.
 
 ## Links
 
 - [App](https://defidna.io/): the live site
+- [Data repository](https://github.com/cp0x-org/defi-dna-data): published plain JSON feed records
 - [Source code](https://github.com/cp0x-org/defi-dna): open-source repository
 - [cp0x](https://cp0x.com): the community behind the site
