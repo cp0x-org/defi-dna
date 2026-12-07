@@ -71,7 +71,11 @@ A feed enters the registry, and stays in it, while all of these hold:
    vaults inside it — and the site shows that object beside its readings.
 4. It does not assess a protocol it owns or runs, directly or through a related
    entity.
-5. It is proposed by pull request, and the decision to include it, or not, is
+5. It publishes its own assessment of risk: a rating, a grade, a score, a stage,
+   or a judgement on each part it reviews. A source that publishes only measured
+   quantities (section 1), such as counts of events, is shown as a measurement
+   outside the feed columns, not as a feed.
+6. It is proposed by pull request, and the decision to include it, or not, is
    recorded in that pull request with the reason.
 
 A feed that stops meeting them, or stops publishing, is switched off — its
