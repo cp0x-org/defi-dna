@@ -58,6 +58,26 @@ The maintainers hold no undisclosed commercial relationship with any listed
 protocol or feed provider. The architecture is the structural guarantee:
 computing no score of our own leaves nothing to tilt.
 
+### Which feeds are in the registry
+
+A feed enters the registry, and stays in it, while all of these hold:
+
+1. Its methodology is public: what it assesses and how, in words a reader can
+   check.
+2. Its assessments are published at stable links, so every value shown here can
+   be checked at its source; where the feed dates an assessment, that date is
+   shown with it.
+3. It names the object it assesses — a protocol, one of its deployments or the
+   vaults inside it — and the site shows that object beside its readings.
+4. It does not assess a protocol it owns or runs, directly or through a related
+   entity.
+5. It is proposed by pull request, and the decision to include it, or not, is
+   recorded in that pull request with the reason.
+
+A feed that stops meeting them, or stops publishing, is switched off — its
+column is removed and its stored values are kept — and, if that lasts, removed
+from the registry. The pull request that does either records why.
+
 ## 6. Amending this charter
 
 Sections 2 to 5 may be strengthened by ordinary pull request. Section 1 may not

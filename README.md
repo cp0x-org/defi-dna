@@ -171,8 +171,10 @@ authors code as the protocol's own wrongdoing). The protocol page shows each
 source in its own tab, with its own count and figures; the dashboard counts
 DefiLlama's list only. Incident lists are never merged or added together.
 
-To add a feed, copy `adapters/feeds/_template/`, provide its metadata and
-protocol mapping, then implement `collect()` in `index.ts`. See the
+A feed enters the registry when it meets the
+[inclusion criteria](CHARTER.md#which-feeds-are-in-the-registry) in section 5 of
+the charter. To add one, copy `adapters/feeds/_template/`, provide its metadata
+and protocol mapping, then implement `collect()` in `index.ts`. See the
 [adapter guide](adapters/README.md) and
 [output schema](adapters/feeds/feed-output.schema.json).
 

@@ -130,6 +130,9 @@ every pull request. The pre-commit hook runs lint-staged and typecheck.
   `new Http({ cacheDir, fetch, retries })`. Use them, not the repository's
   `data/`, for anything that writes.
 - Comments explain why, not what. Keep the existing tone of the docs.
+- A new feed is checked against the inclusion criteria in `CHARTER.md`
+  section 5 before its pull request opens, and the pull request says how it
+  meets each of them.
 - Documentation to update when a feed is added: README "Sources and
   contributions", `.env.example` and `refresh-data.yml` if a key is needed,
   and the prose in `apps/web/src/features/reading/SourcesPage.tsx` if it names feeds.
