@@ -1,0 +1,5 @@
+{
+  "_comment": "Our protocol id -> ETHBEAT project id in `/v1/crops/projects.json` (`projects[].id`). CROPS reviews ten projects as of 2026-12-07; of our rows only Uniswap V2 and V3 are among them. Uniswap v4 and every other row are not reviewed, which the API answers with 404 and we store as no data.",
+  "uniswap-v2": "uniswapv2",
+  "uniswap-v3": "uniswapv3"
+}

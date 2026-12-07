@@ -1,0 +1,19 @@
+{
+  "id": "ethbeat-crops",
+  "name": "ETHBEAT CROPS",
+  "topic": "CROPS review",
+  "focus": "CROPS review of a protocol: four properties — censorship resistance, open source, privacy, security — each rated good, medium (warning) or bad in ETHBEAT’s judgment, with the points that hold, what is missing and what was not reviewed; every review is attested onchain with its date.",
+  "assesses": "protocol",
+  "homepage": "https://ethbeat.org/crops",
+  "methodologyUrl": "https://ethbeat.org/crops",
+  "enabled": true,
+  "detailStatus": {
+    "rule": "ETHBEAT rates each CROPS property with a sentiment its API publishes as good, warning or bad; its guide reads them as “Good: The property holds”, “Medium: The property mostly holds, but something is missing” and “Bad: The property does not hold in practice”. A property marked neutral is either not reviewed or, for privacy, “fully transparent”, and stays uncoloured.",
+    "match": "^(good|warning|bad)\\b",
+    "values": {
+      "good": "positive",
+      "warning": "neutral",
+      "bad": "negative"
+    }
+  }
+}

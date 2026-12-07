@@ -71,6 +71,17 @@ describe('detailToneOf', () => {
     expect(toneOf(ethbeat, ok('Minting: Permissionless · Oracle: 5 of 9'))).toBe('inf')
   })
 
+  it('reads the CROPS rating ETHBEAT publishes with each property', () => {
+    const crops = feed('ethbeat-crops')
+    expect(detailToneOf(crops, 'good')).toBe('pos')
+    // ETHBEAT's guide calls `warning` "Medium: the property mostly holds".
+    expect(detailToneOf(crops, 'warning')).toBe('neu')
+    expect(detailToneOf(crops, 'bad')).toBe('neg')
+    // Not reviewed, or fully transparent for privacy: no rating, no colour.
+    expect(detailToneOf(crops, 'neutral · fullyTransparent')).toBeNull()
+    expect(toneOf(crops, ok('Censorship resistance: good · Open source: good'))).toBe('inf')
+  })
+
   it('leaves an ungraded slice and a feed without a rule uncoloured', () => {
     expect(detailToneOf(feed('defipunkd'), 'unknown')).toBeNull()
     expect(detailToneOf(feed('defipunkd'), 'tentative unknown (2/3 models submitted)')).toBeNull()
