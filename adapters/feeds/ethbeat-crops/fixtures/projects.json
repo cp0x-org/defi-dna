@@ -1,0 +1,230 @@
+{
+  "attestations": {
+    "network": "ethereum",
+    "chainId": 1,
+    "eas": "0xA1207F3BBa224E2c9c3c6D5aF63D0eb1582Ce587",
+    "schemaUid": "0xbe00b10abb2fbae864b99c6ace4e0e622d5f690f822466e167353c32534dc3fb",
+    "schema": "string[] projectIds,uint64 reviewedAt,uint32 revision",
+    "attester": "0xa34C25578519beaa7A5F24e38BBa89A34594e4ee",
+    "current": {
+      "uid": "0x808b5bfbe19e95e561d715c726db77ff29a4c2bddd66bdfb119dc3cf8900e10e",
+      "revision": 3,
+      "reviewedAt": 1794960000,
+      "projectIds": ["eas", "safe", "splitsv2", "tornado-cash", "uniswapv2", "uniswapv3"],
+      "txHash": "0x1406bdf26fdd00b1775aa1c16b99f0f89fd3f409dc9bb1264db14a7a93f9b930",
+      "explorerUrl": "https://easscan.org/attestation/view/0x808b5bfbe19e95e561d715c726db77ff29a4c2bddd66bdfb119dc3cf8900e10e"
+    }
+  },
+  "generatedAt": 1796638960,
+  "commit": "73779ecbff4808719c90362769f12e00c61d775c",
+  "projects": [
+    {
+      "id": "aztecnetworkv6",
+      "slug": "aztecnetworkv6",
+      "name": "Aztec Network v6",
+      "href": "https://ethbeat.org/layer2s/projects/aztecnetworkv6",
+      "crops": {
+        "censorshipResistance": {
+          "sentiment": "warning",
+          "status": "reviewed",
+          "points": [
+            "Sequencing is permissionless with no single privileged actor.",
+            "Decentralised sequencing and private execution environment provide excellent realtime, probabilistic CR.",
+            "Exit window is infinite due to immutable core contracts + Escape Hatch.",
+            "Passes the walkaway test."
+          ],
+          "missing": [
+            "No deterministic CR: Self-proposal is probabilistic through the escape hatch."
+          ],
+          "additionalConsiderations": [],
+          "notReviewed": []
+        },
+        "openSource": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "Onchain verifier has been reproduced.",
+            "Rollup is forkable onchain by design."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": [],
+          "license": {
+            "spdxId": "Apache-2.0",
+            "name": "Apache License, Version 2.0",
+            "url": "https://opensource.org/license/apache-2-0",
+            "categories": ["popular-strong-community"]
+          }
+        },
+        "privacy": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "Programmable privacy: private state, private and public smart contracts are protocol-native.",
+            "Private transactions are proven client-side (private inputs do not leave the device)."
+          ],
+          "missing": ["The complicated execution environment might leak some metadata."],
+          "additionalConsiderations": [],
+          "notReviewed": []
+        },
+        "security": {
+          "sentiment": "bad",
+          "status": "reviewed",
+          "points": ["All state is validated with validity proofs on Ethereum."],
+          "missing": [
+            "No multiproof system.",
+            "An exploit in the single proof system combined with private execution can be fatal for the protocol."
+          ],
+          "additionalConsiderations": [],
+          "notReviewed": ["Circuit breakers and rate limits."]
+        }
+      },
+      "inGarden": false,
+      "attestation": null
+    },
+    {
+      "id": "uniswapv2",
+      "slug": "uniswapv2",
+      "name": "Uniswap V2",
+      "href": "https://ethbeat.org/defi/projects/uniswapv2",
+      "crops": {
+        "censorshipResistance": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "The core contracts are immutable and cannot be paused, so the exit window is infinite.",
+            "Anyone can create a pair, swap, or withdraw liquidity, with no permission and no operator in the path.",
+            "Governance, through a 2-day timelock, can only choose who receives the protocol fee, fixed in code at 1/6 of LP fees. It cannot block swaps, freeze liquidity or touch LP funds.",
+            "Passes the walkaway test: pairs work without the team, the interface or governance, and any contract can call them directly."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": ["The interfaces users reach the pairs through."]
+        },
+        "openSource": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "The core, the periphery and the interface are published under the GPL.",
+            "The contracts are verified onchain, and can be built and run locally alongside a self-hosted interface."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": [],
+          "license": {
+            "spdxId": "GPL-3.0",
+            "name": "GNU General Public License version 3",
+            "url": "https://opensource.org/license/gpl-3-0",
+            "categories": ["popular-strong-community"]
+          }
+        },
+        "privacy": {
+          "sentiment": "neutral",
+          "status": "fullyTransparent",
+          "points": [
+            "The protocol does not make privacy claims, and is fully transparent.",
+            "Swaps and liquidity positions are public onchain."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": []
+        },
+        "security": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "Every contract that holds user funds is immutable, with no upgrade path.",
+            "No external dependency: no oracle, no bridge.",
+            "The core has secured value at very high volume since 2020."
+          ],
+          "missing": [],
+          "additionalConsiderations": [
+            "Per-pair token and liquidity risk stays with the user.",
+            "No circuit breakers or rate limits. A faulty token only affects its own pairs, but a bug in the pair code would reach all of them."
+          ],
+          "notReviewed": []
+        }
+      },
+      "inGarden": true,
+      "attestation": {
+        "uid": "0x808b5bfbe19e95e561d715c726db77ff29a4c2bddd66bdfb119dc3cf8900e10e",
+        "revision": 3,
+        "reviewedAt": 1794960000,
+        "explorerUrl": "https://easscan.org/attestation/view/0x808b5bfbe19e95e561d715c726db77ff29a4c2bddd66bdfb119dc3cf8900e10e"
+      }
+    },
+    {
+      "id": "uniswapv3",
+      "slug": "uniswapv3",
+      "name": "Uniswap V3",
+      "href": "https://ethbeat.org/defi/projects/uniswapv3",
+      "crops": {
+        "censorshipResistance": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "The core contracts are immutable and cannot be paused, so the exit window is infinite.",
+            "Anyone can create a pool at an enabled fee tier, swap, or withdraw liquidity, with no permission and no operator in the path.",
+            "Governance, through a 2-day timelock, can only enable new fee tiers and set a protocol fee capped in code at 1/4 of LP fees per side. It cannot block swaps, freeze positions or touch LP funds.",
+            "Passes the walkaway test: pools work without the team, the interface or governance, and any contract can call them directly."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": ["The routers and interfaces users reach the pools through."]
+        },
+        "openSource": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "The core, the periphery and the interface are published under the GPL. The core was under a Business Source License until it converted to the GPL in 2023.",
+            "The contracts are verified onchain, and can be built and run locally alongside a self-hosted interface."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": [],
+          "license": {
+            "spdxId": "GPL-2.0",
+            "name": "GNU General Public License version 2",
+            "url": "https://opensource.org/license/gpl-2-0",
+            "categories": ["popular-strong-community"]
+          }
+        },
+        "privacy": {
+          "sentiment": "neutral",
+          "status": "fullyTransparent",
+          "points": [
+            "The protocol does not make privacy claims, and is fully transparent.",
+            "Swaps and liquidity positions are public onchain."
+          ],
+          "missing": [],
+          "additionalConsiderations": [],
+          "notReviewed": []
+        },
+        "security": {
+          "sentiment": "good",
+          "status": "reviewed",
+          "points": [
+            "Every contract that holds user funds is immutable, with no upgrade path.",
+            "No external dependency: no oracle, no bridge.",
+            "The core has secured value at very high volume since 2021."
+          ],
+          "missing": [],
+          "additionalConsiderations": [
+            "Per-pool token and liquidity risk stays with the user.",
+            "No circuit breakers or rate limits. A faulty token only affects its own pools, but a bug in the pool code would reach all of them."
+          ],
+          "notReviewed": [
+            "The routers and approval contracts that sit outside the pools, which are assessed separately."
+          ]
+        }
+      },
+      "inGarden": true,
+      "attestation": {
+        "uid": "0x808b5bfbe19e95e561d715c726db77ff29a4c2bddd66bdfb119dc3cf8900e10e",
+        "revision": 3,
+        "reviewedAt": 1794960000,
+        "explorerUrl": "https://easscan.org/attestation/view/0x808b5bfbe19e95e561d715c726db77ff29a4c2bddd66bdfb119dc3cf8900e10e"
+      }
+    }
+  ]
+}
