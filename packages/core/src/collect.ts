@@ -240,14 +240,23 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
   const updates = records.map((row) =>
     recordFile(data.records, baseline.names, row.protocolId, asJson(row)),
   )
+  // A partial run still writes the full metrics and history. Move the
+  // spelling of any matching, unvisited record without refreshing its cells.
+  const visited = new Set(records.map((row) => row.protocolId))
+  for (const [id, row] of baseline.records) {
+    if (!visited.has(id) && baseline.names.get(id.toLowerCase()) !== id)
+      updates.push(recordFile(data.records, baseline.names, id, asJson(row)))
+  }
   updates.push(
     { file: data.metricsData, body: asJson(metricsFile) },
     { file: data.status, body: asJson(status) },
   )
-  if (changes.length)
+  if (changes.length || baseline.historyRenamed)
     updates.push({
       file: data.changelog,
-      body: asJson([...changes, ...baseline.changes].slice(0, MAX_CHANGES)),
+      body: asJson(
+        changes.length ? [...changes, ...baseline.changes].slice(0, MAX_CHANGES) : baseline.changes,
+      ),
     })
   await installSnapshot(updates)
   return { records, changes, failures }

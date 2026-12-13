@@ -39,13 +39,20 @@ change history and source timestamps before replacing generated files. A
 collector reading an older index without a status file starts with that
 index's source timestamps. A partial refresh keeps the untouched entries.
 A case-only rename uses the previous record only when its ID matches the
-original directory entry. Ambiguous names fail validation.
+original directory entry. Check the manifest for colliding names before
+selecting files. Map known record IDs, metrics, index rows and change
+history to the same local spelling. Preserve retired IDs in the history and
+keep original bytes on pull for each file that needs no normalization.
+Collector timestamps must parse. A provider's own update label stays verbatim.
 
 Stage all writes before installing them. Keep the previous files until
 installation succeeds. An installation error restores those files so a retry
 still sees the original values and logs the change once. Unrelated retired
 protocol names are removed only after installing the new manifest. Content
-objects remain available for previous releases.
+objects remain available for previous releases. Once the replacement has
+committed, a failed backup or staging cleanup emits a warning for the
+leftover artifact and does not undo the committed result. Attempt every
+remaining cleanup even when one fails.
 
 Rollback handles a reported filesystem error in the running process. The
 file set is not a database transaction across a power loss or independent

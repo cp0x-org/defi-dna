@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundle } from './bundle.ts'
 import { collect } from './collect.ts'
 import type { Registry } from './registry.ts'
@@ -337,4 +337,79 @@ it('keeps the published metric byte order when validating an unchanged input', a
   await fs.writeFile(path.join(dir, 'metrics.json'), raw)
   await bundle({ registry: registry([]), dataDir: dir, webDir: web })
   expect(await fs.readFile(path.join(web, 'metrics.json'), 'utf8')).toBe(raw)
+})
+
+it('finishes a committed update and attempts every backup cleanup', async () => {
+  await run(registry([answering('f1', { p1: A })]))
+  const remove = fs.rm
+  let backups = 0
+  const cleanup = vi.spyOn(fs, 'rm').mockImplementation(async (file, options) => {
+    if (String(file).endsWith('.bak') && ++backups === 1) throw Error('busy')
+    await remove(file, options)
+  })
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    const next = registry([answering('f1', { p1: B })])
+    const update = await run(next)
+    expect(update.changes).toMatchObject([{ protocolId: 'p1', from: 'A', to: 'B' }])
+    expect(backups).toBeGreaterThan(1)
+    expect(warning).toHaveBeenCalledTimes(1)
+    expect((await record('p1')).feeds.f1?.value).toBe('B')
+    expect((await run(next)).changes).toHaveLength(0)
+  } finally {
+    cleanup.mockRestore()
+    warning.mockRestore()
+  }
+})
+
+it('keeps history visible after a case rename without inventing a change', async () => {
+  const first = await run(registry([answering('f1', { p1: A })]))
+  const old = first.changes[0]!
+  const retired = { ...old, protocolId: 'removed' }
+  await fs.writeFile(path.join(dir, 'changelog.json'), JSON.stringify([old, retired]))
+  const reg = registry([answering('f1', { P1: A })])
+  reg.protocols = protocols.map((p) => (p.id === 'p1' ? { ...p, id: 'P1' } : p))
+  const web = path.join(dir, 'web')
+  await bundle({ registry: reg, dataDir: dir, webDir: web })
+  const expected = [{ ...old, protocolId: 'P1' }, retired]
+  expect(await read<Change[]>('web/changelog.json')).toEqual(expected)
+  expect((await run(reg)).changes).toHaveLength(0)
+  expect(await read<Change[]>('changelog.json')).toEqual(expected)
+})
+
+it.each(['since', 'fetchedAt'])('does not publish a bad stored %s', async (field) => {
+  const reg = registry([answering('f1', { p1: { ...A, updatedAt: 'as reported' } })])
+  await run(reg)
+  const web = path.join(dir, 'web')
+  await bundle({ registry: reg, dataDir: dir, webDir: web })
+  expect((await record('p1')).feeds.f1?.updatedAt).toBe('as reported')
+  const previous = await fs.readFile(path.join(web, 'manifest.json'))
+  if (field === 'since') {
+    const row = await record('p1')
+    row.feeds.f1!.since = ''
+    await fs.writeFile(path.join(dir, 'protocols/p1.json'), JSON.stringify(row))
+  } else {
+    await fs.writeFile(
+      path.join(dir, 'metrics.json'),
+      JSON.stringify({ p1: { tvl: { value: 1, fetchedAt: 'not a timestamp' } } }),
+    )
+  }
+  await expect(bundle({ registry: reg, dataDir: dir, webDir: web })).rejects.toThrow()
+  await expect(run(reg)).rejects.toThrow()
+  expect(await fs.readFile(path.join(web, 'manifest.json'))).toEqual(previous)
+})
+
+it('rekeys the stored record during a partial refresh without fetching the renamed protocol', async () => {
+  await run(registry([answering('f1', { p1: A })]))
+  const before = await record('p1')
+  const reg = registry([answering('f1', { P1: boom, p2: B })])
+  reg.protocols = protocols.map((p) => (p.id === 'p1' ? { ...p, id: 'P1' } : p))
+  const result = await run(reg, { protocols: ['p2'] })
+  expect(result.failures).toHaveLength(0)
+  expect(result.records.map((row) => row.protocolId)).toEqual(['p2'])
+  expect((await fs.readdir(path.join(dir, 'protocols'))).sort()).toEqual(['P1.json', 'p2.json'])
+  expect(await record('P1')).toEqual({ ...before, protocolId: 'P1' })
+  expect((await read<Change[]>('changelog.json')).some((row) => row.protocolId === 'p1')).toBe(
+    false,
+  )
 })

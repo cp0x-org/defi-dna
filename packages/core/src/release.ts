@@ -34,6 +34,9 @@ const validateManifest = async (input: unknown): Promise<Manifest> => {
   ) {
     throw new Error('Invalid release manifest')
   }
+  const names = Object.keys(files).map((name) => name.toLowerCase())
+  if (new Set(names).size !== names.length)
+    throw new Error('Ambiguous file names in release manifest')
   const checked = await manifestFor(files)
   if (checked.id !== value.id) throw new Error('Release manifest checksum mismatch')
   return checked

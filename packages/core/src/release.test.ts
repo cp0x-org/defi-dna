@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { bundle } from './bundle.ts'
 import { pull } from './pull.ts'
 import { paths, readJson } from './registry.ts'
-import type { Manifest } from './release.ts'
+import { manifestFor, type Manifest } from './release.ts'
 import type { Protocol } from './types.ts'
 
 let root: string
@@ -231,3 +231,63 @@ it('restores every compatibility file if replacing the manifest fails', async ()
     (await fs.readdir(web)).filter((name) => name.endsWith('.tmp') || name.endsWith('.bak')),
   ).toEqual([])
 })
+
+it('rejects a manifest with colliding logical records before fetching any object', async () => {
+  const m = await publish('A')
+  const record = 'protocols/' + id + '.json'
+  const ambiguous = await manifestFor({
+    ...m.files,
+    ['protocols/' + id.toUpperCase() + '.json']: m.files[record]!,
+  })
+  let requests = 0
+  vi.stubGlobal('fetch', async () => {
+    requests++
+    return Response.json(ambiguous)
+  })
+  await expect(pull({ dataDir: path.join(root, 'pull') })).rejects.toThrow(
+    /ambiguous|invalid release/i,
+  )
+  expect(requests).toBe(1)
+})
+
+it.each([true, false])(
+  'pull uses one spelling and preserves unchanged file bytes, rename=%s',
+  async (rename) => {
+    const dir = path.join(root, 'received')
+    const name = rename ? id.toUpperCase() : id
+    const stamp = '2025-02-01T00:00:00Z'
+    const change = {
+      ts: stamp,
+      feedId: 'one',
+      protocolName: 'Sample',
+      protocolId: name,
+      from: null,
+      to: 'A',
+    }
+    const metric = { tvl: { value: 1, fetchedAt: stamp } }
+    const files: Record<string, unknown> = {
+      'index.json': { generatedAt: stamp, rows: [{ id: name, feeds: {} }] },
+      'metrics.json': { [name]: metric },
+      'changelog.json': [change],
+      ['protocols/' + name + '.json']: { protocolId: name, feeds: {} },
+    }
+    const revision = 'b'.repeat(40)
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes('/commits/')) return Response.json({ sha: revision })
+      const file = url.split(revision + '/')[1]
+      return file && file in files ? Response.json(files[file]) : new Response('', { status: 404 })
+    })
+    await pull({ dataDir: dir })
+    expect(await readJson(path.join(dir, 'protocols/' + id + '.json'))).toMatchObject({
+      protocolId: id,
+    })
+    expect(await readJson(path.join(dir, 'metrics.json'))).toEqual({ [id]: metric })
+    expect(await readJson(path.join(dir, 'index.json'))).toMatchObject({ rows: [{ id }] })
+    expect(await readJson(path.join(dir, 'changelog.json'))).toEqual([
+      { ...change, protocolId: id },
+    ])
+    if (!rename)
+      for (const [file, body] of Object.entries(files))
+        expect(await fs.readFile(path.join(dir, file), 'utf8')).toBe(JSON.stringify(body))
+  },
+)

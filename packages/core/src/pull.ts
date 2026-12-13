@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { dataPaths, paths, readJson } from './registry.ts'
 import { checkedIndex, readSnapshot, storedNames, namesById } from './snapshot.ts'
-import { asJson, installSnapshot, recordFile, obsoleteRecords } from './install.ts'
+import { asJson, cleanStaging, installSnapshot, recordFile, obsoleteRecords } from './install.ts'
 import { openRelease } from './release.ts'
 import type { Protocol, IndexBundle } from './types.ts'
 
@@ -38,7 +38,7 @@ export async function pull(
   const index = checkedIndex(JSON.parse(rawIndex) as IndexBundle)
   const published = namesById(index.rows.map((row) => row.id))
   const wanted = protocols.map((p) => p.id)
-  namesById(wanted)
+  const local = namesById(wanted)
   const [changelog, metrics, status] = await Promise.all([
     required('changelog.json'),
     required('metrics.json'),
@@ -81,16 +81,21 @@ export async function pull(
         original.get(record.protocolId) ?? asJson(record),
       ),
     )
+    const rows = index.rows.map((row) => {
+      const id = local.get(row.id.toLowerCase())
+      return id && id !== row.id ? { ...row, id } : row
+    })
+    const indexRenamed = rows.some((row, i) => row !== index.rows[i])
     writes.push(
-      { file: data.index, body: rawIndex },
-      { file: data.metricsData, body: metrics },
-      { file: data.changelog, body: changelog },
+      { file: data.index, body: indexRenamed ? asJson({ ...index, rows }) : rawIndex },
+      { file: data.metricsData, body: checked.metricsRenamed ? asJson(checked.metrics) : metrics },
+      { file: data.changelog, body: checked.historyRenamed ? asJson(checked.changes) : changelog },
     )
     writes.push(status === null ? { file: data.status } : { file: data.status, body: status })
     writes.push(...obsoleteRecords(data.records, previous, [...checked.records.keys()]))
     await installSnapshot(writes)
   } finally {
-    await fs.rm(stage, { recursive: true, force: true })
+    await cleanStaging(stage, true)
   }
   return { source: source + '@' + release.id, records: written }
 }

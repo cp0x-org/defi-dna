@@ -60,9 +60,20 @@ const blockProblem = (data: { blocks?: FeedBlock[] }): string | null => {
   return null
 }
 
+// These timestamps belong to the collector. Providers may use their own
+// vocabulary for updatedAt.
+export function timestamp(value: unknown) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
 /** The first problems with a stored feed cell, or null when it is valid. */
 export const validateFeedData = (data: unknown): string | null =>
-  problem(feedData, data) ?? blockProblem(data as { blocks?: FeedBlock[] })
+  problem(feedData, data) ??
+  (timestamp((data as { since: unknown }).since)
+    ? blockProblem(data as { blocks?: FeedBlock[] })
+    : 'Invalid since timestamp')
 
 /** The first problems with a stored metric, or null when it is valid. */
-export const validateMetricData = (data: unknown): string | null => problem(metricData, data)
+export const validateMetricData = (data: unknown): string | null =>
+  problem(metricData, data) ??
+  (timestamp((data as { fetchedAt: unknown }).fetchedAt) ? null : 'Invalid fetchedAt timestamp')

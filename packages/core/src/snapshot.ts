@@ -1,15 +1,11 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { dataPaths, optionalJson } from './registry.ts'
-import { validateFeedData, validateMetricData } from './validate.ts'
+import { timestamp, validateFeedData, validateMetricData } from './validate.ts'
 import type { Change, IndexBundle, MetricsFile, ProtocolRecord, RunStatus } from './types.ts'
 
 function object(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
-}
-
-function timestamp(value: unknown) {
-  return typeof value === 'string' && Number.isFinite(Date.parse(value))
 }
 
 function checkSources(sources: unknown) {
@@ -126,6 +122,7 @@ export async function readSnapshot(dir: string, ids: string[]) {
   if (metrics !== undefined && !object(metrics)) throw new Error('Invalid metric table')
   namesById(Object.keys(metrics ?? {}))
   const measured: MetricsFile = {}
+  let metricsRenamed = false
   for (const [id, values] of Object.entries(metrics ?? {})) {
     if (
       !object(values) ||
@@ -133,12 +130,30 @@ export async function readSnapshot(dir: string, ids: string[]) {
     )
       throw new Error('Invalid metrics for ' + id)
     // Preserve byte order when validating a release without recollecting it.
-    measured[requested.get(id.toLowerCase()) ?? id] = values
+    const name = requested.get(id.toLowerCase()) ?? id
+    metricsRenamed ||= name !== id
+    measured[name] = values
   }
   const records = new Map<string, ProtocolRecord>()
   for (const id of ids) {
     const row = await readRecord(id, data.records, names)
     if (row) records.set(id, row)
   }
-  return { names, records, metrics: measured, status, previous, changes: changes ?? [] }
+  let historyRenamed = false
+  const history = (changes ?? []).map((change) => {
+    const id = requested.get(change.protocolId.toLowerCase())
+    if (!id || id === change.protocolId) return change
+    historyRenamed = true
+    return { ...change, protocolId: id }
+  })
+  return {
+    names,
+    records,
+    metrics: measured,
+    status,
+    previous,
+    changes: history,
+    metricsRenamed,
+    historyRenamed,
+  }
 }

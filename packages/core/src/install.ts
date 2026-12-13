@@ -32,6 +32,16 @@ export function obsoleteRecords(
 
 export const asJson = (value: unknown) => JSON.stringify(value, null, 2) + '\n'
 
+// Cleanup must neither turn a commit into a reported failure nor obscure
+// an installation error. Leave the artifact for inspection on failure.
+export async function cleanStaging(file: string, recursive = false) {
+  try {
+    await fs.rm(file, { force: true, recursive })
+  } catch (error) {
+    console.warn('Could not remove temporary snapshot artifact', file, error)
+  }
+}
+
 // Stage all bytes before replacing an input. Keep the old files until every
 // rename succeeds. Only generated files participate, never their parent
 // directory or unrelated files. The manifest is installed after its objects.
@@ -102,8 +112,8 @@ export async function installSnapshot(files: SnapshotFile[]) {
     throw error
   } finally {
     for (const item of writes) {
-      if (item.body !== undefined && !item.installed) await fs.rm(item.incoming, { force: true })
-      if (committed && item.backedUp) await fs.rm(item.saved, { force: true })
+      if (item.body !== undefined && !item.installed) await cleanStaging(item.incoming)
+      if (committed && item.backedUp) await cleanStaging(item.saved)
     }
   }
 }
