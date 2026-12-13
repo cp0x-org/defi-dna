@@ -1,10 +1,12 @@
+import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 /** Browser and pipeline agree on the exact bytes and identity of every file. */
 export type Manifest = { format: 1; id: string; files: Record<string, string> }
 
-export const digest = async (bytes: Uint8Array<ArrayBuffer>): Promise<string> => {
-  const hash = await crypto.subtle.digest('SHA-256', bytes)
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
-}
+// Shared by publishing, pull and the browser, including HTTP previews.
+export const digest = async (bytes: Uint8Array<ArrayBuffer>): Promise<string> =>
+  bytesToHex(sha256(bytes))
 
 export const manifestFor = async (files: Record<string, string>): Promise<Manifest> => {
   const pairs = Object.keys(files)
@@ -46,32 +48,46 @@ const request = (url: string) =>
 
 export type Release = { id: string; read: (file: string) => Promise<string | null> }
 
-/** Only a missing manifest on a GitHub data branch permits the legacy path.
- * Resolve the branch once. Never fall back to a different release on a file error. */
-export const openRelease = async (dataUrl: string): Promise<Release> => {
-  const root = dataUrl.replace(/\/+$/, '') + '/'
-  const manifestUrl = root + 'manifest.json'
-  const response = await request(manifestUrl)
-  let source = root
-  let manifest: Manifest | undefined
-  let id: string
-  if (response.status === 404) {
-    const match =
-      /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+\/[\w.-]+)\/([\w.-]+)\/(.*)$/.exec(root)
-    if (!match) throw new Error('Missing release manifest at ' + manifestUrl)
-    const [, repo, ref, dir] = match
-    const revision = await request('https://api.github.com/repos/' + repo + '/commits/' + ref)
-    if (!revision.ok) throw new Error('Cannot resolve the data release (' + revision.status + ')')
-    const commit = (await revision.json()) as { sha?: string }
-    if (!commit.sha || !/^[a-f0-9]{40}$/.test(commit.sha))
-      throw new Error('Invalid release revision')
-    id = commit.sha
-    source = 'https://raw.githubusercontent.com/' + repo + '/' + id + '/' + dir
-  } else {
-    if (!response.ok) throw new Error(response.status + ' while loading ' + manifestUrl)
-    manifest = await validateManifest(await response.json())
-    id = manifest.id
+const pinGitHub = async (root: string) => {
+  const match =
+    /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+\/[\w.-]+)\/(?:(refs\/(?:heads|tags)\/))?([^/]+)\/(.*)$/.exec(
+      root,
+    )
+  if (!match) throw new Error('Missing release manifest at ' + root)
+  const [, repo, kind = '', name, dir] = match
+  const ref = kind + decodeURIComponent(name!)
+  if (
+    !/^[\w./-]+$/.test(ref) ||
+    ref.split('/').some((part) => !part || part === '..' || part === '.')
+  )
+    throw new Error('Invalid data reference')
+  const revision = await request(
+    'https://api.github.com/repos/' + repo + '/commits/' + encodeURIComponent(ref),
+  )
+  if (!revision.ok) throw new Error('Cannot resolve the data release (' + revision.status + ')')
+  const commit = (await revision.json()) as { sha?: string }
+  if (!commit.sha || !/^[a-f0-9]{40}$/.test(commit.sha)) throw new Error('Invalid release revision')
+  return {
+    sha: commit.sha,
+    root: 'https://raw.githubusercontent.com/' + repo + '/' + commit.sha + '/' + dir,
   }
+}
+
+/** Only a missing manifest on a pinned GitHub revision permits plain files. */
+export const openRelease = async (dataUrl: string): Promise<Release> => {
+  let source = dataUrl.replace(/\/+$/, '') + '/'
+  let response = await request(source + 'manifest.json')
+  let legacyId: string | undefined
+  if (response.status === 404) {
+    const pinned = await pinGitHub(source)
+    source = pinned.root
+    response = await request(source + 'manifest.json')
+    if (response.status === 404) legacyId = pinned.sha
+  }
+  if (!response.ok && !legacyId)
+    throw new Error(response.status + ' while loading ' + source + 'manifest.json')
+  const manifest = legacyId ? undefined : await validateManifest(await response.json())
+  const id = manifest?.id ?? legacyId!
   return {
     id,
     async read(file) {
@@ -81,7 +97,12 @@ export const openRelease = async (dataUrl: string): Promise<Release> => {
       const url = expected ? source + 'objects/' + expected + '.json' : source + file
       try {
         const res = await request(url)
-        if (!manifest && res.status === 404 && file.startsWith('protocols/')) return null
+        if (
+          !manifest &&
+          res.status === 404 &&
+          (file.startsWith('protocols/') || file === 'status.json')
+        )
+          return null
         if (!res.ok) throw new Error(res.status + ' while loading ' + url)
         const bytes = new Uint8Array(await res.arrayBuffer())
         if (expected && (await digest(bytes)) !== expected)

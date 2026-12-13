@@ -56,11 +56,26 @@ export { readStatus, readValue, statusWord } from '@defi-dna/core/status'
 
 let configUrl = '/config.json'
 let current: Promise<Release> | null = null
+let selected: string | null = null
+const observers = new Set<() => void>()
+export const selectedReleaseId = () => selected
+export const subscribeRelease = (observer: () => void) => {
+  observers.add(observer)
+  return () => {
+    observers.delete(observer)
+  }
+}
+const select = (id: string | null) => {
+  if (id === selected) return
+  selected = id
+  for (const observer of observers) observer()
+}
 
 export const configureDataClient = (options: { configUrl: string }): void => {
   configUrl = options.configUrl
   current = null
   cache.clear()
+  select(null)
 }
 
 const getJson = async <T>(url: string): Promise<T> => {
@@ -79,9 +94,14 @@ const release = (): Promise<Release> => {
       openRelease(new URL(dataUrl?.trim() || './data', new URL(config, location.href)).href),
     )
   current = pending
-  pending.catch(() => {
-    if (current === pending) current = null
-  })
+  void pending.then(
+    (chosen) => {
+      if (current === pending) select(chosen.id)
+    },
+    () => {
+      if (current === pending) current = null
+    },
+  )
   return pending
 }
 

@@ -15,7 +15,7 @@ const STALE_AFTER = 2 * DAY
 
 export const Layout = ({ index }: { index: IndexBundle | null }) => {
   const location = useLocation()
-  const { data: release } = useReleaseId(index?.generatedAt)
+  const release = useReleaseId()
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('defi-dna-theme') !== 'light'

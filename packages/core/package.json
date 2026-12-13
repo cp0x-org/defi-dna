@@ -14,6 +14,7 @@
     "./release": "./src/release.ts"
   },
   "dependencies": {
+    "@noble/hashes": "2.2.0",
     "ajv": "^8.20.0"
   }
 }

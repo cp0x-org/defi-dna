@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { openRelease } from '@defi-dna/core/release'
 import { configureDataClient, loadIndex, loadMetrics, loadProtocol } from './index.ts'
 
 const base = 'https://feed.test/'
@@ -90,4 +91,75 @@ it('pins a GitHub branch before reading a legacy publication', async () => {
   )
   data.set(branch + 'index.json', JSON.stringify({ generatedAt: 'moving', rows: [] }))
   expect((await loadIndex()).generatedAt).toBe('pinned')
+})
+
+it('does not bypass the manifest when the first publication races the branch lookup', async () => {
+  const branch = 'https://raw.githubusercontent.com/org/data/main/'
+  const sha = 'f'.repeat(40)
+  const root = branch.replace('main', sha)
+  const publication = publish('A')
+  data.set('https://api.github.com/repos/org/data/commits/main', JSON.stringify({ sha }))
+  data.set(root + 'manifest.json', data.get(base + 'manifest.json')!)
+  data.set(root + 'index.json', JSON.stringify({ rows: [] }))
+  const chosen = await openRelease(branch)
+  expect(chosen.id).toBe(publication.id)
+  await expect(chosen.read('index.json')).rejects.toThrow(publication.id)
+})
+
+it.each(['heads', 'tags'])(
+  'resolves a fully qualified %s ref before accessing the data subdirectory',
+  async (kind) => {
+    const repo = 'https://raw.githubusercontent.com/org/data/'
+    const sha = 'c'.repeat(40)
+    const ref = 'refs/' + kind + '/release'
+    data.set(
+      'https://api.github.com/repos/org/data/commits/' + encodeURIComponent(ref),
+      JSON.stringify({ sha }),
+    )
+    data.set(repo + sha + '/snapshot/index.json', '{"rows":[]}')
+    const chosen = await openRelease(repo + ref + '/snapshot')
+    expect(await chosen.read('index.json')).toBe('{"rows":[]}')
+    expect(await chosen.read('status.json')).toBeNull()
+    await expect(chosen.read('metrics.json')).rejects.toThrow('404')
+  },
+)
+
+it('treats status as optional only when it was not promised', async () => {
+  const sha = '9'.repeat(40)
+  data.set('https://api.github.com/repos/org/data/commits/main', JSON.stringify({ sha }))
+  const release = await openRelease('https://raw.githubusercontent.com/org/data/main')
+  expect(await release.read('status.json')).toBeNull()
+  publish('A')
+  const manifest = JSON.parse(data.get(base + 'manifest.json')!) as {
+    files: Record<string, string>
+  }
+  manifest.files['status.json'] = hash('{}')
+  const id = hash(JSON.stringify(Object.entries(manifest.files).sort()))
+  data.set(base + 'manifest.json', JSON.stringify({ ...manifest, id }))
+  const promised = await openRelease(base)
+  await expect(promised.read('status.json')).rejects.toThrow(id)
+})
+
+it('verifies hashes on an HTTP origin without Web Crypto', async () => {
+  vi.stubGlobal('crypto', {})
+  const a = publish('A')
+  expect((await loadIndex()).generatedAt).toBe('A')
+  data.set(a.url, '{}')
+  await expect(loadProtocol('alpha')).rejects.toThrow('Checksum mismatch')
+})
+
+it('reports the selected release when a detail retry succeeds without the index', async () => {
+  const reader = await import('./index.ts')
+  const seen: (string | null)[] = []
+  const unsubscribe = reader.subscribeRelease(() => seen.push(reader.selectedReleaseId()))
+  try {
+    await expect(loadProtocol('alpha')).rejects.toThrow()
+    const a = publish('A')
+    await loadProtocol('alpha')
+    expect(seen).toEqual([a.id])
+    reader.configureDataClient({ configUrl: '/next.json' })
+    expect(seen).toEqual([a.id, null])
+  } finally {
+    unsubscribe()
+  }
 })

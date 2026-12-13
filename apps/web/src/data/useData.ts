@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   loadChangelog,
   loadIndex,
   loadMetrics,
   loadProtocol,
-  loadReleaseId,
+  selectedReleaseId,
+  subscribeRelease,
   type Change,
   type IndexBundle,
   type MetricsFile,
@@ -41,7 +42,7 @@ const useLoad = <T>(key: string, load: () => Promise<T>): Async<T> => {
   return { ...state, retry: () => setAttempt((count) => count + 1) }
 }
 
-export const useReleaseId = (cut?:string): Async<string> => useLoad('release:'+String(cut),loadReleaseId)
+export const useReleaseId = () => useSyncExternalStore(subscribeRelease,selectedReleaseId,()=>null)
 
 export const useIndex = (): Async<IndexBundle> => useLoad('index', loadIndex)
 

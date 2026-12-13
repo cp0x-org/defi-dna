@@ -74,7 +74,14 @@ jobs:
           cp data/index.json data-repo/index.json
           cp data/metrics.json data-repo/metrics.json
           cp data/status.json data-repo/status.json
-          cp -a data/protocols/. data-repo/protocols/
+          # Match the named protocol files to this release, including removals.
+          test -s apps/web/public/data/manifest.json
+          for old in data-repo/protocols/*.json; do
+            if [ -f "$old" ] && [ ! -f "apps/web/public/data/protocols/${old##*/}" ]; then
+              rm -- "$old"
+            fi
+          done
+          cp -a apps/web/public/data/protocols/. data-repo/protocols/
           if [ -f data/changelog.json ]; then
             cp data/changelog.json data-repo/changelog.json
           else
@@ -82,7 +89,6 @@ jobs:
           fi
 
           # Keep earlier objects available to tabs opened before this refresh.
-          test -s apps/web/public/data/manifest.json
           mkdir -p data-repo/objects
           cp -a apps/web/public/data/objects/. data-repo/objects/
           cp apps/web/public/data/manifest.json data-repo/manifest.json

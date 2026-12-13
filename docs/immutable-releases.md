@@ -14,8 +14,17 @@ Keep earlier objects available for tabs that opened before publication.
 
 The data client and pipeline share manifest validation, file selection and
 integrity checks. On an older GitHub data repository with no manifest, pin
-one immutable commit before reading any payload. A missing object or wrong
-hash is a failure of the selected release. Never retry against the moving
+one immutable commit before reading any payload. Check for a manifest
+again at that exact commit. Only a second 404 enables the legacy reader.
+An old publication can omit status. A missing file named in a manifest
+is always an error. The pipeline, browser and local preview use the same
+SHA-256 implementation, including on HTTP origins without SubtleCrypto.
+
+The footer follows release selection even on a direct detail-page retry.
+Generated protocol filenames mirror the current publication. Old objects
+remain under their immutable names for already pinned readers.
+
+A missing object or wrong hash is a failure of the selected release. Never retry against the moving
 branch. Missing metrics stay unavailable. No feed text, dates or risk
 interpretations are changed by packaging.
 

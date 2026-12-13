@@ -81,3 +81,24 @@ it('pulls an entire pinned release or leaves the previous local inputs untouched
   await expect(pull({ dataDir: dir })).rejects.toThrow(b.id)
   expect(await readJson(record)).toMatchObject({ tag: 'A' })
 })
+
+it('removes obsolete publication names and preserves immutable objects', async () => {
+  const a = await publish('A')
+  const filename = 'protocols/' + id + '.json'
+  const dir = path.join(root, 'generated')
+  await fs.unlink(path.join(dir, filename))
+  await fs.unlink(path.join(dir, 'status.json'))
+  await bundle({
+    dataDir: dir,
+    webDir: web,
+    registry: { feeds: [], metrics: [], disabledFeeds: [], protocols: [] },
+  })
+  const current = await readJson<Manifest>(path.join(web, 'manifest.json'))
+  expect(current.files[filename]).toBeUndefined()
+  await expect(fs.access(path.join(web, filename))).rejects.toMatchObject({ code: 'ENOENT' })
+  expect(current.files['status.json']).toBeUndefined()
+  expect(a.files['status.json']).toBeDefined()
+  await expect(
+    fs.access(path.join(web, 'objects', a.files[filename] + '.json')),
+  ).resolves.toBeUndefined()
+})

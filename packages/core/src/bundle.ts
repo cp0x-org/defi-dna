@@ -154,6 +154,17 @@ export async function bundle(
   }
   const tmp = path.join(webDir, randomUUID() + '.tmp')
   await fs.writeFile(tmp, JSON.stringify(await manifestFor(files)) + '\n', 'utf8')
+  // Named compatibility paths describe this publication only. Existing
+  // readers keep their immutable objects even when a protocol disappears.
+  for (const entry of await fs.readdir(protocolsDir, { withFileTypes: true })) {
+    if (
+      entry.isFile() &&
+      entry.name.endsWith('.json') &&
+      !Object.hasOwn(files, 'protocols/' + entry.name)
+    ) {
+      await fs.unlink(path.join(protocolsDir, entry.name))
+    }
+  }
   await fs.rename(tmp, path.join(webDir, 'manifest.json'))
   return { bundle: index, records }
 }
