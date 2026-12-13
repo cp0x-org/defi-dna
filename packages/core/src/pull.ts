@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { dataPaths, paths, readJson } from './registry.ts'
+import { checkedIndex, readSnapshot, storedNames, namesById } from './snapshot.ts'
+import { asJson, installSnapshot, recordFile, obsoleteRecords } from './install.ts'
 import { openRelease } from './release.ts'
 import type { Protocol, IndexBundle } from './types.ts'
 
@@ -33,26 +35,24 @@ export async function pull(
     return body
   }
   const rawIndex = await required('index.json')
-  const index = JSON.parse(rawIndex) as IndexBundle
+  const index = checkedIndex(JSON.parse(rawIndex) as IndexBundle)
+  const published = namesById(index.rows.map((row) => row.id))
+  const wanted = protocols.map((p) => p.id)
+  namesById(wanted)
   const [changelog, metrics, status] = await Promise.all([
     required('changelog.json'),
     required('metrics.json'),
     release.read('status.json'),
   ])
-  if (
-    !status &&
-    (typeof index.generatedAt !== 'string' || !Number.isFinite(Date.parse(index.generatedAt)))
-  ) {
-    throw new Error('Missing collection time in release ' + release.id)
-  }
   const records = await Promise.all(
     protocols.map(async ({ id }) => {
-      const body = await release.read('protocols/' + id + '.json')
-      const row = index.rows.find((r) => r.id === id)
+      const actual = published.get(id.toLowerCase()) ?? id
+      const body = await release.read('protocols/' + actual + '.json')
+      const row = index.rows.find((r) => r.id === actual)
       if (!body && row && (Object.values(row.feeds).some(Boolean) || row.errors?.length)) {
         throw new Error('Missing published record ' + id + ' from release ' + release.id)
       }
-      return { id, body }
+      return { id: actual, body }
     }),
   )
   await fs.mkdir(data.dir, { recursive: true })
@@ -69,14 +69,26 @@ export async function pull(
     await fs.writeFile(incoming.index, rawIndex, 'utf8')
     await fs.writeFile(incoming.changelog, changelog, 'utf8')
     await fs.writeFile(incoming.metricsData, metrics, 'utf8')
-    if (status) await fs.writeFile(incoming.status, status, 'utf8')
-    await fs.rm(data.records, { recursive: true, force: true })
-    await fs.rename(incoming.records, data.records)
-    await fs.rename(incoming.index, data.index)
-    await fs.rename(incoming.changelog, data.changelog)
-    await fs.rename(incoming.metricsData, data.metricsData)
-    if (status) await fs.rename(incoming.status, data.status)
-    else await fs.rm(data.status, { force: true })
+    if (status !== null) await fs.writeFile(incoming.status, status, 'utf8')
+    const checked = await readSnapshot(stage, wanted)
+    const previous = await storedNames(data.records)
+    const original = new Map(records.map((entry) => [entry.id, entry.body]))
+    const writes = [...checked.records.values()].map((record) =>
+      recordFile(
+        data.records,
+        previous,
+        record.protocolId,
+        original.get(record.protocolId) ?? asJson(record),
+      ),
+    )
+    writes.push(
+      { file: data.index, body: rawIndex },
+      { file: data.metricsData, body: metrics },
+      { file: data.changelog, body: changelog },
+    )
+    writes.push(status === null ? { file: data.status } : { file: data.status, body: status })
+    writes.push(...obsoleteRecords(data.records, previous, [...checked.records.keys()]))
+    await installSnapshot(writes)
   } finally {
     await fs.rm(stage, { recursive: true, force: true })
   }

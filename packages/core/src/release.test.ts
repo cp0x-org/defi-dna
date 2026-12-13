@@ -24,6 +24,7 @@ afterEach(async () => {
 
 async function publish(tag: string) {
   const dir = path.join(root, 'generated')
+  const generatedAt = tag === 'A' ? '2023-01-01T00:00:00.000Z' : '2023-02-01T00:00:00.000Z'
   const registry = {
     feeds: [],
     metrics: [],
@@ -35,11 +36,11 @@ async function publish(tag: string) {
     path.join(dir, 'protocols', id + '.json'),
     JSON.stringify({ protocolId: id, feeds: {}, tag }),
   )
-  await fs.writeFile(path.join(dir, 'metrics.json'), JSON.stringify({ [id]: { tag } }))
   await fs.writeFile(
-    path.join(dir, 'status.json'),
-    JSON.stringify({ generatedAt: tag, sources: {} }),
+    path.join(dir, 'metrics.json'),
+    JSON.stringify({ [id]: { tvl: { value: tag === 'A' ? 1 : 2, fetchedAt: generatedAt } } }),
   )
+  await fs.writeFile(path.join(dir, 'status.json'), JSON.stringify({ generatedAt, sources: {} }))
   await bundle({ dataDir: dir, webDir: web, registry })
   return readJson<Manifest>(path.join(web, 'manifest.json'))
 }
@@ -76,7 +77,9 @@ it('pulls an entire pinned release or leaves the previous local inputs untouched
   await pull({ dataDir: dir })
   const record = path.join(dir, 'protocols', id + '.json')
   expect(await readJson(record)).toMatchObject({ tag: 'A' })
-  expect(await readJson(path.join(dir, 'metrics.json'))).toMatchObject({ [id]: { tag: 'A' } })
+  expect(await readJson(path.join(dir, 'metrics.json'))).toMatchObject({
+    [id]: { tvl: { value: 1 } },
+  })
   await fs.writeFile(path.join(web, 'objects', b.files['metrics.json'] + '.json'), '{}')
   await expect(pull({ dataDir: dir })).rejects.toThrow(b.id)
   expect(await readJson(record)).toMatchObject({ tag: 'A' })
@@ -157,4 +160,74 @@ it('keeps the exact new spelling on case-only protocol renames', async () => {
   expect(await fs.readdir(path.join(web, 'protocols'))).toEqual([id + '.json'])
   expect(await readJson(path.join(web, file))).toMatchObject({ tag: 'B' })
   expect(current.files[file]).not.toBe(old.files[file])
+})
+
+it.each(['record', 'status', 'metrics', 'changelog'])(
+  'refuses a structurally invalid %s before installation',
+  async (kind) => {
+    const dir = path.join(root, 'pulled')
+    const revision = 'd'.repeat(40)
+    const stamp = '2023-09-01T00:00:00.000Z'
+    const filename = 'protocols/' + id + '.json'
+    const files: Record<string, unknown> = {
+      'index.json': { generatedAt: stamp, rows: [{ id, feeds: {} }] },
+      'metrics.json': {},
+      'changelog.json': [],
+      [filename]: { protocolId: id, feeds: {}, tag: 'before' },
+    }
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes('/commits/')) return Response.json({ sha: revision })
+      const file = url.split(revision + '/')[1]
+      if (file && file in files) return Response.json(files[file])
+      return new Response('', { status: 404 })
+    })
+    await pull({ dataDir: dir })
+    files[filename] = { protocolId: id, feeds: kind === 'record' ? [] : {}, tag: 'after' }
+    if (kind === 'status') files['status.json'] = null
+    if (kind === 'metrics') files['metrics.json'] = []
+    if (kind === 'changelog') files['changelog.json'] = {}
+    await expect(pull({ dataDir: dir })).rejects.toThrow()
+    expect(await readJson(path.join(dir, filename))).toMatchObject({ tag: 'before' })
+    expect(await readJson(path.join(dir, 'metrics.json'))).toEqual({})
+  },
+)
+
+it('keeps the previous compatibility tree when an output cannot be installed', async () => {
+  const original = await publish('A')
+  const before = path.join(web, 'protocols', id + '.json')
+  await fs.mkdir(path.join(root, 'empty'))
+  const index = path.join(web, 'index.json')
+  await fs.rename(index, index + '.bak')
+  await fs.mkdir(index)
+  await expect(
+    bundle({
+      dataDir: path.join(root, 'empty'),
+      webDir: web,
+      registry: { feeds: [], metrics: [], disabledFeeds: [], protocols: [] },
+    }),
+  ).rejects.toThrow()
+  expect(await readJson(before)).toMatchObject({ tag: 'A' })
+  expect(await readJson(path.join(web, 'manifest.json'))).toEqual(original)
+})
+
+it('restores every compatibility file if replacing the manifest fails', async () => {
+  const original = await publish('A')
+  const before = await fs.readFile(path.join(web, 'index.json'))
+  const rename = fs.rename
+  const hook = vi.spyOn(fs, 'rename').mockImplementation(async (from, to) => {
+    if (String(to) === path.join(web, 'manifest.json') && String(from).endsWith('.tmp'))
+      throw Error('simulated manifest failure')
+    await rename(from, to)
+  })
+  try {
+    await expect(publish('B')).rejects.toThrow('simulated manifest failure')
+  } finally {
+    hook.mockRestore()
+  }
+  expect(await readJson(path.join(web, 'manifest.json'))).toEqual(original)
+  expect(await readJson(path.join(web, 'protocols', id + '.json'))).toMatchObject({ tag: 'A' })
+  expect(await fs.readFile(path.join(web, 'index.json'))).toEqual(before)
+  expect(
+    (await fs.readdir(web)).filter((name) => name.endsWith('.tmp') || name.endsWith('.bak')),
+  ).toEqual([])
 })

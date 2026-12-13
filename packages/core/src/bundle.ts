@@ -2,18 +2,17 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 import { digest, manifestFor } from './release.ts'
 import path from 'node:path'
-import { readRecord } from './collect.ts'
-import { dataPaths, loadRegistry, paths, optionalJson, type Registry } from './registry.ts'
+import { readSnapshot, storedNames } from './snapshot.ts'
+import { asJson, installSnapshot, recordFile, obsoleteRecords } from './install.ts'
+import { dataPaths, loadRegistry, paths, type Registry } from './registry.ts'
 import { readStatus } from './status.ts'
 import type {
   FeedBrief,
   FeedData,
   IndexBundle,
   IndexRow,
-  MetricsFile,
   ProtocolRecord,
   Reading,
-  RunStatus,
 } from './types.ts'
 
 export interface BundleOptions {
@@ -73,19 +72,16 @@ export async function bundle(
   const data = dataPaths(options.dataDir)
   const webDir = options.webDir ?? paths.webData
   const feeds = registry.feeds.map(({ feed }) => feed)
-  const metrics: MetricsFile = (await optionalJson<MetricsFile>(data.metricsData)) ?? {}
-  const status = await optionalJson<RunStatus>(data.status)
-  const previous = status ? undefined : await optionalJson<IndexBundle>(data.index)
-  const changes = (await optionalJson<unknown[]>(data.changelog)) ?? []
-  if (!Array.isArray(changes)) throw new Error('Invalid change log')
-  const changelog = JSON.stringify(changes, null, 2) + '\n'
-
+  const inputs = await readSnapshot(
+    data.dir,
+    registry.protocols.map((p) => p.id),
+  )
+  const { status, previous, metrics } = inputs
+  const changelog = asJson(inputs.changes)
   const records: ProtocolRecord[] = []
   const rows: IndexRow[] = []
   for (const protocol of registry.protocols) {
-    const record = await readRecord(protocol.id, data.records)
-    if (record && record.protocolId !== protocol.id)
-      throw new Error('Mismatched protocol ' + protocol.id)
+    const record = inputs.records.get(protocol.id)
     if (record) records.push(record)
     const readings: Record<string, Reading> = {}
     const briefs: Record<string, FeedBrief> = {}
@@ -114,33 +110,20 @@ export async function bundle(
     rows,
   }
 
-  const json = `${JSON.stringify(index, null, 2)}\n`
-  await fs.mkdir(path.dirname(data.index), { recursive: true })
-  await fs.writeFile(data.index, json, 'utf8')
-
+  const json = asJson(index)
   const protocolsDir = path.join(webDir, 'protocols')
-  await fs.mkdir(protocolsDir, { recursive: true })
-  // Remove obsolete directory entries before installing their replacements.
-  // A case-insensitive volume preserves the previous spelling on overwrite.
-  const names = new Set(records.map((r) => r.protocolId + '.json'))
-  for (const entry of await fs.readdir(protocolsDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith('.json') && !names.has(entry.name))
-      await fs.unlink(path.join(protocolsDir, entry.name))
-  }
-  await fs.writeFile(path.join(webDir, 'index.json'), json, 'utf8')
-  for (const record of records) {
-    await fs.writeFile(
-      path.join(protocolsDir, `${record.protocolId}.json`),
-      `${JSON.stringify(record, null, 2)}\n`,
-      'utf8',
-    )
-  }
-  await fs.writeFile(
-    path.join(webDir, 'metrics.json'),
-    `${JSON.stringify(metrics, null, 2)}\n`,
-    'utf8',
+  const prior = await storedNames(protocolsDir)
+  const outputIndex = path.join(webDir, 'index.json')
+  const writes = records.map((record) =>
+    recordFile(protocolsDir, prior, record.protocolId, asJson(record)),
   )
-  await fs.writeFile(path.join(webDir, 'changelog.json'), changelog, 'utf8')
+  if (path.resolve(data.index) !== path.resolve(outputIndex))
+    writes.push({ file: data.index, body: json })
+  writes.push(
+    { file: outputIndex, body: json },
+    { file: path.join(webDir, 'metrics.json'), body: asJson(metrics) },
+    { file: path.join(webDir, 'changelog.json'), body: changelog },
+  )
   // Hash the exact exported bytes. Only the manifest changes location in place.
   const files: Record<string, string> = {}
   const objects = path.join(webDir, 'objects')
@@ -148,8 +131,12 @@ export async function bundle(
   const publish = async (file: string, body: string) => {
     const hash = await digest(new TextEncoder().encode(body))
     const tmp = path.join(objects, randomUUID() + '.tmp')
-    await fs.writeFile(tmp, body, 'utf8')
-    await fs.rename(tmp, path.join(objects, hash + '.json'))
+    try {
+      await fs.writeFile(tmp, body, 'utf8')
+      await fs.rename(tmp, path.join(objects, hash + '.json'))
+    } finally {
+      await fs.rm(tmp, { force: true })
+    }
     files[file] = hash
   }
   await publish('index.json', json)
@@ -162,8 +149,18 @@ export async function bundle(
       `${JSON.stringify(record, null, 2)}\n`,
     )
   }
-  const tmp = path.join(webDir, randomUUID() + '.tmp')
-  await fs.writeFile(tmp, JSON.stringify(await manifestFor(files)) + '\n', 'utf8')
-  await fs.rename(tmp, path.join(webDir, 'manifest.json'))
+  writes.push({
+    file: path.join(webDir, 'manifest.json'),
+    body: JSON.stringify(await manifestFor(files)) + '\n',
+  })
+  // Unrelated old names are retired only after the new publication is ready.
+  writes.push(
+    ...obsoleteRecords(
+      protocolsDir,
+      prior,
+      records.map((r) => r.protocolId),
+    ),
+  )
+  await installSnapshot(writes)
   return { bundle: index, records }
 }

@@ -1,7 +1,8 @@
-import fs from 'node:fs/promises'
-import path from 'node:path'
+import { asJson, installSnapshot, recordFile } from './install.ts'
+import { readSnapshot } from './snapshot.ts'
+export { readRecord } from './snapshot.ts'
 import { Http } from './http.ts'
-import { dataPaths, loadRegistry, optionalJson, type Registry } from './registry.ts'
+import { dataPaths, loadRegistry, type Registry } from './registry.ts'
 import { validateFeedData, validateMetricData } from './validate.ts'
 import type {
   AdapterContext,
@@ -65,6 +66,12 @@ const CONCURRENCY = 4
 export async function collect(options: CollectOptions = {}): Promise<CollectSummary> {
   const registry = options.registry ?? (await loadRegistry())
   const data = dataPaths(options.dataDir)
+  // Validate the entire baseline before starting adapters or publishing any
+  // record. A retry must still see the original input for every change.
+  const baseline = await readSnapshot(
+    data.dir,
+    registry.protocols.map((p) => p.id),
+  )
   const print = options.print ?? console.log
   const now = new Date()
   const fetchedAt = now.toISOString()
@@ -121,11 +128,11 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
 
   const feedIds = registry.feeds.map(({ feed }) => feed.id)
   const metricIds = registry.metrics.map(({ metric }) => metric.id)
-  const metricsBefore: MetricsFile = (await optionalJson<MetricsFile>(data.metricsData)) ?? {}
+  const metricsBefore = baseline.metrics
   const metricsFile: MetricsFile = {}
   const changes: Change[] = []
   const records = await inParallel(protocols, CONCURRENCY, async (protocol) => {
-    const previous = await readRecord(protocol.id, data.records)
+    const previous = baseline.records.get(protocol.id)
     const record: ProtocolRecord = {
       protocolId: protocol.id,
       // A partial run (--protocol / --source) refreshes part of a record; the
@@ -207,7 +214,6 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
       }
     }
 
-    await writeJson(path.join(data.records, `${record.protocolId}.json`), record)
     print(`  ${protocol.id.padEnd(14)} ${flags(record, feedIds)}`)
     return record
   })
@@ -216,9 +222,8 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
   for (const protocol of registry.protocols) {
     metricsFile[protocol.id] ??= carry(metricsBefore[protocol.id], metricIds)
   }
-  await writeJson(data.metricsData, metricsFile)
-  await writeStatus(
-    data.status,
+  const status = nextStatus(
+    baseline.status?.sources ?? baseline.previous?.sources ?? {},
     [...feeds, ...metrics].map(({ adapter }) => adapter.id),
     [...feedIds, ...metricIds],
     (id) => {
@@ -232,7 +237,19 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
     },
     fetchedAt,
   )
-  await appendChangelog(data.changelog, changes)
+  const updates = records.map((row) =>
+    recordFile(data.records, baseline.names, row.protocolId, asJson(row)),
+  )
+  updates.push(
+    { file: data.metricsData, body: asJson(metricsFile) },
+    { file: data.status, body: asJson(status) },
+  )
+  if (changes.length)
+    updates.push({
+      file: data.changelog,
+      body: asJson([...changes, ...baseline.changes].slice(0, MAX_CHANGES)),
+    })
+  await installSnapshot(updates)
   return { records, changes, failures }
 }
 
@@ -241,17 +258,16 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
  * Sources this run did not touch keep their entries; sources that left the
  * registry are dropped.
  */
-async function writeStatus(
-  file: string,
+function nextStatus(
+  previous: RunStatus['sources'],
   ran: string[],
   known: string[],
   outcome: (id: string) => { ok?: boolean; note?: string },
   now: string,
-): Promise<void> {
-  const previous = await optionalJson<RunStatus>(file)
+): RunStatus {
   const sources: Record<string, SourceStatus> = {}
   for (const id of known) {
-    const before = previous?.sources[id] ?? {}
+    const before = previous[id] ?? {}
     if (!ran.includes(id)) {
       if (Object.keys(before).length > 0) sources[id] = before
       continue
@@ -263,7 +279,7 @@ async function writeStatus(
       ...(note ? { note } : {}),
     }
   }
-  await writeJson(file, { generatedAt: now, sources } satisfies RunStatus)
+  return { generatedAt: now, sources }
 }
 
 /** Equal once `since` is set aside; key order and absent-vs-undefined do not count. */
@@ -297,28 +313,6 @@ function flags(record: ProtocolRecord, feedIds: string[]): string {
   return `[${feedIds.map(mark).join('')}]`
 }
 
-export async function readRecord(
-  protocolId: string,
-  records: string = dataPaths().records,
-): Promise<ProtocolRecord | null> {
-  const record = await optionalJson<ProtocolRecord>(path.join(records, protocolId + '.json'))
-  if (record === undefined) return null
-  if (
-    record.protocolId !== protocolId ||
-    !record.feeds ||
-    typeof record.feeds !== 'object' ||
-    Array.isArray(record.feeds)
-  ) {
-    throw new Error('Invalid protocol record ' + protocolId)
-  }
-  return record
-}
-
-async function writeJson(file: string, value: unknown): Promise<void> {
-  await fs.mkdir(path.dirname(file), { recursive: true })
-  await fs.writeFile(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
-}
-
 /** Keep stored values for the ids we are not refreshing; drop ids that left the registry. */
 function carry<T>(stored: Record<string, T> | undefined, ids: string[]): Record<string, T> {
   const out: Record<string, T> = {}
@@ -330,13 +324,6 @@ function carry<T>(stored: Record<string, T> | undefined, ids: string[]): Record<
 }
 
 const MAX_CHANGES = 1000
-
-/** The change log is append-only: it is the history of what the feeds published. */
-async function appendChangelog(file: string, changes: Change[]): Promise<void> {
-  if (changes.length === 0) return
-  const existing = (await optionalJson<Change[]>(file)) ?? []
-  await writeJson(file, [...changes, ...existing].slice(0, MAX_CHANGES))
-}
 
 async function inParallel<T, R>(
   items: T[],

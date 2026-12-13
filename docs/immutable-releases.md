@@ -31,3 +31,23 @@ interpretations are changed by packaging.
 Exercise publication changes in the middle of a read, a missing object,
 tampering, concurrent opens, an explicit reset and the previous GitHub
 format. Verify the bundle against the actual published protocol set.
+
+## Collector consistency
+
+Collection, publication and pull validate the stored feed cells, metrics,
+change history and source timestamps before replacing generated files. A
+collector reading an older index without a status file starts with that
+index's source timestamps. A partial refresh keeps the untouched entries.
+A case-only rename uses the previous record only when its ID matches the
+original directory entry. Ambiguous names fail validation.
+
+Stage all writes before installing them. Keep the previous files until
+installation succeeds. An installation error restores those files so a retry
+still sees the original values and logs the change once. Unrelated retired
+protocol names are removed only after installing the new manifest. Content
+objects remain available for previous releases.
+
+Rollback handles a reported filesystem error in the running process. The
+file set is not a database transaction across a power loss or independent
+concurrent writers. Use a single writer for the generated directory. Readers
+requiring a coherent release use the manifest and immutable objects.

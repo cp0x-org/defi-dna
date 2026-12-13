@@ -274,3 +274,67 @@ describe('bundle', () => {
     expect(p2).not.toHaveProperty('errors')
   })
 })
+
+describe('collector snapshot integrity', () => {
+  it.each(['status.json', 'changelog.json', 'protocols/p2.json'])(
+    'rejects broken %s before changing any input',
+    async (file) => {
+      await run(registry([answering('f1', { p1: A })]))
+      const damaged = path.join(dir, file)
+      const previous = await fs.readFile(damaged)
+      const old = await fs.readFile(path.join(dir, 'protocols/p1.json'))
+      await fs.writeFile(damaged, 'null')
+      const next = registry([answering('f1', { p1: B })])
+      await expect(run(next)).rejects.toThrow()
+      await new Promise<void>((resolve) => setImmediate(resolve))
+      expect(await fs.readFile(path.join(dir, 'protocols/p1.json'))).toEqual(old)
+      await fs.writeFile(damaged, previous)
+      const retried = await run(next)
+      expect(retried.changes).toContainEqual(
+        expect.objectContaining({ protocolId: 'p1', from: 'A', to: 'B' }),
+      )
+      expect((await run(next)).changes).toHaveLength(0)
+    },
+  )
+
+  it('keeps the stored history and disabled cells for a verified case rename', async () => {
+    await run(registry([answering('f1', { p1: A }), answering('f2', { p1: B })]))
+    const from = await record('p1')
+    const next = registry([answering('f1', { P1: B }), answering('f2', {})])
+    next.protocols = protocols.map((p) => (p.id === 'p1' ? { ...p, id: 'P1' } : p))
+    const result = await run(next, { sources: ['f1'] })
+    expect(result.changes).toContainEqual(
+      expect.objectContaining({ protocolId: 'P1', from: 'A', to: 'B' }),
+    )
+    expect((await record('P1')).feeds.f2).toEqual(from.feeds.f2)
+    expect((await fs.readdir(path.join(dir, 'protocols'))).sort()).toEqual(['P1.json', 'p2.json'])
+    await fs.writeFile(
+      path.join(dir, 'protocols/P1.json'),
+      JSON.stringify({ ...from, protocolId: 'other' }),
+    )
+    await expect(run(next)).rejects.toThrow()
+  })
+
+  it('keeps unselected source timestamps from a release with only an index', async () => {
+    const reg = registry([answering('f1', { p1: A }), answering('f2', { p2: B })])
+    const stamp = '2021-01-01T00:00:00.000Z'
+    const sources = { f2: { lastRunAt: stamp, lastOkAt: stamp } }
+    await fs.writeFile(
+      path.join(dir, 'index.json'),
+      JSON.stringify({ generatedAt: stamp, sources, rows: [] }),
+    )
+    await run(reg, { sources: ['f1'] })
+    const result = await bundle({ dataDir: dir, webDir: path.join(dir, 'web'), registry: reg })
+    expect(result.bundle.sources?.f2).toEqual(sources.f2)
+    expect((await read<RunStatus>('status.json')).sources.f2).toEqual(sources.f2)
+  })
+})
+
+it('keeps the published metric byte order when validating an unchanged input', async () => {
+  const web = path.join(dir, 'web')
+  const metrics = { p2: {}, p1: {} }
+  const raw = JSON.stringify(metrics, null, 2) + '\n'
+  await fs.writeFile(path.join(dir, 'metrics.json'), raw)
+  await bundle({ registry: registry([]), dataDir: dir, webDir: web })
+  expect(await fs.readFile(path.join(web, 'metrics.json'), 'utf8')).toBe(raw)
+})
