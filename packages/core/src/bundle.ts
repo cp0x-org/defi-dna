@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import { digest, manifestFor } from './release.ts'
 import path from 'node:path'
 import { readRecord } from './collect.ts'
-import { dataPaths, loadRegistry, paths, readJson, type Registry } from './registry.ts'
+import { dataPaths, loadRegistry, paths, optionalJson, type Registry } from './registry.ts'
 import { readStatus } from './status.ts'
 import type {
   FeedBrief,
@@ -73,8 +73,12 @@ export async function bundle(
   const data = dataPaths(options.dataDir)
   const webDir = options.webDir ?? paths.webData
   const feeds = registry.feeds.map(({ feed }) => feed)
-  const metrics = await readJson<MetricsFile>(data.metricsData).catch(() => ({}) as MetricsFile)
-  const status = await readJson<RunStatus>(data.status).catch(() => null)
+  const metrics: MetricsFile = (await optionalJson<MetricsFile>(data.metricsData)) ?? {}
+  const status = await optionalJson<RunStatus>(data.status)
+  const previous = status ? undefined : await optionalJson<IndexBundle>(data.index)
+  const changes = (await optionalJson<unknown[]>(data.changelog)) ?? []
+  if (!Array.isArray(changes)) throw new Error('Invalid change log')
+  const changelog = JSON.stringify(changes, null, 2) + '\n'
 
   const records: ProtocolRecord[] = []
   const rows: IndexRow[] = []
@@ -105,8 +109,8 @@ export async function bundle(
   }
 
   const index: IndexBundle = {
-    generatedAt: status?.generatedAt ?? new Date().toISOString(),
-    ...(status ? { sources: status.sources } : {}),
+    generatedAt: status?.generatedAt ?? previous?.generatedAt ?? new Date().toISOString(),
+    ...((status ?? previous)?.sources ? { sources: (status ?? previous)?.sources } : {}),
     rows,
   }
 
@@ -116,6 +120,13 @@ export async function bundle(
 
   const protocolsDir = path.join(webDir, 'protocols')
   await fs.mkdir(protocolsDir, { recursive: true })
+  // Remove obsolete directory entries before installing their replacements.
+  // A case-insensitive volume preserves the previous spelling on overwrite.
+  const names = new Set(records.map((r) => r.protocolId + '.json'))
+  for (const entry of await fs.readdir(protocolsDir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith('.json') && !names.has(entry.name))
+      await fs.unlink(path.join(protocolsDir, entry.name))
+  }
   await fs.writeFile(path.join(webDir, 'index.json'), json, 'utf8')
   for (const record of records) {
     await fs.writeFile(
@@ -129,7 +140,6 @@ export async function bundle(
     `${JSON.stringify(metrics, null, 2)}\n`,
     'utf8',
   )
-  const changelog = await fs.readFile(data.changelog, 'utf8').catch(() => '[]\n')
   await fs.writeFile(path.join(webDir, 'changelog.json'), changelog, 'utf8')
   // Hash the exact exported bytes. Only the manifest changes location in place.
   const files: Record<string, string> = {}
@@ -154,17 +164,6 @@ export async function bundle(
   }
   const tmp = path.join(webDir, randomUUID() + '.tmp')
   await fs.writeFile(tmp, JSON.stringify(await manifestFor(files)) + '\n', 'utf8')
-  // Named compatibility paths describe this publication only. Existing
-  // readers keep their immutable objects even when a protocol disappears.
-  for (const entry of await fs.readdir(protocolsDir, { withFileTypes: true })) {
-    if (
-      entry.isFile() &&
-      entry.name.endsWith('.json') &&
-      !Object.hasOwn(files, 'protocols/' + entry.name)
-    ) {
-      await fs.unlink(path.join(protocolsDir, entry.name))
-    }
-  }
   await fs.rename(tmp, path.join(webDir, 'manifest.json'))
   return { bundle: index, records }
 }

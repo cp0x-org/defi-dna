@@ -102,3 +102,59 @@ it('removes obsolete publication names and preserves immutable objects', async (
     fs.access(path.join(web, 'objects', a.files[filename] + '.json')),
   ).resolves.toBeUndefined()
 })
+
+it('retains the original collection date after a legacy pull without status', async () => {
+  const dir = path.join(root, 'pulled')
+  const sha = 'e'.repeat(40)
+  const stamp = '2021-01-01T00:00:00.000Z'
+  const files: Record<string, unknown> = {
+    'index.json': { generatedAt: stamp, rows: [] },
+    'metrics.json': {},
+    'changelog.json': [],
+  }
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (url.includes('/commits/')) return Response.json({ sha })
+    const file = url.split(sha + '/')[1]
+    if (file && file in files) return Response.json(files[file])
+    return new Response('', { status: 404 })
+  })
+  await pull({ dataDir: dir })
+  const result = await bundle({
+    dataDir: dir,
+    webDir: web,
+    registry: { feeds: [], metrics: [], disabledFeeds: [], protocols: [] },
+  })
+  expect(result.bundle.generatedAt).toBe(stamp)
+  expect(
+    (await readJson<Manifest>(path.join(web, 'manifest.json'))).files['status.json'],
+  ).toBeUndefined()
+})
+
+it.each(['{', 'null', '{}'])(
+  'a damaged input cannot prune the last good copy (%s)',
+  async (broken) => {
+    const first = await publish('A')
+    const dir = path.join(root, 'generated')
+    const filename = 'protocols/' + id + '.json'
+    const registry = {
+      feeds: [],
+      metrics: [],
+      disabledFeeds: [],
+      protocols: [{ id, name: 'Fixture', category: 'lending' }],
+    }
+    await fs.writeFile(path.join(dir, filename), broken)
+    await expect(bundle({ dataDir: dir, webDir: web, registry })).rejects.toThrow()
+    expect(await readJson(path.join(web, 'manifest.json'))).toEqual(first)
+    expect(await readJson(path.join(web, filename))).toMatchObject({ tag: 'A' })
+  },
+)
+
+it('keeps the exact new spelling on case-only protocol renames', async () => {
+  const old = await publish('A')
+  const file = 'protocols/' + id + '.json'
+  await fs.rename(path.join(web, file), path.join(web, 'protocols/' + id.toUpperCase() + '.json'))
+  const current = await publish('B')
+  expect(await fs.readdir(path.join(web, 'protocols'))).toEqual([id + '.json'])
+  expect(await readJson(path.join(web, file))).toMatchObject({ tag: 'B' })
+  expect(current.files[file]).not.toBe(old.files[file])
+})

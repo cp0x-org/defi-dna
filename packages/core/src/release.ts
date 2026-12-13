@@ -55,21 +55,36 @@ const pinGitHub = async (root: string) => {
     )
   if (!match) throw new Error('Missing release manifest at ' + root)
   const [, repo, kind = '', name, dir] = match
-  const ref = kind + decodeURIComponent(name!)
-  if (
-    !/^[\w./-]+$/.test(ref) ||
-    ref.split('/').some((part) => !part || part === '..' || part === '.')
-  )
-    throw new Error('Invalid data reference')
-  const revision = await request(
-    'https://api.github.com/repos/' + repo + '/commits/' + encodeURIComponent(ref),
-  )
-  if (!revision.ok) throw new Error('Cannot resolve the data release (' + revision.status + ')')
+  // Qualified ref names may contain slashes. Resolve prefixes in order.
+  // Git does not allow a ref and a nested ref below it in one namespace.
+  const tail = dir!.split('/').filter(Boolean)
+  let ref = kind + decodeURIComponent(name!)
+  let revision: Response
+  for (;;) {
+    if (
+      !/^[\w./-]+$/.test(ref) ||
+      ref.split('/').some((part) => !part || part === '..' || part === '.')
+    )
+      throw new Error('Invalid data reference')
+    revision = await request(
+      'https://api.github.com/repos/' + repo + '/commits/' + encodeURIComponent(ref),
+    )
+    if (revision.ok) break
+    if (!kind || !tail.length || (revision.status !== 404 && revision.status !== 422))
+      throw new Error('Cannot resolve the data release (' + revision.status + ')')
+    ref += '/' + decodeURIComponent(tail.shift()!)
+  }
   const commit = (await revision.json()) as { sha?: string }
   if (!commit.sha || !/^[a-f0-9]{40}$/.test(commit.sha)) throw new Error('Invalid release revision')
   return {
     sha: commit.sha,
-    root: 'https://raw.githubusercontent.com/' + repo + '/' + commit.sha + '/' + dir,
+    root:
+      'https://raw.githubusercontent.com/' +
+      repo +
+      '/' +
+      commit.sha +
+      '/' +
+      (tail.length ? tail.join('/') + '/' : ''),
   }
 }
 

@@ -124,6 +124,19 @@ it.each(['heads', 'tags'])(
   },
 )
 
+it.each(['heads', 'tags'])('resolves a nested %s ref and its data directory', async (kind) => {
+  const sha = '7'.repeat(40)
+  const repo = 'https://raw.githubusercontent.com/org/data/'
+  const ref = 'refs/' + kind + '/release/v1'
+  data.set(
+    'https://api.github.com/repos/org/data/commits/' + encodeURIComponent(ref),
+    JSON.stringify({ sha }),
+  )
+  data.set(repo + sha + '/snapshot/index.json', '{"rows":[]}')
+  const result = await openRelease(repo + ref + '/snapshot')
+  expect(await result.read('index.json')).toBe('{"rows":[]}')
+})
+
 it('treats status as optional only when it was not promised', async () => {
   const sha = '9'.repeat(40)
   data.set('https://api.github.com/repos/org/data/commits/main', JSON.stringify({ sha }))

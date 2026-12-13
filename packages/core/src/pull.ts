@@ -32,12 +32,19 @@ export async function pull(
     if (!body) throw new Error('Missing ' + file + ' from release ' + release.id)
     return body
   }
-  const index = JSON.parse(await required('index.json')) as IndexBundle
+  const rawIndex = await required('index.json')
+  const index = JSON.parse(rawIndex) as IndexBundle
   const [changelog, metrics, status] = await Promise.all([
     required('changelog.json'),
     required('metrics.json'),
     release.read('status.json'),
   ])
+  if (
+    !status &&
+    (typeof index.generatedAt !== 'string' || !Number.isFinite(Date.parse(index.generatedAt)))
+  ) {
+    throw new Error('Missing collection time in release ' + release.id)
+  }
   const records = await Promise.all(
     protocols.map(async ({ id }) => {
       const body = await release.read('protocols/' + id + '.json')
@@ -59,11 +66,13 @@ export async function pull(
       await fs.writeFile(path.join(incoming.records, id + '.json'), body, 'utf8')
       written++
     }
+    await fs.writeFile(incoming.index, rawIndex, 'utf8')
     await fs.writeFile(incoming.changelog, changelog, 'utf8')
     await fs.writeFile(incoming.metricsData, metrics, 'utf8')
     if (status) await fs.writeFile(incoming.status, status, 'utf8')
     await fs.rm(data.records, { recursive: true, force: true })
     await fs.rename(incoming.records, data.records)
+    await fs.rename(incoming.index, data.index)
     await fs.rename(incoming.changelog, data.changelog)
     await fs.rename(incoming.metricsData, data.metricsData)
     if (status) await fs.rename(incoming.status, data.status)

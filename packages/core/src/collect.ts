@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { Http } from './http.ts'
-import { dataPaths, loadRegistry, readJson, type Registry } from './registry.ts'
+import { dataPaths, loadRegistry, optionalJson, type Registry } from './registry.ts'
 import { validateFeedData, validateMetricData } from './validate.ts'
 import type {
   AdapterContext,
@@ -121,9 +121,7 @@ export async function collect(options: CollectOptions = {}): Promise<CollectSumm
 
   const feedIds = registry.feeds.map(({ feed }) => feed.id)
   const metricIds = registry.metrics.map(({ metric }) => metric.id)
-  const metricsBefore = await readJson<MetricsFile>(data.metricsData).catch(
-    () => ({}) as MetricsFile,
-  )
+  const metricsBefore: MetricsFile = (await optionalJson<MetricsFile>(data.metricsData)) ?? {}
   const metricsFile: MetricsFile = {}
   const changes: Change[] = []
   const records = await inParallel(protocols, CONCURRENCY, async (protocol) => {
@@ -250,7 +248,7 @@ async function writeStatus(
   outcome: (id: string) => { ok?: boolean; note?: string },
   now: string,
 ): Promise<void> {
-  const previous = await readJson<RunStatus>(file).catch(() => null)
+  const previous = await optionalJson<RunStatus>(file)
   const sources: Record<string, SourceStatus> = {}
   for (const id of known) {
     const before = previous?.sources[id] ?? {}
@@ -303,11 +301,17 @@ export async function readRecord(
   protocolId: string,
   records: string = dataPaths().records,
 ): Promise<ProtocolRecord | null> {
-  try {
-    return await readJson<ProtocolRecord>(path.join(records, `${protocolId}.json`))
-  } catch {
-    return null
+  const record = await optionalJson<ProtocolRecord>(path.join(records, protocolId + '.json'))
+  if (record === undefined) return null
+  if (
+    record.protocolId !== protocolId ||
+    !record.feeds ||
+    typeof record.feeds !== 'object' ||
+    Array.isArray(record.feeds)
+  ) {
+    throw new Error('Invalid protocol record ' + protocolId)
   }
+  return record
 }
 
 async function writeJson(file: string, value: unknown): Promise<void> {
@@ -330,7 +334,7 @@ const MAX_CHANGES = 1000
 /** The change log is append-only: it is the history of what the feeds published. */
 async function appendChangelog(file: string, changes: Change[]): Promise<void> {
   if (changes.length === 0) return
-  const existing = await readJson<Change[]>(file).catch(() => [] as Change[])
+  const existing = (await optionalJson<Change[]>(file)) ?? []
   await writeJson(file, [...changes, ...existing].slice(0, MAX_CHANGES))
 }
 

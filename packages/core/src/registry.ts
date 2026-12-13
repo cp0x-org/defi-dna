@@ -115,6 +115,18 @@ export async function readJson<T>(file: string): Promise<T> {
   return JSON.parse(await fs.readFile(file, 'utf8')) as T
 }
 
+/** A missing optional input is different from a damaged publication. */
+export async function optionalJson<T>(file: string): Promise<T | undefined> {
+  try {
+    const result = await readJson<T>(file)
+    if (result === null) throw new Error('Invalid null publication input ' + file)
+    return result
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+    throw err
+  }
+}
+
 /** Adapter folders under `adapters/feeds` or `adapters/metrics`; `_`-prefixed ones are templates. */
 export async function listAdapters(group: string): Promise<string[]> {
   const entries = await fs.readdir(group, { withFileTypes: true })
