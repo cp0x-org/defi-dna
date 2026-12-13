@@ -81,7 +81,12 @@ jobs:
             printf '[]\n' > data-repo/changelog.json
           fi
 
-          git -C data-repo add -A -- index.json metrics.json status.json changelog.json protocols
+          # Keep earlier objects available to tabs opened before this refresh.
+          test -s apps/web/public/data/manifest.json
+          mkdir -p data-repo/objects
+          cp -a apps/web/public/data/objects/. data-repo/objects/
+          cp apps/web/public/data/manifest.json data-repo/manifest.json
+          git -C data-repo add -A -- index.json metrics.json status.json changelog.json protocols manifest.json objects
           if git -C data-repo diff --cached --quiet; then
             echo "No data changes"
             exit 0

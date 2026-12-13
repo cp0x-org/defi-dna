@@ -31,9 +31,12 @@ export const LoadState = ({
       <button className="button primary" type="button" onClick={onRetry}>
         Try again
       </button>
+      <button type="button" className="button" onClick={() => window.location.reload()}>
+        Load latest release
+      </button>
       <details>
         <summary>Technical details</summary>
-        <p>{error}</p>
+        <p style={{ overflowWrap: 'anywhere' }}>{error}</p>
         {help}
       </details>
     </div>

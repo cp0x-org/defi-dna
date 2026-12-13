@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { IndexBundle } from '@defi-dna/data'
 import { DAY, dateInfo, timeLabel } from '../shared/lib/view.ts'
+import { useReleaseId } from '../data/useData.ts'
 import { IconMark, IconTheme } from '../shared/ui/Icons.tsx'
 import { ExternalLink } from '../shared/ui/UI.tsx'
 import { NAV } from './routes.ts'
@@ -14,6 +15,7 @@ const STALE_AFTER = 2 * DAY
 
 export const Layout = ({ index }: { index: IndexBundle | null }) => {
   const location = useLocation()
+  const { data: release } = useReleaseId(index?.generatedAt)
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('defi-dna-theme') !== 'light'
@@ -109,6 +111,10 @@ export const Layout = ({ index }: { index: IndexBundle | null }) => {
           <span>Every verdict belongs to the feed that published it. No composite score.</span>
         </div>
         <div className="footer-links">
+          {release ? <span title={release}>Release {release.slice(0, 12)}</span> : null}
+          <button type="button" className="text-link" onClick={() => window.location.reload()}>
+            Load latest release
+          </button>
           <ExternalLink href={DATA_REPO}>Open data</ExternalLink>
           <ExternalLink href={`${REPO}/blob/main/CHARTER.md`}>Charter</ExternalLink>
           <ExternalLink href={REPO}>GitHub · AGPL-3.0</ExternalLink>

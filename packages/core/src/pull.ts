@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { dataPaths, paths, readJson } from './registry.ts'
-import type { Protocol } from './types.ts'
+import { openRelease } from './release.ts'
+import type { Protocol, IndexBundle } from './types.ts'
 
 /**
  * Download the published data into data/. `bundle()` then copies it to the web
@@ -23,37 +24,52 @@ export async function pull(
   const source = dataUrl.replace(/\/+$/, '')
   const { protocols } = await readJson<{ protocols: Protocol[] }>(paths.protocols)
 
-  // Read everything first: a failed download leaves the local copy untouched.
-  const changelog = await download(`${source}/changelog.json`)
-  const metrics = await download(`${source}/metrics.json`)
-  const status = await download(`${source}/status.json`)
-  const records = await Promise.all(
-    protocols.map(async ({ id }) => ({
-      id,
-      body: await download(`${source}/protocols/${id}.json`),
-    })),
-  )
-
-  await fs.rm(data.records, { recursive: true, force: true })
-  await fs.rm(paths.webData, { recursive: true, force: true })
-  await fs.mkdir(data.records, { recursive: true })
-  let written = 0
-  for (const { id, body } of records) {
-    // A protocol the published data has no record for yet is simply absent.
-    if (body == null) continue
-    await fs.writeFile(path.join(data.records, `${id}.json`), body, 'utf8')
-    written++
+  // Verify the complete selected release before replacing any collector inputs.
+  // The web directory retains immutable objects for tabs using older manifests.
+  const release = await openRelease(source)
+  const required = async (file: string) => {
+    const body = await release.read(file)
+    if (!body) throw new Error('Missing ' + file + ' from release ' + release.id)
+    return body
   }
-  await fs.writeFile(data.changelog, changelog ?? '[]\n', 'utf8')
-  await fs.writeFile(data.metricsData, metrics ?? '{}\n', 'utf8')
-  if (status) await fs.writeFile(data.status, status, 'utf8')
-  else await fs.rm(data.status, { force: true })
-  return { source, records: written }
-}
-
-async function download(url: string): Promise<string | null> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) })
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
-  return response.text()
+  const index = JSON.parse(await required('index.json')) as IndexBundle
+  const [changelog, metrics, status] = await Promise.all([
+    required('changelog.json'),
+    required('metrics.json'),
+    release.read('status.json'),
+  ])
+  const records = await Promise.all(
+    protocols.map(async ({ id }) => {
+      const body = await release.read('protocols/' + id + '.json')
+      const row = index.rows.find((r) => r.id === id)
+      if (!body && row && (Object.values(row.feeds).some(Boolean) || row.errors?.length)) {
+        throw new Error('Missing published record ' + id + ' from release ' + release.id)
+      }
+      return { id, body }
+    }),
+  )
+  await fs.mkdir(data.dir, { recursive: true })
+  const stage = await fs.mkdtemp(path.join(data.dir, '.pull-'))
+  const incoming = dataPaths(stage)
+  let written = 0
+  try {
+    await fs.mkdir(incoming.records)
+    for (const { id, body } of records) {
+      if (body == null) continue
+      await fs.writeFile(path.join(incoming.records, id + '.json'), body, 'utf8')
+      written++
+    }
+    await fs.writeFile(incoming.changelog, changelog, 'utf8')
+    await fs.writeFile(incoming.metricsData, metrics, 'utf8')
+    if (status) await fs.writeFile(incoming.status, status, 'utf8')
+    await fs.rm(data.records, { recursive: true, force: true })
+    await fs.rename(incoming.records, data.records)
+    await fs.rename(incoming.changelog, data.changelog)
+    await fs.rename(incoming.metricsData, data.metricsData)
+    if (status) await fs.rename(incoming.status, data.status)
+    else await fs.rm(data.status, { force: true })
+  } finally {
+    await fs.rm(stage, { recursive: true, force: true })
+  }
+  return { source: source + '@' + release.id, records: written }
 }

@@ -1,3 +1,4 @@
+import { openRelease, type Release } from '@defi-dna/core/release'
 import type {
   Change,
   IndexBundle,
@@ -54,11 +55,12 @@ export { readStatus, readValue, statusWord } from '@defi-dna/core/status'
  */
 
 let configUrl = '/config.json'
-let base: Promise<string> | null = null
+let current: Promise<Release> | null = null
 
 export const configureDataClient = (options: { configUrl: string }): void => {
   configUrl = options.configUrl
-  base = null
+  current = null
+  cache.clear()
 }
 
 const getJson = async <T>(url: string): Promise<T> => {
@@ -67,17 +69,23 @@ const getJson = async <T>(url: string): Promise<T> => {
   return (await response.json()) as T
 }
 
-/** The configured data location, resolved once per page load. */
-const dataBase = (): Promise<string> => {
-  base ??= getJson<{ dataUrl?: string }>(configUrl)
+/** Keep one release per page even when several requests start concurrently. */
+const release = (): Promise<Release> => {
+  if (current) return current
+  const config = configUrl
+  const pending = getJson<{ dataUrl?: string }>(config)
     .catch(() => ({}) as { dataUrl?: string })
-    .then(({ dataUrl }) => {
-      const value = dataUrl?.trim() || './data'
-      return new URL(value.endsWith('/') ? value : `${value}/`, new URL(configUrl, location.href))
-        .href
-    })
-  return base
+    .then(({ dataUrl }) =>
+      openRelease(new URL(dataUrl?.trim() || './data', new URL(config, location.href)).href),
+    )
+  current = pending
+  pending.catch(() => {
+    if (current === pending) current = null
+  })
+  return pending
 }
+
+export const loadReleaseId = (): Promise<string> => release().then((result) => result.id)
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -88,7 +96,11 @@ const cache = new Map<string, Promise<unknown>>()
 const load = <T>(file: string): Promise<T> => {
   const existing = cache.get(file) as Promise<T> | undefined
   if (existing) return existing
-  const promise = dataBase().then((url) => getJson<T>(`${url}${file}`))
+  const promise = release().then(async (chosen) => {
+    const text = await chosen.read(file)
+    if (text === null) throw new Error('Missing ' + file + ' in release ' + chosen.id)
+    return JSON.parse(text) as T
+  })
   cache.set(file, promise)
   promise.catch(() => {
     if (cache.get(file) === promise) cache.delete(file)

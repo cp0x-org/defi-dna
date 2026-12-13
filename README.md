@@ -96,10 +96,17 @@ the same plus tests and a build on every pull request.
 The scheduled [refresh workflow](.github/workflows/refresh-data.yml) runs twice a
 day and can also be started manually. It restores the previous snapshot before
 collecting, then commits `index.json`, `protocols/*.json`, `metrics.json`,
-`changelog.json` and `status.json`
+`changelog.json`, `status.json`, `manifest.json` and new content-addressed objects
 to `main` in the separate `cp0x-org/defi-dna-data` repository. To enable the
 cross-repository push, add a `DEFI_DNA_DATA_TOKEN` Actions secret to this
 repository. It must grant Contents read and write access to `defi-dna-data`.
+
+A tab selects one [data release](docs/immutable-releases.md). **Try again**
+retries the selected file in that release. **Load latest release** starts a
+new page load. A custom data host must serve `manifest.json` and the
+referenced files in `objects/`. Keep previous objects available when
+publishing. For GitHub data predating manifests, the reader resolves one
+commit before requesting any files.
 
 The pigi.finance feed needs an API key. Add it as a `PIGI_API_KEY` Actions
 secret for the workflow, and as `PIGI_API_KEY` in a local `.env` (see

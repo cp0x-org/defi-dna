@@ -10,7 +10,8 @@
     "./types": "./src/types.ts",
     "./format": "./src/format.ts",
     "./testing": "./src/testing.ts",
-    "./status": "./src/status.ts"
+    "./status": "./src/status.ts",
+    "./release": "./src/release.ts"
   },
   "dependencies": {
     "ajv": "^8.20.0"

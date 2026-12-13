@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const SITE = 'https://site.test/app/'
@@ -6,17 +7,42 @@ const SITE = 'https://site.test/app/'
 type Routes = Record<string, unknown>
 const failed = (status: number) => ({ failedWith: status })
 
-const fakeFetch = (routes: Routes) =>
-  vi.fn(async (url: string) => {
-    const body = Object.hasOwn(routes, url) ? routes[url] : failed(404)
+const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+const fakeFetch = (routes: Routes, configUrl: string) => {
+  const configured = routes[configUrl] as { dataUrl?: string } | undefined
+  const base = new URL((configured?.dataUrl ?? './data').replace(/\/+$/, '') + '/', SITE).href
+  const releaseFiles = [
+    'index.json',
+    'metrics.json',
+    'changelog.json',
+    ...Object.keys(routes)
+      .filter((name) => name.startsWith(base + 'protocols/'))
+      .map((name) => name.slice(base.length)),
+  ].sort()
+  const objects = new Map<string, string>()
+  const pairs = releaseFiles.map((file) => {
+    const body = routes[base + file]
+    const fallback = file === 'changelog.json' ? [] : { missing: file }
+    const hash = digest(
+      !body || (typeof body === 'object' && 'failedWith' in body) ? fallback : body,
+    )
+    objects.set(base + 'objects/' + hash + '.json', base + file)
+    return [file, hash] as const
+  })
+  const manifest = { format: 1, id: digest(pairs), files: Object.fromEntries(pairs) }
+  return vi.fn(async (url: string) => {
+    if (url === base + 'manifest.json') return Response.json(manifest)
+    const path = objects.get(url) ?? url
+    const body = Object.hasOwn(routes, path) ? routes[path] : failed(404)
     const status =
       body && typeof body === 'object' && 'failedWith' in body ? Number(body.failedWith) : 200
-    return { ok: status === 200, status, json: async () => body }
+    return Response.json(body, { status })
   })
+}
 
 /** Module state (configured location, cache) lives for a page load; each test gets a fresh one. */
 const client = async (routes: Routes, configUrl = '/app/config.json') => {
-  const fetch = fakeFetch(routes)
+  const fetch = fakeFetch(routes, configUrl)
   vi.stubGlobal('fetch', fetch)
   const module = await import('./index.ts')
   module.configureDataClient({ configUrl })
@@ -42,7 +68,11 @@ describe('data location', () => {
       'https://site.test/app/data/index.json': index,
     })
     await expect(loadIndex()).resolves.toEqual(index)
-    expect(requested(fetch)).toEqual(['/app/config.json', 'https://site.test/app/data/index.json'])
+    expect(requested(fetch)).toEqual([
+      '/app/config.json',
+      'https://site.test/app/data/manifest.json',
+      'https://site.test/app/data/objects/' + digest(index) + '.json',
+    ])
   })
 
   it('reads an absolute dataUrl written without a trailing slash', async () => {
@@ -51,7 +81,11 @@ describe('data location', () => {
       'https://raw.example/org/repo/main/data/index.json': { generatedAt: '', rows: [] },
     })
     await loadIndex()
-    expect(requested(fetch)).toContain('https://raw.example/org/repo/main/data/index.json')
+    expect(requested(fetch)).toContain(
+      'https://raw.example/org/repo/main/data/objects/' +
+        digest({ generatedAt: '', rows: [] }) +
+        '.json',
+    )
   })
 
   it('falls back to ./data when config.json is missing', async () => {
@@ -59,7 +93,11 @@ describe('data location', () => {
       'https://site.test/app/data/index.json': { generatedAt: '', rows: [] },
     })
     await loadIndex()
-    expect(requested(fetch)).toEqual(['/app/config.json', 'https://site.test/app/data/index.json'])
+    expect(requested(fetch)).toEqual([
+      '/app/config.json',
+      'https://site.test/app/data/manifest.json',
+      'https://site.test/app/data/objects/' + digest({ generatedAt: '', rows: [] }) + '.json',
+    ])
   })
 })
 
@@ -74,8 +112,9 @@ describe('loading', () => {
     await loadIndex()
     expect(requested(fetch)).toEqual([
       '/app/config.json',
-      'https://site.test/app/data/index.json',
-      'https://site.test/app/data/changelog.json',
+      'https://site.test/app/data/manifest.json',
+      'https://site.test/app/data/objects/' + digest({ generatedAt: '', rows: [] }) + '.json',
+      'https://site.test/app/data/objects/' + digest([]) + '.json',
     ])
   })
 
@@ -85,7 +124,7 @@ describe('loading', () => {
       'https://site.test/app/data/changelog.json': failed(500),
     })
     await expect(loadChangelog()).rejects.toThrow(
-      '500 while loading https://site.test/app/data/changelog.json',
+      '500 while loading https://site.test/app/data/objects/' + digest([]) + '.json',
     )
   })
 
@@ -121,7 +160,7 @@ describe('failures', () => {
     routes['https://site.test/app/data/changelog.json'] = []
     await expect(loadChangelog()).resolves.toEqual([])
     await loadChangelog()
-    expect(requested(fetch).filter((url) => url.endsWith('changelog.json'))).toHaveLength(2)
+    expect(requested(fetch).filter((url) => url.endsWith(digest([]) + '.json'))).toHaveLength(2)
   })
 
   it('reports metrics it could not read instead of an empty set', async () => {

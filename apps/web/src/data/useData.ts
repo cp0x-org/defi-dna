@@ -4,6 +4,7 @@ import {
   loadIndex,
   loadMetrics,
   loadProtocol,
+  loadReleaseId,
   type Change,
   type IndexBundle,
   type MetricsFile,
@@ -39,6 +40,8 @@ const useLoad = <T>(key: string, load: () => Promise<T>): Async<T> => {
   }, [key, attempt])
   return { ...state, retry: () => setAttempt((count) => count + 1) }
 }
+
+export const useReleaseId = (cut?:string): Async<string> => useLoad('release:'+String(cut),loadReleaseId)
 
 export const useIndex = (): Async<IndexBundle> => useLoad('index', loadIndex)
 

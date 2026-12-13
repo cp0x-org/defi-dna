@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
+import { digest, manifestFor } from './release.ts'
 import path from 'node:path'
 import { readRecord } from './collect.ts'
 import { dataPaths, loadRegistry, paths, readJson, type Registry } from './registry.ts'
@@ -78,6 +80,8 @@ export async function bundle(
   const rows: IndexRow[] = []
   for (const protocol of registry.protocols) {
     const record = await readRecord(protocol.id, data.records)
+    if (record && record.protocolId !== protocol.id)
+      throw new Error('Mismatched protocol ' + protocol.id)
     if (record) records.push(record)
     const readings: Record<string, Reading> = {}
     const briefs: Record<string, FeedBrief> = {}
@@ -127,5 +131,29 @@ export async function bundle(
   )
   const changelog = await fs.readFile(data.changelog, 'utf8').catch(() => '[]\n')
   await fs.writeFile(path.join(webDir, 'changelog.json'), changelog, 'utf8')
+  // Hash the exact exported bytes. Only the manifest changes location in place.
+  const files: Record<string, string> = {}
+  const objects = path.join(webDir, 'objects')
+  await fs.mkdir(objects, { recursive: true })
+  const publish = async (file: string, body: string) => {
+    const hash = await digest(new TextEncoder().encode(body))
+    const tmp = path.join(objects, randomUUID() + '.tmp')
+    await fs.writeFile(tmp, body, 'utf8')
+    await fs.rename(tmp, path.join(objects, hash + '.json'))
+    files[file] = hash
+  }
+  await publish('index.json', json)
+  await publish('metrics.json', `${JSON.stringify(metrics, null, 2)}\n`)
+  await publish('changelog.json', changelog)
+  if (status) await publish('status.json', `${JSON.stringify(status, null, 2)}\n`)
+  for (const record of records) {
+    await publish(
+      'protocols/' + record.protocolId + '.json',
+      `${JSON.stringify(record, null, 2)}\n`,
+    )
+  }
+  const tmp = path.join(webDir, randomUUID() + '.tmp')
+  await fs.writeFile(tmp, JSON.stringify(await manifestFor(files)) + '\n', 'utf8')
+  await fs.rename(tmp, path.join(webDir, 'manifest.json'))
   return { bundle: index, records }
 }
