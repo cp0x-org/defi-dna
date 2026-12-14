@@ -291,6 +291,7 @@ code {
   color: var(--ink);
 }
 .data-cut .mono {
+  margin-inline-start: 1ch;
   font-weight: 700;
 }
 /* Our collection has stopped: the only amber in the header, and it is about us. */
