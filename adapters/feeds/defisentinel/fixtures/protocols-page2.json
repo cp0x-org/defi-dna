@@ -1,0 +1,49 @@
+{
+  "data": [
+    {
+      "slug": "balancer",
+      "name": "Balancer",
+      "category": "DEX",
+      "chains": [
+        "Ethereum",
+        "Arbitrum",
+        "Base",
+        "Polygon",
+        "Optimism",
+        "Avalanche",
+        "Gnosis",
+        "Monad",
+        "Hyperliquid"
+      ],
+      "rating": "A",
+      "score": 78,
+      "ratedDate": "2026-05-21T00:00:00.000Z"
+    },
+    {
+      "slug": "morpho",
+      "name": "Morpho",
+      "category": "Lending",
+      "chains": [
+        "Ethereum",
+        "Base",
+        "Arbitrum",
+        "Optimism",
+        "Polygon",
+        "Avalanche",
+        "Gnosis",
+        "Scroll",
+        "Unichain",
+        "World Chain"
+      ],
+      "rating": "AAA",
+      "score": 93,
+      "ratedDate": "2026-05-02T00:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "total": 4,
+    "page": 2,
+    "limit": 100,
+    "totalPages": 2
+  }
+}

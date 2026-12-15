@@ -8,6 +8,8 @@ Ethereum mainnet protocols. It aggregates published assessments from
 [DeFiPunk’d](https://defipunkd.com), [DeFi Scoring](https://defiscoring.com),
 [Foreshock](https://foreshock.tech) (a protocol risk score from 0 to 100 with
 its band and reading date, from the export Foreshock publishes for this project),
+[DeFi Sentinel](https://defisentinel.org) (a protocol rating from AAA to C with
+a score out of 100, from its Partner API),
 [ETHBEAT](https://ethbeat.org/defi/liquid-staking),
 [Philidor Analytics](https://analytics.philidor.io) and
 [pigi.finance](https://pigi.finance) verbatim side by side, with each source
@@ -124,6 +126,12 @@ secret and in the local `.env`. Credora whitelists API access on request
 (the form is linked from its API documentation). One request per run reads
 every Ethereum rating; offline runs replay the last response and need no key.
 
+The DeFi Sentinel feed reads its Partner API with a key issued by the DeFi
+Sentinel team: `DEFISENTINEL_API_KEY`, as an Actions secret and in the local
+`.env`. A run makes about twenty requests (three listing pages and one per
+mapped protocol), under the documented limit of 60 a minute; responses are
+cached for a day, as DeFi Sentinel caches them. Offline runs need no key.
+
 ## Docker
 
 ```bash
@@ -155,6 +163,8 @@ Risk feeds currently include [DeFiScan](https://www.defiscan.info),
 [Philidor](https://analytics.philidor.io),
 [pigi.finance](https://pigi.finance),
 [DeFi Scoring](https://defiscoring.com),
+[DeFi Sentinel](https://defisentinel.org) (protocol ratings from its Partner
+API, which needs `DEFISENTINEL_API_KEY`),
 [DeFiPunk'd](https://defipunkd.com) (five risk dimensions per deployment),
 [Credora](https://www.credora.network) (vault ratings) and
 [ETHBEAT](https://ethbeat.org/defi/liquid-staking) (the six cells of its

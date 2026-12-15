@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "slug": "uniswap",
+      "name": "Uniswap",
+      "category": "DEX",
+      "chains": [
+        "Ethereum",
+        "Arbitrum",
+        "Base",
+        "BSC",
+        "Polygon",
+        "Optimism",
+        "Avalanche",
+        "Celo",
+        "Gnosis",
+        "Unichain"
+      ],
+      "rating": "AAA",
+      "score": 99,
+      "ratedDate": "2026-05-03T00:00:00.000Z"
+    },
+    {
+      "slug": "aave",
+      "name": "Aave",
+      "category": "Lending",
+      "chains": [
+        "Ethereum",
+        "Arbitrum",
+        "Base",
+        "Avalanche",
+        "Polygon",
+        "BNB Chain",
+        "Optimism",
+        "Gnosis",
+        "Mantle",
+        "Linea",
+        "Scroll",
+        "zkSync Era",
+        "Metis",
+        "Sonic",
+        "Celo"
+      ],
+      "rating": "AAA",
+      "score": 97,
+      "ratedDate": "2026-04-29T00:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "total": 4,
+    "page": 1,
+    "limit": 100,
+    "totalPages": 2
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "balancer",
+  "name": "Balancer",
+  "category": "DEX",
+  "auditStatus": "Audited",
+  "chains": [
+    "Ethereum",
+    "Arbitrum",
+    "Base",
+    "Polygon",
+    "Optimism",
+    "Avalanche",
+    "Gnosis",
+    "Monad",
+    "Hyperliquid"
+  ],
+  "rating": "A",
+  "score": 78,
+  "ratedDate": "2026-05-21T00:00:00.000Z",
+  "lastUpdated": "2026-10-13T00:00:00.000Z",
+  "hasRiskAlert": true,
+  "riskAlertCount": {
+    "total": 7,
+    "high": 1,
+    "medium": 3,
+    "low": 3
+  },
+  "defillamaSlug": ["balancer-v1", "balancer-v2", "balancer-v3", "balancer-cow-amm"],
+  "statusBadges": ["Audited", "Verified", "Has Risk Alert", "Winding Down"],
+  "products": [
+    {
+      "name": "Swap",
+      "strategyType": "Trading",
+      "riskLevel": "Low"
+    },
+    {
+      "name": "Weighted Pool LP",
+      "strategyType": "Market Making",
+      "riskLevel": "Medium"
+    },
+    {
+      "name": "Composable Stable Pool LP",
+      "strategyType": "Market Making",
+      "riskLevel": "Medium"
+    },
+    {
+      "name": "V3 Hook Pools",
+      "strategyType": "Market Making",
+      "riskLevel": "Medium"
+    }
+  ]
+}
