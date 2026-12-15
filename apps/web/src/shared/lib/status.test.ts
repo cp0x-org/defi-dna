@@ -20,12 +20,15 @@ describe('toneOf', () => {
     expect(read('pigi', 'B 83.64/100')).toBe('pos')
     expect(read('pigi', 'C 67.88/100')).toBe('neu')
     expect(read('pigi', 'D 50.16/100')).toBe('neg')
+    expect(read('foreshock', '51.8 · Elevated')).toBe('neg')
+    expect(read('foreshock', '40.8 · Moderate')).toBe('neu')
   })
 
   it('leaves data neutral where the scale gives no reading, and never guesses', () => {
     expect(read('philidor', '46 vaults rated')).toBe('inf')
     expect(read('defiscan', '33 admins · $49.0M capital at risk')).toBe('inf')
     expect(read('defiscoring', '71 · purple')).toBe('inf')
+    expect(read('foreshock', '48 · Low-signal')).toBe('inf')
     expect(read('pigi', '1 vaults rated')).toBe('inf')
   })
 
@@ -43,6 +46,12 @@ describe('displayOf', () => {
       label: 'Score',
       figure: '62.5',
     })
+    expect(displayOf(feed('foreshock'), '40.8 · Moderate')).toEqual({
+      label: 'Score',
+      figure: '40.8',
+    })
+    // Low-signal carries no colour, so its word stays in the headline.
+    expect(displayOf(feed('foreshock'), '48 · Low-signal')).toBeNull()
   })
 
   it('leaves a value as published when the feed declares nothing or it does not match', () => {

@@ -6,6 +6,8 @@ Live at [defidna.io](https://defidna.io/).
 Ethereum mainnet protocols. It aggregates published assessments from
 [Credora](https://www.credora.network), [DeFiScan](https://www.defiscan.info),
 [DeFiPunk’d](https://defipunkd.com), [DeFi Scoring](https://defiscoring.com),
+[Foreshock](https://foreshock.tech) (a protocol risk score from 0 to 100 with
+its band and reading date, from the export Foreshock publishes for this project),
 [ETHBEAT](https://ethbeat.org/defi/liquid-staking),
 [Philidor Analytics](https://analytics.philidor.io) and
 [pigi.finance](https://pigi.finance) verbatim side by side, with each source
