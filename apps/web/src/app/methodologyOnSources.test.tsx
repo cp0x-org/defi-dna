@@ -24,7 +24,7 @@ describe('methodology on the Risk feeds page', () => {
 
   it('keeps the Risk feeds page and its corrections anchor', () => {
     const html = render('/sources')
-    expect(html).toContain('Different lenses.')
+    expect(html).toContain('<h1>Risk feeds</h1>')
     expect(html).toContain('id="contribute"')
   })
 })
@@ -40,25 +40,24 @@ const feedSection = (html: string, id: string) => {
 describe('the Risk feeds page as the methodology', () => {
   const html = render('/sources')
 
-  it('says that a feed rating only vaults is shown as our count of its vaults, the others verbatim', () => {
+  it('attributes the vault count and display limit only to vault-only feeds', () => {
     const vaultOnly = feeds.filter((feed) => feed.assesses === 'vault')
     expect(vaultOnly.length).toBeGreaterThan(0)
     for (const feed of feeds) {
       const section = feedSection(html, feed.id)
       if (feed.assesses === 'vault') {
-        expect(section).toContain(
-          'Our count of the vaults it rates; up to 100 of their ratings verbatim, with the feed’s own date and a link, and the rest at the source',
-        )
+        expect(section).toContain('DeFi DNA counts the vaults')
+        expect(section).toContain('up to 100 ratings')
       } else {
-        expect(section).toContain('Verbatim, with the feed’s own date and a link')
-        expect(section).not.toContain('Our count of the vaults it rates')
+        expect(section).not.toContain('DeFi DNA counts the vaults')
+        expect(section).not.toContain('up to 100 ratings')
       }
     }
   })
 
   it('answers the old corrections anchor on the corrections heading, adding no element to the section', () => {
     expect(html).toContain('id="contribute"')
-    expect(html).toContain('<h2 id="corrections" tabindex="-1">Corrections are pull requests.</h2>')
+    expect(html).toContain('<h2 id="corrections" tabindex="-1">Suggest a correction</h2>')
     expect(html).not.toMatch(/<span[^>]*id="corrections"/)
   })
 })

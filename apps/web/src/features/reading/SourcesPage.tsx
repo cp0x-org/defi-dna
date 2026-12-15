@@ -4,7 +4,7 @@ import { EMPTY_QUERY, writeQuery } from '../dashboard/matrix.ts'
 import { feeds, metrics } from '../../shared/lib/registry.ts'
 import { coverageCount } from '../dashboard/rows.ts'
 import { assessesLabel, dateInfo } from '../../shared/lib/view.ts'
-import { IconArrow, IconChevron } from '../../shared/ui/Icons.tsx'
+import { IconChevron } from '../../shared/ui/Icons.tsx'
 import { ExternalLink, SourceMark } from '../../shared/ui/UI.tsx'
 
 const REPO = 'https://github.com/cp0x-org/defi-dna'
@@ -12,18 +12,14 @@ const REPO = 'https://github.com/cp0x-org/defi-dna'
 /** Coverage counts need the dataset; everything else here is hand-maintained. */
 export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
   <>
-    <section className="page-intro">
-      <span className="eyebrow">THE RISK FEED REGISTRY</span>
-      <h1>
-        Different lenses.
-        <br />
-        <span>Shown side by side, never merged.</span>
-      </h1>
-      <p>
-        Each feed answers its own question on its own scale, and covers whichever protocols it chose
-        to cover. Knowing which question a feed asks — and where its coverage stops — is most of the
-        work of reading this site.
-      </p>
+    <section className="page page-head">
+      <div>
+        <h1>Risk feeds</h1>
+        <p>
+          Each feed uses its own methodology and rating scale. Assessments are not combined into a
+          single score. Coverage reflects the data collected by DeFi DNA.
+        </p>
+      </div>
     </section>
 
     <div className="directory-grid">
@@ -42,28 +38,23 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
             </div>
             <h2>{feed.name}</h2>
             <span className="source-topic">{feed.topic}</span>
-            <p>{feed.focus}</p>
+            <p>{feed.shortFocus ?? feed.focus}</p>
             <dl className="directory-meta">
               <div>
-                <dt>What it assesses</dt>
+                <dt>Assessment scope</dt>
                 <dd>{assessesLabel(feed.assesses)}</dd>
               </div>
+              {feed.assesses === 'vault' ? (
+                <div>
+                  <dt>How values are shown</dt>
+                  <dd>
+                    DeFi DNA counts the vaults this feed rates and shows up to 100 ratings. See the
+                    source for the rest.
+                  </dd>
+                </div>
+              ) : null}
               <div>
-                <dt>Coverage here</dt>
-                <dd>
-                  {index ? `${covered} of ${index.rows.length} protocol versions` : 'Not loaded'}
-                </dd>
-              </div>
-              <div>
-                <dt>How values are shown</dt>
-                <dd>
-                  {feed.assesses === 'vault'
-                    ? 'Our count of the vaults it rates; up to 100 of their ratings verbatim, with the feed’s own date and a link, and the rest at the source'
-                    : 'Verbatim, with the feed’s own date and a link'}
-                </dd>
-              </div>
-              <div>
-                <dt>Last read without errors</dt>
+                <dt>Last successful collection</dt>
                 <dd>
                   {!index
                     ? 'Not loaded'
@@ -76,13 +67,10 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
             </dl>
             <details className="directory-details">
               <summary>
-                How to read this feed
+                Methodology and scale
                 <IconChevron />
               </summary>
-              <p>
-                {feed.focus} We store what it publishes and convert nothing into another feed’s
-                units — so a value here can only be compared with other values from this same feed.
-              </p>
+              <p>{feed.focus}</p>
               <p>
                 {feed.status
                   ? `Colour: ${feed.status.rule}`
@@ -94,7 +82,7 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
                 Coverage describes our collection, not the feed’s whole catalogue.
               </p>
               <ExternalLink href={feed.methodologyUrl ?? feed.homepage}>
-                {feed.methodologyUrl ? 'Their methodology' : 'Feed documentation'}
+                {feed.methodologyUrl ? 'Methodology' : 'Feed documentation'}
               </ExternalLink>
             </details>
             <div className="directory-actions">
@@ -102,7 +90,7 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
                 className="text-link"
                 to={`/?${writeQuery({ ...EMPTY_QUERY, has: [feed.id] }).toString()}`}
               >
-                See this column <IconArrow />
+                View covered protocols
               </Link>
               <ExternalLink href={feed.homepage}>Website</ExternalLink>
             </div>
@@ -111,24 +99,8 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
       })}
     </div>
 
-    <section className="reading-strip reading-section">
-      <div>
-        <h2>Independent does not mean interchangeable.</h2>
-        <p>
-          The same protocol gets different assessments because the feeds ask different questions —
-          and sometimes about different things entirely: a protocol, one of its deployments, or the
-          vaults inside it. We show the difference rather than averaging it away.
-        </p>
-      </div>
-    </section>
-
     <section className="reading-section">
-      <div className="section-heading">
-        <div>
-          <h2>Independent measurements</h2>
-          <p>Quantities, not verdicts — so they sit outside the feed columns.</p>
-        </div>
-      </div>
+      <h2 className="section-heading">Additional data sources</h2>
       <div className="table-card">
         <div className="matrix-scroll">
           <table className="registry-table">
@@ -157,9 +129,8 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
 
     <section id="contribute" className="contribute-panel" tabIndex={-1}>
       <div>
-        <span className="eyebrow">OPEN DATA, SHARED RESPONSIBILITY</span>
         <h2 id="corrections" tabIndex={-1}>
-          Corrections are pull requests.
+          Suggest a correction
         </h2>
         <p>
           Everything on this site comes from plain JSON in a public AGPL-3.0 repository, and every

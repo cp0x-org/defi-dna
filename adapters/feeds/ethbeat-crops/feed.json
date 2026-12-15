@@ -2,6 +2,7 @@
   "id": "ethbeat-crops",
   "name": "ETHBEAT CROPS",
   "topic": "CROPS review",
+  "shortFocus": "Assesses protocols on four criteria: censorship resistance, open source, privacy and security.",
   "focus": "CROPS review of a protocol: four properties — censorship resistance, open source, privacy, security — each rated good, medium (warning) or bad in ETHBEAT’s judgment, with the points that hold, what is missing and what was not reviewed; every review is attested onchain with its date.",
   "assesses": "protocol",
   "homepage": "https://ethbeat.org/crops",
