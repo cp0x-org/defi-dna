@@ -22,6 +22,11 @@ describe('toneOf', () => {
     expect(read('pigi', 'D 50.16/100')).toBe('neg')
     expect(read('foreshock', '51.8 · Elevated')).toBe('neg')
     expect(read('foreshock', '40.8 · Moderate')).toBe('neu')
+    expect(read('defisentinel', 'AAA · 97/100')).toBe('pos')
+    expect(read('defisentinel', 'A · 78/100')).toBe('pos')
+    expect(read('defisentinel', 'BBB · 66/100')).toBe('neu')
+    expect(read('defisentinel', 'BB · 63/100')).toBe('neg')
+    expect(read('defisentinel', 'C · 50/100')).toBe('neg')
   })
 
   it('leaves data neutral where the scale gives no reading, and never guesses', () => {
@@ -30,6 +35,7 @@ describe('toneOf', () => {
     expect(read('defiscoring', '71 · purple')).toBe('inf')
     expect(read('foreshock', '48 · Low-signal')).toBe('inf')
     expect(read('pigi', '1 vaults rated')).toBe('inf')
+    expect(read('defisentinel', '97/100')).toBe('inf')
   })
 
   it('keeps no data grey and our own failure apart', () => {

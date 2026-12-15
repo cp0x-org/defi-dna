@@ -1,0 +1,26 @@
+{
+  "id": "defisentinel",
+  "name": "DeFi Sentinel",
+  "topic": "Protocol rating",
+  "focus": "A protocol rating from AAA to C with a score out of 100, weighted across five fields — smart contract and technical risk, economic design and market risk, governance and centralization, sustainability and competitive position, reputation and social trust — for the protocol as a whole, across its chains and versions.",
+  "assesses": "protocol",
+  "homepage": "https://defisentinel.org",
+  "methodologyUrl": "https://defisentinel.org/research/methodology-rating-defi-protocols",
+  "enabled": true,
+  "status": {
+    "rule": "DeFi Sentinel’s API documentation describes each grade: AAA “Institutional grade, highest safety”, AA “Very low risk, strong fundamentals”, A “Low risk, solid protocol”, BBB “Moderate risk, generally safe”, BB “Elevated risk, use with caution”, B “High risk”, CCC “Very high risk”, CC “Near-distressed”, C “Distressed / critical issues”, D “In default or post-exploit”. AAA–A read as positive, BBB as neutral, BB–D as negative.",
+    "match": "^\\s*(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)\\b",
+    "values": {
+      "aaa": "positive",
+      "aa": "positive",
+      "a": "positive",
+      "bbb": "neutral",
+      "bb": "negative",
+      "b": "negative",
+      "ccc": "negative",
+      "cc": "negative",
+      "c": "negative",
+      "d": "negative"
+    }
+  }
+}
