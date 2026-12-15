@@ -1,0 +1,44 @@
+{
+  "source": "Foreshock",
+  "source_url": "https://foreshock.tech/categories",
+  "generated_at": "2026-12-15T19:44:32.848Z",
+  "terms": "Show each score with its reading date and link it to its url.",
+  "protocols": [
+    {
+      "defidna_id": "aave-v3",
+      "name": "Aave V3",
+      "score": 40.8,
+      "scale": "0-100, higher is riskier",
+      "band": "Moderate",
+      "reading_date": "2026-09-24",
+      "url": "https://foreshock.tech/library/aave-v3"
+    },
+    {
+      "defidna_id": "curve",
+      "name": "Curve DEX",
+      "score": 51.8,
+      "scale": "0-100, higher is riskier",
+      "band": "Elevated",
+      "reading_date": "2026-09-06",
+      "url": "https://foreshock.tech/library/curve-dex"
+    },
+    {
+      "defidna_id": "yearn",
+      "name": "Yearn Finance",
+      "score": 55.3,
+      "scale": "0-100, higher is riskier",
+      "band": "Elevated",
+      "reading_date": "2026-09-06",
+      "url": "https://foreshock.tech/library/yearn-finance"
+    },
+    {
+      "defidna_id": "zerox",
+      "name": "0x",
+      "score": 40.8,
+      "scale": "0-100, higher is riskier",
+      "band": "Moderate",
+      "reading_date": "2026-12-15",
+      "url": "https://foreshock.tech/library/0x"
+    }
+  ]
+}
