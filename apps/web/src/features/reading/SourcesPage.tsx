@@ -75,8 +75,8 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
                 {feed.status
                   ? `Colour: ${feed.status.rule}`
                   : `No colour: ${feed.name}’s scale gives no reading of its values, so they are shown as neutral data.`}
-                {feed.detailStatus ? ` Chip colours: ${feed.detailStatus.rule}` : ''} We set no
-                threshold of our own.
+                {feed.detailStatus ? ` Chip colours: ${feed.detailStatus.rule}` : ''}
+                {feed.status?.bands ? '' : ' We set no threshold of our own.'}
               </p>
               <p className="small muted">
                 Coverage describes our collection, not the feed’s whole catalogue.

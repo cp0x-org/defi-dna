@@ -82,10 +82,19 @@ export type Reading = (typeof READINGS)[number]
 export interface StatusRule {
   /** One sentence for readers: what the feed publishes and how it reads. Shown next to the colour. */
   rule: string
-  /** A regular expression over the headline `value`; its first group is the feed's own word or band. */
+  /**
+   * A regular expression over the headline `value`; its first group is the
+   * feed's own word or band, or, with `bands`, its score.
+   */
   match: string
-  /** That word or band, lower-case, to the feed's own characterization. Anything else stays neutral. */
-  values: Record<string, Reading>
+  /** That word or band, lower-case, to a reading on the shared scale. Anything else stays neutral. */
+  values?: Record<string, Reading>
+  /**
+   * DeFi DNA's cut points on the score the feed publishes, lowest first, set
+   * instead of `values`: a score reads as the last band it reaches, and below
+   * the first band it gives no reading.
+   */
+  bands?: StatusBand[]
   /**
    * How the page words a headline whose band word the colour already carries
    * (`43 · red` → `Score: 43`, the number in the band's colour). The stored
@@ -99,6 +108,12 @@ export interface StatusDisplay {
   label: string
   /** A regular expression over the headline `value`; its first group is the figure shown. */
   match: string
+}
+
+export interface StatusBand {
+  /** The lowest score in the band, included. */
+  from: number
+  reading: Reading
 }
 
 /**

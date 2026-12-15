@@ -4,8 +4,8 @@ import { TONE_LABELS, displayOf, ruleWord, type Tone } from '../lib/status.ts'
 
 /*
  * The colour vocabulary of these pages. A colour other than neutral or grey is
- * the feed's own characterization, read from its own published scale (see
- * lib/status.ts) — never a judgement of ours.
+ * the feed's reading on one scale for every feed, by the rule in its feed.json
+ * (see lib/status.ts).
  */
 
 export const StatusDot = ({ tone, partial }: { tone: Tone; partial?: boolean }) => (

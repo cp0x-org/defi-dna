@@ -320,7 +320,7 @@ export const DashboardPage = ({
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
+                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed, coloured on one scale, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
             <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />

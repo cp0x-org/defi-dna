@@ -160,7 +160,7 @@ export const FeedSource = ({
         ) : (
           <span>
             No status colour: {feed.name}’s own scale gives no reading of this value, so it is shown
-            as neutral data. We set no threshold of our own.
+            as neutral data.{feed.status?.bands ? '' : ' We set no threshold of our own.'}
           </span>
         )}
       </div>
@@ -322,8 +322,8 @@ export const RiskIntelligence = ({
           ) : null
         })}
         <div className="rs-foot">
-          A colour is the feed’s own characterization, read from its own published scale. Data whose
-          scale gives no reading is neutral; no data is grey. Dates are each feed’s own.
+          Every feed is coloured on one scale, by the rule shown with it. Data whose scale gives no
+          reading is neutral; no data is grey. Dates are each feed’s own.
         </div>
       </aside>
 

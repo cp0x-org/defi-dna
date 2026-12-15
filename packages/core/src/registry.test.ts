@@ -78,6 +78,28 @@ describe('status rules', () => {
     )
   })
 
+  it('takes score bands that rise, and rejects missing, empty, unordered or unreadable ones', () => {
+    const rule = { rule: 'X scores 0 to 100.', match: '^(\\d+)' } as const
+    const bands = [
+      { from: 0, reading: 'positive' },
+      { from: 33, reading: 'neutral' },
+      { from: 66, reading: 'negative' },
+    ] as const
+    expect(() => checkStatusRule('x', { ...rule, bands: [...bands] })).not.toThrow()
+    expect(() => checkStatusRule('x', rule)).toThrow('either')
+    expect(() =>
+      checkStatusRule('x', { ...rule, bands: [...bands], values: { a: 'positive' } }),
+    ).toThrow('either')
+    expect(() => checkStatusRule('x', { ...rule, bands: [] })).toThrow('empty')
+    expect(() => checkStatusRule('x', { ...rule, bands: [bands[1], bands[0]] })).toThrow('rise')
+    expect(() =>
+      checkStatusRule('x', { ...rule, bands: [{ from: Number.NaN, reading: 'positive' }] }),
+    ).toThrow('number')
+    expect(() =>
+      checkStatusRule('x', { ...rule, bands: [{ from: 0, reading: 'safe' as 'positive' }] }),
+    ).toThrow('must read as')
+  })
+
   it('rejects a display wording with no label or a broken pattern', () => {
     const rule = { rule: 'X grades A to C.', match: '^([A-C])', values: { a: 'positive' } } as const
     expect(() =>

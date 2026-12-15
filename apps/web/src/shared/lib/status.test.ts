@@ -20,13 +20,21 @@ describe('toneOf', () => {
     expect(read('pigi', 'B 83.64/100')).toBe('pos')
     expect(read('pigi', 'C 67.88/100')).toBe('neu')
     expect(read('pigi', 'D 50.16/100')).toBe('neg')
-    expect(read('foreshock', '51.8 · Elevated')).toBe('neg')
-    expect(read('foreshock', '40.8 · Moderate')).toBe('neu')
     expect(read('defisentinel', 'AAA · 97/100')).toBe('pos')
     expect(read('defisentinel', 'A · 78/100')).toBe('pos')
     expect(read('defisentinel', 'BBB · 66/100')).toBe('neu')
     expect(read('defisentinel', 'BB · 63/100')).toBe('neg')
     expect(read('defisentinel', 'C · 50/100')).toBe('neg')
+  })
+
+  it('reads Foreshock’s score in thirds: below 33, from 33, from 66', () => {
+    expect(read('foreshock', '29.5 · Moderate')).toBe('pos')
+    expect(read('foreshock', '32.9 · Moderate')).toBe('pos')
+    expect(read('foreshock', '33 · Moderate')).toBe('neu')
+    expect(read('foreshock', '40.8 · Moderate')).toBe('neu')
+    expect(read('foreshock', '51.8 · Elevated')).toBe('neu')
+    expect(read('foreshock', '65.9 · Elevated')).toBe('neu')
+    expect(read('foreshock', '66 · Elevated')).toBe('neg')
   })
 
   it('leaves data neutral where the scale gives no reading, and never guesses', () => {
@@ -52,17 +60,13 @@ describe('displayOf', () => {
       label: 'Score',
       figure: '62.5',
     })
-    expect(displayOf(feed('foreshock'), '40.8 · Moderate')).toEqual({
-      label: 'Score',
-      figure: '40.8',
-    })
-    // Low-signal carries no colour, so its word stays in the headline.
-    expect(displayOf(feed('foreshock'), '48 · Low-signal')).toBeNull()
   })
 
   it('leaves a value as published when the feed declares nothing or it does not match', () => {
     expect(displayOf(feed('defiscoring'), '43')).toBeNull()
     expect(displayOf(feed('pigi'), 'C 67.35/100')).toBeNull()
+    // Foreshock's colour is no longer its band, so the band word stays in the headline.
+    expect(displayOf(feed('foreshock'), '40.8 · Moderate')).toBeNull()
     expect(displayOf(feed('defiscoring'), undefined)).toBeNull()
   })
 })

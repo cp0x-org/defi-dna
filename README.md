@@ -21,10 +21,10 @@ Yearn); it does not compute its own score, rating or ranking. See the
 
 The dashboard tracks protocol versions separately, one row per version: its
 TVL, a ring with one segment per feed, when a feed's value last changed, and
-the incidents DefiLlama records. A segment is coloured by the feed's own
-characterization, read from the scale the feed publishes (`status` in its
-`feed.json`); data whose scale gives no reading is neutral, and no data is
-grey. No feed's value appears there. Opening a protocol shows each
+the incidents DefiLlama records. Every feed is coloured on one scale, by the
+rule in its `feed.json` (`status`): the feed's own words, or cut points on its
+score that the rule states; data whose scale gives no reading is neutral, and
+no data is grey. No feed's value appears there. Opening a protocol shows each
 feed's value, words, source link and assessment date. Feeds measure different
 things, so their values are not merged.
 
