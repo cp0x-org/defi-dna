@@ -120,8 +120,8 @@ export const Layout = ({ index }: { index: IndexBundle | null }) => {
           <ExternalLink href={REPO}>GitHub · AGPL-3.0</ExternalLink>
         </div>
         <div className="footer-note">
-          {index ? `Data cut ${dateInfo(index.generatedAt).label}. ` : null}Individual assessment
-          dates vary — always verify against the linked source before acting.
+          {index ? `Data cut ${dateInfo(index.generatedAt).label}. ` : null}Assessment dates vary.
+          Check the original source.
         </div>
       </footer>
     </div>

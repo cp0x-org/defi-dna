@@ -107,12 +107,11 @@ export const FeedReadingCell = ({
           <FeedBriefBody feed={feed} tone={tone} brief={brief} />
           {partial ? (
             <small className="feed-partial">
-              Partial coverage: {feed.name} rates individual vaults of this protocol, not the
-              protocol.
+              {feed.name} rates individual vaults, not the protocol.
             </small>
           ) : null}
           <Link className="feed-reading-link" to={href} onClick={close}>
-            Details →
+            {tone === 'none' || tone === 'error' ? 'View feed details' : 'View assessment'}
           </Link>
         </>
       )}

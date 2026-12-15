@@ -190,11 +190,8 @@ export const DashboardPage = ({
         <div>
           <h1>Protocols</h1>
           <p>
-            DeFi DNA is a neutral source of information about the risks of DeFi protocols on
-            Ethereum mainnet. We gather what independent risk feeds publish, put it in one place
-            with the feed named on every value, and{' '}
-            <strong>never assign a score of our own.</strong> Colours are each feed’s own
-            characterization, read from its own published scale.
+            Compare independent risk assessments of Ethereum mainnet protocols. Each feed uses its
+            own scale. <strong>DeFi DNA does not assign scores.</strong>
           </p>
           {largest.length > 0 ? (
             <p className="quick">
@@ -272,7 +269,7 @@ export const DashboardPage = ({
               'Data not loaded'
             ) : shown === rows.length ? null : (
               <>
-                Showing <strong>{shown}</strong> of {rows.length} protocols
+                Showing <strong>{shown}</strong> of {rows.length} protocol versions
               </>
             )}
           </span>
@@ -323,7 +320,7 @@ export const DashboardPage = ({
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocols: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
+                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed with that feed’s own characterization, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
             <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
@@ -374,9 +371,7 @@ export const DashboardPage = ({
           </LoadState>
         ) : groups.length === 0 ? (
           <div className="empty">
-            <strong>No protocols match these filters.</strong>
-            An empty result means nothing in our registry matches — not that a protocol is safe or
-            unsafe.
+            <strong>No matching protocols</strong>
             <div>
               {/* The search alone can empty the table, so this one clears it too. */}
               <button
@@ -384,20 +379,13 @@ export const DashboardPage = ({
                 type="button"
                 onClick={() => setQuery({ ...withoutFilters(query), q: '' })}
               >
-                {query.q ? 'Clear the search and all filters' : 'Clear all filters'}
+                {query.q ? 'Clear search and filters' : 'Clear all filters'}
               </button>
             </div>
           </div>
         ) : null}
 
         <div className="table-foot">
-          <div className="legend">
-            <span className="lg-title">Feed columns</span>
-            <span>
-              One column per risk feed ({feeds.map((feed) => feed.name).join(' · ')}). Hover a
-              coloured dot for that feed’s reading; Details opens its section on the protocol page.
-            </span>
-          </div>
           <div className="legend">
             <span className="lg-title">Colours</span>
             {LEGEND_SIGNALS.map((signal) => (
@@ -418,11 +406,10 @@ export const DashboardPage = ({
               <StatusDot tone="error" />
               {TONE_LABELS.error}
             </span>
-            <span className="lg-note">
-              — each feed’s own characterization on <b>its own published scale</b>. Data whose scale
-              gives no reading is neutral; “No data” means the feed has not covered the version; a
-              half dot marks partial coverage: the feed rates individual vaults of the version, not
-              the version itself.
+            <span>
+              Colours follow each feed’s own scale. Neutral includes data without a rating. “No
+              data” means the feed has not covered the version. A half dot means the feed assesses
+              vaults, not the protocol itself.
             </span>
           </div>
         </div>
@@ -434,8 +421,7 @@ export const DashboardPage = ({
             <strong>Columns</strong>
           </div>
           <div className="pop-sub">
-            Pick what the table shows. The protocol column always stays; the choice is kept in this
-            browser.
+            Protocol column is always visible. Preferences are saved in this browser.
           </div>
           <ul className="pop-list columns">
             {(Object.keys(COLUMNS) as ColumnKey[]).map((key) => (

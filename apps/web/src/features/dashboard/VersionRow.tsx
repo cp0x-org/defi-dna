@@ -54,7 +54,6 @@ export const VersionRow = ({
                 NEW · {today.length}
               </button>
             ) : null}
-            <small className="mono">{protocol.id}</small>
           </span>
         </div>
       </td>
@@ -62,7 +61,6 @@ export const VersionRow = ({
       {show('tvl') ? (
         <td className="num">
           <span className="mono">{formatUsd(row.tvl) ?? '—'}</span>
-          <small>Ethereum</small>
         </td>
       ) : null}
       {show('timelock') ? (

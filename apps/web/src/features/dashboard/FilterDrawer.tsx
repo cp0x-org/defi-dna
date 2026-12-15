@@ -123,7 +123,6 @@ export const FilterDrawer = ({
       >
         <div className="dr-head">
           <h2>Filters</h2>
-          <span className="muted">applied live</span>
           <button
             ref={close}
             className="icon-btn"
@@ -136,8 +135,7 @@ export const FilterDrawer = ({
         </div>
         <div className="dr-body">
           <section className="fs">
-            <h3>Protocol</h3>
-            <div className="fl-label">Category</div>
+            <h3>Category</h3>
             <div className="chipset">
               {categories.map((category) => (
                 <label className="chk" key={category}>
@@ -162,10 +160,9 @@ export const FilterDrawer = ({
           </section>
 
           <section className="fs">
-            <h3>Size</h3>
-            <div className="fl-label">
+            <h3>
               TVL <span className="muted">DefiLlama · Ethereum</span>
-            </div>
+            </h3>
             <Segmented
               label="TVL"
               value={query.tvl}
@@ -192,8 +189,7 @@ export const FilterDrawer = ({
           </section>
 
           <section className="fs">
-            <h3>Risk feeds</h3>
-            <div className="fl-label">Risk feeds with data</div>
+            <h3>Risk feeds with data</h3>
             <Segmented
               label="Feeds with data"
               value={query.feedsMin}
@@ -210,10 +206,7 @@ export const FilterDrawer = ({
 
           <section className="fs">
             <h3>By risk feed</h3>
-            <p className="fs-note">
-              Filters on whether a feed has published data about a version — never on what the feed
-              says.
-            </p>
+            <p className="fs-note">Filter by coverage, not ratings.</p>
             <div className="srcgrid">
               {feeds.map((feed) => {
                 const covered = coverageCount(rows, feed.id)
@@ -227,7 +220,7 @@ export const FilterDrawer = ({
                     <span>
                       {feed.name}
                       <small>
-                        data for {covered} of {rows.length} versions
+                        {covered} of {rows.length} versions
                       </small>
                     </span>
                     <Segmented
