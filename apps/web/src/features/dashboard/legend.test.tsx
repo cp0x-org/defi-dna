@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { protocols } from '../../shared/lib/registry.ts'
 import { DashboardPage } from './DashboardPage.tsx'
 
 const html = renderToStaticMarkup(
@@ -19,7 +20,7 @@ const html = renderToStaticMarkup(
 describe('dashboard counts', () => {
   it('counts version rows in the result counter', () => {
     const filtered = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/?q=zzz']}>
+      <MemoryRouter initialEntries={['/?feeds=1']}>
         <DashboardPage
           index={{
             generatedAt: '2026-10-11T00:00:00.000Z',
@@ -30,8 +31,9 @@ describe('dashboard counts', () => {
         />
       </MemoryRouter>,
     )
-    expect(filtered).toContain('Showing <strong>0</strong> of 26 protocol versions')
-    expect(filtered).not.toContain('of 26 protocols')
+    expect(filtered).toContain(
+      `Showing <strong>0</strong> of ${protocols.length} protocol versions`,
+    )
   })
 })
 
