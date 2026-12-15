@@ -12,6 +12,7 @@
   gap: 20px;
   margin-bottom: 22px;
 }
+h2.section-heading,
 .section-heading h2 {
   display: flex;
   align-items: center;
@@ -34,30 +35,6 @@
   overflow-x: auto;
   scrollbar-width: thin;
 }
-.reading-strip {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 44px;
-  padding: 25px 28px;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
-  border-radius: 12px;
-}
-.reading-strip h2 {
-  font-size: 20px;
-  letter-spacing: -0.3px;
-}
-.reading-strip p {
-  margin-top: 7px;
-  font-size: 14px;
-  color: var(--muted);
-  max-width: 75ch;
-}
-.reading-strip > .button {
-  margin-left: auto;
-  flex-shrink: 0;
-}
 .directory-card:target {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-tint);
@@ -79,8 +56,10 @@
   padding: 60px 0 38px;
 }
 .page-intro h1 {
-  margin-top: 17px;
   line-height: 1.2;
+}
+.page-intro .eyebrow + h1 {
+  margin-top: 17px;
 }
 .page-intro > p {
   font-size: 18px;
@@ -95,6 +74,8 @@
   gap: 20px;
 }
 .directory-card {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -153,6 +134,7 @@
   font-weight: 600;
 }
 .directory-details {
+  flex-grow: 1;
   margin-top: 13px;
 }
 .directory-details summary {
@@ -197,7 +179,6 @@
   border-radius: 12px;
 }
 .contribute-panel h2 {
-  margin-top: 12px;
   font-size: 28px;
 }
 .contribute-panel p {
@@ -234,12 +215,6 @@
   }
 }
 @media (max-width: 959px) {
-  .reading-strip {
-    flex-wrap: wrap;
-  }
-  .reading-strip > .button {
-    margin-left: 62px;
-  }
   .directory-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -256,6 +231,7 @@
     gap: 10px;
     margin-bottom: 17px;
   }
+  h2.section-heading,
   .section-heading h2 {
     font-size: 26px;
   }
@@ -267,17 +243,6 @@
   }
   .matrix-scroll {
     display: none;
-  }
-  .reading-strip {
-    padding: 22px;
-    margin-top: 30px;
-    gap: 15px;
-  }
-  .reading-strip h2 {
-    font-size: 20px;
-  }
-  .reading-strip > .button {
-    margin: 0;
   }
   .page-intro {
     padding: 36px 0 28px;
@@ -310,9 +275,6 @@
   .contribute-panel {
     padding: 25px;
     margin-top: 36px;
-  }
-  .contribute-panel .eyebrow {
-    font-size: 12px;
   }
   .contribute-panel > .button {
     font-size: 14px;
@@ -427,12 +389,7 @@
     padding: 10px;
   }
 }
-/* After the narrow-viewport rules. The strip's own margin is 30px there, and an
-   inline margin used to win; the compound selector keeps that 40px. */
 .reading-section {
-  margin-top: 40px;
-}
-.reading-strip.reading-section {
   margin-top: 40px;
 }
 .reading-section.loose {

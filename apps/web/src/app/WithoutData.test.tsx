@@ -77,8 +77,8 @@ describe('pages without the dataset', () => {
 describe('the feeds page', () => {
   it('links each feed to the dashboard filtered to versions it has data for', () => {
     const html = render(<SourcesPage index={null} />)
-    const links = [...html.matchAll(/href="\/\?([^"]*)"[^>]*>See this column/g)].map(([, search]) =>
-      readQuery(new URLSearchParams(search?.replaceAll('&amp;', '&'))),
+    const links = [...html.matchAll(/href="\/\?([^"]*)"[^>]*>View covered protocols/g)].map(
+      ([, search]) => readQuery(new URLSearchParams(search?.replaceAll('&amp;', '&'))),
     )
     expect(links.map((query) => query.has)).toEqual(feeds.map((feed) => [feed.id]))
   })

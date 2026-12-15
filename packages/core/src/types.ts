@@ -51,8 +51,10 @@ export interface Feed {
   name: string
   /** Two or three words for the column header: "Decentralization", "Vault risk". */
   topic: string
-  /** One line: what this feed looks at. */
+  /** What the feed assesses and how it produces its readings. */
   focus: string
+  /** Short card description when the full explanation belongs in the methodology. */
+  shortFocus?: string
   /** The object the feed assesses: the protocol, each deployment, individual vaults, ... */
   assesses: AssessedObject
   homepage: string
