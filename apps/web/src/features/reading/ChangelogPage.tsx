@@ -62,10 +62,14 @@ export const ChangelogPage = () => {
                 <Link to={`/protocol/${event.protocolId}`} className="text-link">
                   {event.protocolName}
                 </Link>
-                <span className="change-from">
-                  {event.from?.replaceAll('fullyTransparent', 'fully transparent') ?? '—'}
-                </span>
-                <span className="change-arrow">→</span>
+                {event.from !== null && (
+                  <>
+                    <span className="change-from">
+                      {event.from.replaceAll('fullyTransparent', 'fully transparent')}
+                    </span>
+                    <span className="change-arrow">→</span>
+                  </>
+                )}
                 <span className="change-to">
                   {event.to?.replaceAll('fullyTransparent', 'fully transparent') ?? '—'}
                 </span>
