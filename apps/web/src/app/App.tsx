@@ -37,7 +37,7 @@ export const App = () => {
           path="methodology"
           element={<Navigate to={{ pathname: '/sources', hash: location.hash }} replace />}
         />
-        <Route path="changelog" element={<ChangelogPage index={index} />} />
+        <Route path="changelog" element={<ChangelogPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

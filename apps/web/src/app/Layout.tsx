@@ -108,7 +108,7 @@ export const Layout = ({ index }: { index: IndexBundle | null }) => {
             <IconMark />
             <span>defidna</span>
           </Link>
-          <span>Every verdict belongs to the feed that published it. No composite score.</span>
+          <span>Assessments come from individual feeds. We don’t calculate a composite score.</span>
         </div>
         <div className="footer-links">
           {release ? <span title={release}>Release {release.slice(0, 12)}</span> : null}
