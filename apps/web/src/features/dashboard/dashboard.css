@@ -333,9 +333,14 @@ button.hit:hover {
   text-align: center;
 }
 .feed-head {
+  position: relative;
   gap: 2px;
   padding: 2px;
   margin: -2px;
+}
+.feed-head .arr {
+  position: absolute;
+  right: -4px;
 }
 .feed-head .source-mark {
   width: 22px;
@@ -502,10 +507,6 @@ button.hit:hover {
   color: var(--ink);
   min-width: 92px;
 }
-/* Running prose, not a flex row: its <b> must not become a separate item. */
-.legend > .lg-note {
-  display: inline;
-}
 
 /* ------------------------------------------------------------------ popover */
 .pop {
@@ -670,23 +671,12 @@ button.hit:hover {
 .fs:last-child {
   border-bottom: 0;
 }
-.fs h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 10px;
-}
 .fs-note {
   font-size: 14px;
   color: var(--muted);
-  margin: -4px 0 10px;
+  margin: 0 0 10px;
 }
-.fl-label {
+.fs h3 {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -694,7 +684,7 @@ button.hit:hover {
   font-weight: 700;
   margin-bottom: 6px;
 }
-.fl-label .muted {
+.fs h3 .muted {
   font-weight: 500;
   font-size: 14px;
 }

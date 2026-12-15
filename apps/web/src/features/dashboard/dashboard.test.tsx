@@ -66,6 +66,7 @@ describe('dashboard rows and cards', () => {
     )
     expect(html).toContain('Curve')
     expect(html).toContain('NEW · 1')
+    expect(html).toMatch(/\$2(?:\.0+)?B/)
     for (const feed of feeds) {
       expect(html).toContain(`aria-label="${feed.name}:`)
     }
@@ -103,7 +104,7 @@ describe('dashboard rows and cards', () => {
     expect(html).toContain('Curve')
     expect(html).toContain('2 days')
     expect(html).not.toContain('Emergency DAO')
-    expect(html).not.toContain('Ethereum</small>')
+    expect(html).not.toMatch(/\$2(?:\.0+)?B/)
   })
 
   it('lists the move in the changes card', () => {
