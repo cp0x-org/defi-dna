@@ -11,8 +11,8 @@ import {
 /**
  * What a segment, dot or pill says about one feed's cell.
  *
- * `pos`, `neu`, `neg` — the feed's own characterization, read with the rule
- * its feed.json declares. `inf` — the feed has data but its own scale gives no
+ * `pos`, `neu`, `neg` — the feed's reading on DeFi DNA's one scale, by the rule
+ * its feed.json declares. `inf` — the feed has data but its rule gives no
  * reading of this value: it gets the neutral colour, never a guess of ours.
  * `none` — no data, grey. `error` — we could not read the feed.
  */
@@ -67,9 +67,9 @@ export const TONE_RANK: Record<Tone, number> = {
 
 const FROM_READING: Record<Reading, Tone> = { positive: 'pos', neutral: 'neu', negative: 'neg' }
 
-/** The feed's own word or band in a headline, when its rule finds one there. */
+/** The feed's own word or band in a headline; null for a score its rule reads in bands. */
 export const ruleWord = (feed: Feed, value?: string): string | null =>
-  statusWord(feed.status, value)
+  feed.status?.bands ? null : statusWord(feed.status, value)
 
 /**
  * The headline as the feed's `status.display` words it — the figure after a

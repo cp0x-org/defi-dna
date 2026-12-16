@@ -8,15 +8,12 @@
   "methodologyUrl": "https://foreshock.tech/foreshock-methodology-summary.pdf",
   "enabled": true,
   "status": {
-    "rule": "Foreshock scores from 0, the safest reading, to 100, the riskiest, and bands at a fixed line: “Red marks a protocol scoring 50 or above, the band called Elevated: worse than neutral on the evidence gathered. Amber marks one below it, called Moderate.” Elevated reads as negative, Moderate as neutral; Low-signal is no band and stays uncoloured.",
-    "match": "·\\s*(elevated|moderate)\\s*$",
-    "values": {
-      "elevated": "negative",
-      "moderate": "neutral"
-    },
-    "display": {
-      "label": "Score",
-      "match": "^(\\d+(?:\\.\\d+)?)\\s*·\\s*(?:elevated|moderate)\\s*$"
-    }
+    "rule": "Foreshock scores from 0, the safest reading, to 100, the riskiest. DeFi DNA reads the score in thirds on its one colour scale: below 33 as positive, from 33 as neutral, from 66 as negative. Foreshock’s own band stays in the value: Elevated at 50 or above, Moderate below. A Low-signal score, where too little of the weight is evidenced, gives no reading.",
+    "match": "^(\\d+(?:\\.\\d+)?)\\s*·\\s*(?:elevated|moderate)\\s*$",
+    "bands": [
+      { "from": 0, "reading": "positive" },
+      { "from": 33, "reading": "neutral" },
+      { "from": 66, "reading": "negative" }
+    ]
   }
 }

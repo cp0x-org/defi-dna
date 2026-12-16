@@ -94,9 +94,9 @@
   --source-ink-4: #dfb894;
 }
 
-/* Feed status: the feed's own characterization, read from its own published
-   scale (the `status` rule in its feed.json) — never a judgement of ours.
-   Neutral also marks data whose scale gives no reading; grey is no data. */
+/* Feed status on one scale for every feed, read with the `status` rule in its
+   feed.json: the feed's own words, or cut points on its score that the rule
+   states. Neutral also marks data whose scale gives no reading; grey is no data. */
 :root {
   --pos: #19b4b4;
   --pos-seg: #28c8c8;
