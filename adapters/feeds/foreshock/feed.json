@@ -4,7 +4,7 @@
   "topic": "Risk score",
   "focus": "Independent protocol risk score from 0, the safest reading, to 100, the riskiest, built from nine categories of evidence — audit history, incidents, dependencies, code, governance, TVL profile, team, bug bounty, age — with a fixed band and the date of the reading.",
   "assesses": "protocol",
-  "homepage": "https://foreshock.tech",
+  "homepage": "https://foreshock.tech/categories",
   "methodologyUrl": "https://foreshock.tech/foreshock-methodology-summary.pdf",
   "enabled": true,
   "status": {
