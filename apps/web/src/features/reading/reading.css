@@ -355,6 +355,9 @@ h2.section-heading,
   align-items: baseline;
   gap: 8px;
 }
+.change-body > .text-link {
+  margin-inline-end: 4px;
+}
 .change-body .field {
   font-family: var(--mono);
   font-size: 12px;
