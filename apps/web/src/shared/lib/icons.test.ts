@@ -27,7 +27,14 @@ describe('feedIconUrl', () => {
     expect(feedIconUrl('pigi')).toBeTruthy()
     expect(feedIconUrl('defipunkd')).toBeTruthy()
     expect(feedIconUrl('credora')).toBeTruthy()
+    expect(feedIconUrl('defisentinel')).toBeTruthy()
+    expect(feedIconUrl('ethbeat')).toBeTruthy()
+    expect(feedIconUrl('foreshock')).toBeTruthy()
     expect(feedIconUrl('unknown-feed')).toBeUndefined()
+  })
+
+  it('uses the ETHBEAT mark for ETHBEAT CROPS', () => {
+    expect(feedIconUrl('ethbeat-crops')).toBe(feedIconUrl('ethbeat'))
   })
 
   it('marks single-colour feeds for dark-theme invert', () => {
