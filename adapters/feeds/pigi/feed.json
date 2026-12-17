@@ -9,6 +9,7 @@
   "methodologyUrl": "https://app.pigi.finance/risk",
   "enabled": true,
   "status": {
+    "shortRule": "A–B: Positive · C: Neutral · D and F: Negative",
     "rule": "pigi grades A to F and describes each band: A “strongest structural safety”, B “sound design with limited, identified weaknesses”, C “meaningful structural or operational concerns”, D “serious weaknesses or an active red flag”, F “failing”. A–B read as positive, C as neutral, D–F as negative.",
     "match": "^\\s*([A-F])\\b",
     "values": {

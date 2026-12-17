@@ -29,7 +29,7 @@ describe('FeedSource', () => {
       url: 'https://example.com/protocol',
       since: '2026-10-01T00:00:00.000Z',
     })
-    expect(html).toContain('individual vaults, not the protocol')
+    expect(html).toContain('Vaults only')
     expect(html).toContain('Stage 1')
     // The record is public in the data repository; the page never reprints it.
     expect(html).not.toContain('&quot;value&quot;')
@@ -120,8 +120,8 @@ describe('FeedSource', () => {
 
   it('explains an empty feed as a gap, and a failed read as ours', () => {
     const none = render({ status: 'none', note: 'Nothing mapped.', since: '2026-10-01T00:00:00Z' })
-    expect(none).toContain('has not published anything we could map to Example v1')
-    expect(none).toContain('No data is not a signal')
+    expect(none).toContain('No current Example Feed data for Example v1.')
+    expect(none).toContain('Last successful read')
     expect(none).toContain('Nothing mapped.')
     expect(none).not.toContain('&quot;status&quot;')
 

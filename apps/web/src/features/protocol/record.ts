@@ -1,5 +1,5 @@
 import type { Change, ExtraIncident, Feed, ProtocolDetail } from '@defi-dna/data'
-import { INCIDENTS_METRIC, feeds } from '../../shared/lib/registry.ts'
+import { GOVERNANCE_METRIC, INCIDENTS_METRIC, feeds } from '../../shared/lib/registry.ts'
 import { incidentsByDate } from '../dashboard/rows.ts'
 import { toneOf, type Tone } from '../../shared/lib/status.ts'
 
@@ -15,6 +15,25 @@ export interface RecordSummary {
   errors: Feed[]
   /** DefiLlama's newest entry, when its list was collected. */
   latestIncident: ExtraIncident | undefined
+}
+
+export const scopeLabel: Record<Feed['assesses'], string> = {
+  protocol: 'Protocol',
+  deployment: 'Per deployment',
+  vault: 'Vaults only',
+  'vault-protocol': 'Protocol and vaults',
+  pool: 'Pools only',
+  asset: 'Assets only',
+  research: 'Research',
+}
+
+/** A failed collection can have a note too, but no documentation URL. */
+export const governanceSource = (record: ProtocolDetail) => {
+  const metric = record.metrics?.[GOVERNANCE_METRIC]
+  if (metric?.extra?.facts?.length) return 'read on-chain'
+  if (metric?.note && metric.url) return 'curated note'
+  if (!record.metrics || metric?.note) return 'could not be loaded'
+  return 'no contracts mapped'
 }
 
 /** Consecutive moves of one feed's value in a newest-first log, read as one line. */

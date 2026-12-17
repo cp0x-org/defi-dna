@@ -85,7 +85,7 @@ const scoreBars = (
   return {
     type: 'bars',
     title: 'Score and pillars',
-    scale: `${fits ? 'Out of 100: the' : 'The'} score and each pillar, as DeFi Scoring publishes them`,
+    scale: fits ? `Scores out of ${SCALE_MAX}` : 'Scores as published by DeFi Scoring',
     ...(fits ? { max: SCALE_MAX } : {}),
     items,
   }

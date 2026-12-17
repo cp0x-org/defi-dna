@@ -8,6 +8,7 @@
   "methodologyUrl": "https://defisentinel.org/research/methodology-rating-defi-protocols",
   "enabled": true,
   "status": {
+    "shortRule": "AAA–A: Positive · BBB: Neutral · BB–D: Negative",
     "rule": "DeFi Sentinel’s API documentation describes each grade: AAA “Institutional grade, highest safety”, AA “Very low risk, strong fundamentals”, A “Low risk, solid protocol”, BBB “Moderate risk, generally safe”, BB “Elevated risk, use with caution”, B “High risk”, CCC “Very high risk”, CC “Near-distressed”, C “Distressed / critical issues”, D “In default or post-exploit”. AAA–A read as positive, BBB as neutral, BB–D as negative.",
     "match": "^\\s*(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)\\b",
     "values": {

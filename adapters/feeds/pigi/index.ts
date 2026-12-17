@@ -134,7 +134,7 @@ const vaultTable = (vaults: NodeVault[]): FeedBlock => {
   return {
     type: 'table',
     title: `Vaults (${vaults.length})`,
-    note: `${fits ? 'Score is out of 100, ' : 'Score is '}as pigi publishes it; the bar only shows its length.`,
+    note: fits ? `Score out of ${SCALE_MAX}` : 'Score as published by pigi',
     columns: [
       { key: 'name', label: 'Vault', href: 'url' },
       { key: 'protocol', label: 'Protocol' },

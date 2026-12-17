@@ -13,18 +13,10 @@ import { GovernanceTab } from './GovernanceTab.tsx'
 import { OverviewTab } from './OverviewTab.tsx'
 import { RiskIntelligence } from './RiskIntelligence.tsx'
 
-const REGISTRY_URL = 'https://github.com/cp0x-org/defi-dna/blob/main/registry/protocols.json'
-
 const TABS = {
-  overview: {
-    label: 'Overview',
-    hint: 'A summary for investigation — every feed is one click away',
-  },
-  governance: {
-    label: 'Governance',
-    hint: 'Who decides and how fast, as the contracts report it on-chain, plus what DefiLlama measures — no feed opinions here',
-  },
-  risk: { label: 'Risk intelligence', hint: 'Read each feed in its own words' },
+  overview: 'Overview',
+  governance: 'Governance',
+  risk: 'Risk intelligence',
 } as const
 type Tab = keyof typeof TABS
 
@@ -112,7 +104,7 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
               <span className="tag">Ethereum mainnet</span>
               {versions.length > 1 ? (
                 <>
-                  <span className="lbl">Protocol versions</span>
+                  <span className="lbl">Versions</span>
                   {versions.map((version) =>
                     version.id === protocol.id ? (
                       <span className="tag on" key={version.id} aria-current="page">
@@ -131,12 +123,18 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
         </div>
         {/* The one figure worth the header: size, as DefiLlama measures it. Not a rating. */}
         <div className="id-figure">
-          <span className="lbl">TVL</span>
-          <b className="mono">{formatUsd(tvl?.value) ?? '—'}</b>
+          {record && !metricsMissing && tvl?.value == null ? (
+            <b className="unavailable">TVL unavailable</b>
+          ) : (
+            <>
+              <span className="lbl">TVL</span>
+              <b className="mono">{formatUsd(tvl?.value) ?? '—'}</b>
+            </>
+          )}
           <small>
-            {metricsMissing
+            {metricsMissing || error
               ? 'DefiLlama · could not be loaded'
-              : `DefiLlama · Ethereum${tvlAge ? ` · data cut ${tvlAge} ago` : ''}`}
+              : `DefiLlama${tvlAge ? ` · collected ${tvlAge} ago` : ''}`}
           </small>
         </div>
         <div className="id-links">
@@ -150,9 +148,6 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
               DefiLlama
             </ExternalLink>
           ) : null}
-          <ExternalLink className="linkbtn" href={REGISTRY_URL}>
-            Suggest an edit
-          </ExternalLink>
         </div>
       </section>
 
@@ -165,7 +160,7 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
             className={tab === key ? 'on' : undefined}
             aria-current={tab === key ? 'page' : undefined}
           >
-            {TABS[key].label}
+            {TABS[key]}
             {key === 'risk' && summary ? (
               <span className="cnt">
                 {summary.withData.length} / {feeds.length}
@@ -173,7 +168,6 @@ export const ProtocolPage = ({ index }: { index: IndexBundle | null }) => {
             ) : null}
           </Link>
         ))}
-        <span className="hint">{TABS[tab].hint}</span>
       </nav>
 
       {!record || !summary ? (
