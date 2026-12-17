@@ -24,7 +24,7 @@ const render = (view: 'bars' | 'ring', tones: Record<string, Tone>) =>
   )
 
 describe('AssessmentCell', () => {
-  it('draws a coloured bar per reading, positive first, and counts the gaps', () => {
+  it('draws a coloured bar per reading, positive first, and an empty bar for every other feed', () => {
     expect(protocol && vault).toBeTruthy()
     if (!protocol || !vault) return
     const html = render('bars', { [protocol.id]: 'pos', [vault.id]: 'neg' })
@@ -34,9 +34,9 @@ describe('AssessmentCell', () => {
     expect(negative).toBeGreaterThan(positive)
     expect(html).toContain('class="assess-bar st-pos"')
     expect(html).toContain('class="assess-bar st-neg"')
+    expect(html.match(/assess-bar st-none/g)?.length).toBe(feeds.length - 2)
     expect(html).toContain(`href="/protocol/curve/risk/${protocol.id}"`)
     expect(html).not.toContain('<img')
-    expect(html).not.toContain('No data')
     expect(html).not.toContain('publish nothing')
   })
 
@@ -55,6 +55,7 @@ describe('AssessmentCell', () => {
     expect(html).toContain(`aria-label="${protocol.name}: Positive"`)
     expect(html).toContain('class="ring"')
     expect(html).toContain('class="st-pos"')
+    expect(html.match(/class="st-none"/g)?.length).toBe(feeds.length - 1)
     expect(html).not.toContain('<img')
     expect(html).not.toContain('Grade A')
   })

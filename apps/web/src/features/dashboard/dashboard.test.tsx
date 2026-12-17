@@ -79,7 +79,7 @@ describe('dashboard rows and cards', () => {
     expect(html).toContain('Emergency DAO')
   })
 
-  it('folds the feed columns into one cell and leaves gaps out of it', () => {
+  it('folds the feed columns into one cell and leaves an empty bar where a feed has nothing', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <table>
@@ -104,8 +104,8 @@ describe('dashboard rows and cards', () => {
     )
     expect(html).toContain('Curve')
     expect(html).not.toContain('feed-col')
-    expect(html).not.toContain('No data')
     expect(html).not.toContain('publish nothing')
+    expect(html.match(/assess-bar st-none/g)?.length).toBe(feeds.length - 1)
     expect(html).toContain(`href="/protocol/curve/risk/${feedId}"`)
   })
 

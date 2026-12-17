@@ -2,13 +2,12 @@ import type { Feed, FeedBrief } from '@defi-dna/data'
 import { TONE_RANK, type Tone } from '../../shared/lib/status.ts'
 
 /**
- * One feed that has something to show on a version row.
+ * One feed on a version row, including a feed that publishes nothing.
  *
- * `none` is absent on purpose: a feed with nothing is a fact about coverage,
- * counted once, not drawn as an empty mark. `error` stays, because a failed
- * read is not the same as a gap. Order is positive, then neutral and
- * informational, then negative, then a collection error — a scan order inside
- * one protocol. The protocol list is never sorted by it.
+ * `none` is an empty mark: the feed has no reading, which is not the same as
+ * `error`, a failed read. Order is positive, then neutral and informational,
+ * then negative, then a collection error, then the empty marks — a scan order
+ * inside one protocol. The protocol list is never sorted by it.
  */
 export interface AssessmentItem {
   feed: Feed
@@ -32,25 +31,13 @@ export const assessmentItems = (
   feeds: readonly Feed[],
   tones: Record<string, Tone | undefined>,
   briefs: Record<string, FeedBrief | undefined>,
-): { shown: AssessmentItem[]; absent: number } => {
-  const shown: AssessmentItem[] = []
-  let absent = 0
-  for (const feed of feeds) {
+): AssessmentItem[] => {
+  const shown = feeds.map((feed) => {
     const tone = tones[feed.id] ?? 'none'
-    if (tone === 'none') {
-      absent += 1
-      continue
-    }
-    const brief = briefs[feed.id]
-    shown.push(brief ? { feed, tone, brief } : { feed, tone })
-  }
+    const brief = tone === 'none' ? undefined : briefs[feed.id]
+    return brief ? { feed, tone, brief } : { feed, tone }
+  })
   // Stable: within one reading, registry order stays. Not a ranking of feeds.
   shown.sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone])
-  return { shown, absent }
-}
-
-/** Coverage, not a rating: how many feeds publish nothing for this version. */
-export const absentLabel = (count: number): string | null => {
-  if (count <= 0) return null
-  return count === 1 ? '1 feed publishes nothing' : `${count} feeds publish nothing`
+  return shown
 }

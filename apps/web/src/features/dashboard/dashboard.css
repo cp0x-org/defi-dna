@@ -955,6 +955,10 @@ button.hit:hover {
 .assess-bar.st-neg {
   background: var(--neg-seg);
 }
+.assess-bar.st-none {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
 .assess-bar.st-error {
   background: repeating-linear-gradient(135deg, var(--none-seg) 0 2px, transparent 2px 4px);
   box-shadow: inset 0 0 0 1px var(--line-strong);
@@ -1003,6 +1007,10 @@ button.hit:hover {
   transition:
     transform 120ms ease,
     filter 120ms ease;
+}
+.assess-ring .ring :is(path, circle).st-none {
+  stroke: var(--line-strong);
+  stroke-width: 1.5px;
 }
 .assess-ring-trigger:hover .ring :is(path, circle):not(.assess-ring-hit),
 .assess-ring-trigger:focus-visible .ring :is(path, circle):not(.assess-ring-hit),

@@ -20,7 +20,7 @@ const chipLabel = (item: AssessmentItem): string => {
 
 /** What the feed assesses, when that object is not the protocol alone. */
 const scopeNote = (item: AssessmentItem): string | undefined =>
-  item.feed.assesses !== 'protocol' && item.tone !== 'error'
+  item.feed.assesses !== 'protocol' && item.tone !== 'error' && item.tone !== 'none'
     ? `${item.feed.name} assesses ${assessesLabel(item.feed.assesses)}.`
     : undefined
 
@@ -64,7 +64,7 @@ const ReadingTip = ({
   )
 }
 
-/** One coloured column per feed that publishes something. Same height: colour is the reading, not a size. */
+/** One column per feed. Same height: colour is the reading, not a size. An empty column is a feed with nothing. */
 const Bars = ({ protocolId, items }: { protocolId: string; items: readonly AssessmentItem[] }) => (
   <span className="assess-bars">
     {items.map((item) => (
@@ -137,8 +137,8 @@ const Ring = ({ protocolId, items }: { protocolId: string; items: readonly Asses
 }
 
 /**
- * Every feed that publishes something about one version, as colour only.
- * The feed's name stays on hover. A feed with nothing is left out.
+ * Every feed for one version, as colour only. A feed with nothing is an empty
+ * mark. The feed's name stays on hover.
  */
 export const AssessmentCell = ({
   protocolId,
@@ -151,7 +151,7 @@ export const AssessmentCell = ({
   briefs: Record<string, FeedBrief | undefined>
   view: CombinedView
 }) => {
-  const { shown } = assessmentItems(feeds, tones, briefs)
+  const shown = assessmentItems(feeds, tones, briefs)
 
   return (
     <div className="assess-line">

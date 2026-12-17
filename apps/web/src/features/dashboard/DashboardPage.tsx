@@ -348,7 +348,7 @@ export const DashboardPage = ({
                 ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, ${
                     view === 'columns'
                       ? 'one column per risk feed, coloured on one scale,'
-                      : 'one Risk feeds column for each feed that publishes something, coloured on that feed’s own scale,'
+                      : 'one Risk feeds column, a mark per feed coloured on that feed’s own scale, empty where the feed publishes nothing,'
                   } and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
