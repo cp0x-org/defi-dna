@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Feed, FeedBrief } from '@defi-dna/data'
 import { COVERAGE_LABELS, TONE_LABELS, detailToneOf, type Tone } from '../../shared/lib/status.ts'
+import { SourceMark } from '../../shared/ui/UI.tsx'
 import { HeadlineValue, StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FeedTip } from './FeedTip.tsx'
 
@@ -77,6 +78,39 @@ export const FeedBriefBody = ({
 }
 
 /**
+ * The hover tip shared by a feed column and the combined assessment cell:
+ * the feed's name, its own words, and a link to the assessment. `note` says
+ * what object the feed assesses when that object is not the protocol alone.
+ */
+export const FeedReadingTipBody = ({
+  feed,
+  tone,
+  brief,
+  note,
+  href,
+  close,
+}: {
+  feed: Feed
+  tone: Tone
+  brief?: FeedBrief | undefined
+  note?: string | undefined
+  href: string
+  close: () => void
+}) => (
+  <>
+    <strong className="assess-tip-name">
+      <SourceMark id={feed.id} />
+      {feed.name}
+    </strong>
+    <FeedBriefBody feed={feed} tone={tone} brief={brief} />
+    {note ? <small className="feed-partial">{note}</small> : null}
+    <Link className="feed-reading-link" to={href} onClick={close}>
+      {tone === 'none' || tone === 'error' ? 'View feed details' : 'View assessment'}
+    </Link>
+  </>
+)
+
+/**
  * One feed’s coloured reading on a version row. Hover quotes why the dot has
  * its colour, as the feed itself published it; a click opens its section on the
  * protocol page, where the whole assessment is.
@@ -102,18 +136,14 @@ export const FeedReadingCell = ({
       to={href}
       triggerClassName="feed-reading-trigger"
       tip={(close) => (
-        <>
-          <strong>{feed.name}</strong>
-          <FeedBriefBody feed={feed} tone={tone} brief={brief} />
-          {partial ? (
-            <small className="feed-partial">
-              {feed.name} rates individual vaults, not the protocol.
-            </small>
-          ) : null}
-          <Link className="feed-reading-link" to={href} onClick={close}>
-            {tone === 'none' || tone === 'error' ? 'View feed details' : 'View assessment'}
-          </Link>
-        </>
+        <FeedReadingTipBody
+          feed={feed}
+          tone={tone}
+          brief={brief}
+          href={href}
+          close={close}
+          note={partial ? `${feed.name} rates individual vaults, not the protocol.` : undefined}
+        />
       )}
     >
       <StatusDot tone={tone} partial={partial} />

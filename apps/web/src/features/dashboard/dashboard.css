@@ -882,3 +882,165 @@ button.hit:hover {
     white-space: normal;
   }
 }
+
+/* Combined layouts: colour only, one cell. The feed's name stays on hover.
+   Bars are the same height on purpose — height is not a score. */
+.layout-switch {
+  display: flex;
+  align-items: center;
+}
+.layout-switch .seg button {
+  height: 40px;
+}
+.grid th.assess-col,
+.grid td.assess-col {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.assess-head {
+  color: inherit;
+  font: inherit;
+}
+.assess-head:hover,
+.assess-head[aria-expanded='true'] {
+  color: var(--ink);
+}
+.assess-line {
+  display: inline-flex;
+  align-items: center;
+}
+.assess-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+.assess-bar-trigger {
+  display: inline-flex;
+  align-items: flex-end;
+  height: 22px;
+  color: inherit;
+  text-decoration: none;
+}
+.assess-bar-trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.assess-bar {
+  display: block;
+  width: 7px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
+}
+.assess-bar-trigger:hover .assess-bar,
+.assess-bar-trigger:focus-visible .assess-bar,
+.assess-bar-trigger[aria-expanded='true'] .assess-bar {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.22);
+  transform-origin: center bottom;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.55)) drop-shadow(0 0 3px rgb(255 255 255 / 0.32));
+}
+.assess-bar.st-pos {
+  background: var(--pos-seg);
+}
+.assess-bar.st-neu,
+.assess-bar.st-inf {
+  background: var(--neu-seg);
+}
+.assess-bar.st-neg {
+  background: var(--neg-seg);
+}
+.assess-bar.st-error {
+  background: repeating-linear-gradient(135deg, var(--none-seg) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.assess-ring {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+/* The tip's anchor is this box, the whole ring. pointer-events stay on each
+   slice, so a full-size wrapper does not steal the arc underneath. */
+.assess-ring > .feed-tip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.assess-ring .feed-tip-panel {
+  pointer-events: auto;
+}
+.assess-ring-trigger {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  color: inherit;
+}
+.assess-ring-trigger:hover,
+.assess-ring-trigger:focus-visible,
+.assess-ring-trigger[aria-expanded='true'] {
+  z-index: 1;
+}
+.assess-ring-trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.assess-ring .ring {
+  overflow: visible;
+  pointer-events: none;
+}
+.assess-ring .ring :is(path, circle):not(.assess-ring-hit) {
+  stroke-width: 6.5;
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
+}
+.assess-ring-trigger:hover .ring :is(path, circle):not(.assess-ring-hit),
+.assess-ring-trigger:focus-visible .ring :is(path, circle):not(.assess-ring-hit),
+.assess-ring-trigger[aria-expanded='true'] .ring :is(path, circle):not(.assess-ring-hit) {
+  transform: scale(1.16);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.55)) drop-shadow(0 0 3px rgb(255 255 255 / 0.35));
+}
+.assess-ring .ring path.assess-ring-hit,
+.assess-ring .ring circle.assess-ring-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: fill;
+}
+.assess-feed-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.assess-feed-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+.assess-feed-list .source-mark,
+.assess-tip-name .source-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 9px;
+}
+.feed-tip-panel:has(.assess-feed-list) {
+  max-width: min(280px, calc(100vw - 32px));
+}
+.assess-tip-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
