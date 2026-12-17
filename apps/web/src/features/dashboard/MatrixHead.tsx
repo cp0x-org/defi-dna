@@ -1,19 +1,34 @@
 import { feedSortDir, feedSortKey, isFeedSort, type MatrixQuery, type SortKey } from './matrix.ts'
-import type { ColumnKey } from '../../shared/lib/prefs.ts'
+import type { AssessmentView, ColumnKey } from '../../shared/lib/prefs.ts'
 import { feeds } from '../../shared/lib/registry.ts'
 import { Info, SourceMark } from '../../shared/ui/UI.tsx'
 import { FeedTip } from './FeedTip.tsx'
+
+/** The feeds this column can show. Icons stay in the header tip, not in every row. */
+export const RiskFeedList = () => (
+  <ul className="assess-feed-list">
+    {feeds.map((feed) => (
+      <li key={feed.id}>
+        <SourceMark id={feed.id} />
+        <span>{feed.name}</span>
+      </li>
+    ))}
+  </ul>
+)
 
 /** The header row: one sortable column per fact, each with its definition behind a "?". */
 export const MatrixHead = ({
   query,
   onSort,
   show,
+  view = 'columns',
 }: {
   query: MatrixQuery
   onSort: (sort: SortKey) => void
   /** Whether the visitor keeps a column in the table; the protocol column always stays. */
   show: (key: ColumnKey) => boolean
+  /** `columns` is one header per feed. The other layouts share one Risk feeds header. */
+  view?: AssessmentView
 }) => {
   /** First click applies `key`; a second click on the same column flips to `alternate`. */
   const sortButton = (key: SortKey, label: string, alternate: SortKey) => {
@@ -74,7 +89,19 @@ export const MatrixHead = ({
             </Info>
           </th>
         ) : null}
-        {show('coverage')
+        {show('coverage') && view !== 'columns' ? (
+          <th className="assess-col">
+            <FeedTip
+              label="Risk feeds"
+              triggerClassName="assess-head"
+              placement="above"
+              tip={<RiskFeedList />}
+            >
+              Risk feeds
+            </FeedTip>
+          </th>
+        ) : null}
+        {show('coverage') && view === 'columns'
           ? feeds.map((feed) => {
               const primary = feedSortKey(feed.id, 'desc')
               const reverse = feedSortKey(feed.id, 'asc')

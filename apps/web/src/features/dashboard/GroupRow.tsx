@@ -1,4 +1,4 @@
-import type { ColumnKey } from '../../shared/lib/prefs.ts'
+import type { AssessmentView, ColumnKey } from '../../shared/lib/prefs.ts'
 import { feeds } from '../../shared/lib/registry.ts'
 import type { Group } from './rows.ts'
 import { categoryLabel, formatUsd } from '../../shared/lib/view.ts'
@@ -11,10 +11,13 @@ import { ProtocolAvatar } from '../../shared/ui/UI.tsx'
 export const GroupRow = ({
   group,
   show,
+  view = 'columns',
 }: {
   group: Group
   /** Whether the visitor keeps a column in the table; the protocol column always stays. */
   show: (key: ColumnKey) => boolean
+  /** Combined layouts take one cell, so the group row keeps one blank under them. */
+  view?: AssessmentView
 }) => {
   const categories = [...new Set(group.rows.map((row) => row.protocol.category))]
   return (
@@ -39,7 +42,10 @@ export const GroupRow = ({
       ) : null}
       {show('timelock') ? <td /> : null}
       {show('governance') ? <td /> : null}
-      {show('coverage') ? feeds.map((feed) => <td key={feed.id} className="feed-col" />) : null}
+      {show('coverage') && view !== 'columns' ? <td className="assess-col" /> : null}
+      {show('coverage') && view === 'columns'
+        ? feeds.map((feed) => <td key={feed.id} className="feed-col" />)
+        : null}
       {show('incidents') ? <td /> : null}
     </tr>
   )
