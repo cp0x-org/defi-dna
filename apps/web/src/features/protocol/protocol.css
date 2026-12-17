@@ -141,11 +141,9 @@
   padding: 1px 6px;
   border-radius: 4px;
 }
-.tabs .hint {
-  margin-left: auto;
-  align-self: center;
-  font-size: 14px;
-  color: var(--muted);
+.id-figure .unavailable {
+  font: 600 16px var(--font);
+  letter-spacing: normal;
 }
 
 /* ------------------------------------------------------------------ layout */
@@ -331,6 +329,9 @@
   font-size: 12px;
   color: var(--muted);
 }
+.ft-meta strong {
+  color: var(--ink);
+}
 .tl-body {
   padding-top: 4px;
   padding-bottom: 4px;
@@ -380,6 +381,12 @@
   margin-top: 1px;
   overflow-wrap: anywhere;
 }
+.tl s {
+  color: var(--muted);
+}
+.tl .det:has(s) {
+  color: var(--ink);
+}
 .tl .go {
   font-size: 14px;
   color: var(--accent);
@@ -391,21 +398,24 @@
   text-decoration: underline;
 }
 /* A folded run: every move is one line, opened on request. */
-.tl .tl-runs {
+.tl details {
   margin-top: 4px;
   font-size: 13px;
 }
-.tl .tl-runs summary {
+.tl summary {
   cursor: pointer;
   color: var(--accent);
   font-weight: 600;
   list-style: none;
 }
-.tl .tl-runs summary::before {
+.tl summary::before {
   content: '▸ ';
 }
-.tl .tl-runs[open] summary::before {
+.tl details[open] > summary::before {
   content: '▾ ';
+}
+.tl .tl-previous {
+  overflow-wrap: anywhere;
 }
 .tl .tl-runs ul {
   list-style: none;
@@ -537,11 +547,13 @@
   align-items: start;
 }
 .rside {
-  position: sticky;
   top: 128px;
-  max-height: calc(100vh - 140px);
-  overflow-y: auto;
   padding: 6px;
+}
+@media (min-width: 960px) {
+  .rside.fits {
+    position: sticky;
+  }
 }
 .rs-group {
   display: flex;
@@ -613,9 +625,12 @@
   margin: 8px 8px 4px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.5;
+}
+.rs-foot p + p {
+  margin-top: 8px;
 }
 
 .src-h {
@@ -669,8 +684,7 @@
   gap: 6px;
   align-items: center;
 }
-.mapping,
-.attrib {
+.mapping {
   display: flex;
   gap: 9px;
   align-items: center;
@@ -678,12 +692,7 @@
   border-bottom: 1px solid var(--line);
   font-size: 14px;
   color: var(--muted);
-}
-.mapping {
   background: var(--subtle);
-}
-.attrib b {
-  color: var(--ink);
 }
 
 .blocks {
@@ -1002,15 +1011,8 @@
     justify-items: start;
     text-align: left;
   }
-  .tabs .hint {
-    display: none;
-  }
   .risk {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .rside {
-    position: static;
-    max-height: none;
   }
 }
 @media (max-width: 759px) {
@@ -1042,10 +1044,6 @@
     margin-left: 0;
     justify-content: flex-start;
     width: 100%;
-  }
-  .mapping,
-  .attrib {
-    flex-wrap: wrap;
   }
   .blocks {
     margin: 4px 10px 12px;

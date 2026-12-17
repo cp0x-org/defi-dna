@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import type { MetricData, Protocol, ProtocolDetail } from '@defi-dna/data'
+import type { Change, MetricData, Protocol, ProtocolDetail } from '@defi-dna/data'
 import { formatUsd } from '../../shared/lib/view.ts'
 import { OverviewTab } from './OverviewTab.tsx'
 import { summarizeRecord } from './record.ts'
@@ -13,7 +13,7 @@ const record = (metrics: Record<string, MetricData>): ProtocolDetail => ({
   feeds: {},
   metrics,
 })
-const render = (detail: ProtocolDetail) =>
+const render = (detail: ProtocolDetail, changes: Change[] = []) =>
   renderToStaticMarkup(
     <MemoryRouter>
       <OverviewTab
@@ -21,7 +21,7 @@ const render = (detail: ProtocolDetail) =>
         record={detail}
         versions={[protocol]}
         summary={summarizeRecord(detail)}
-        changes={[]}
+        changes={changes}
         changelogError={null}
         changelogLoading={false}
       />
@@ -40,6 +40,38 @@ const volume: MetricData = {
   note: 'Ethereum volume as DefiLlama records it, summed over 30 daily figures from 2026-11-02 to 2026-12-01.',
   fetchedAt,
 }
+
+describe('Latest changes', () => {
+  const change: Change = {
+    protocolId: protocol.id,
+    protocolName: protocol.name,
+    feedId: 'example',
+    ts: fetchedAt,
+    from: 'C',
+    to: 'B',
+  }
+
+  it('distinguishes first values, short comparisons and withdrawn values', () => {
+    const first = render(record({}), [{ ...change, from: null }])
+    expect(first).toContain('published a first value')
+    expect(first).not.toContain('<s>')
+    expect(render(record({}), [change])).toContain('<s>C</s> → B')
+    expect(render(record({}), [{ ...change, to: null }])).toContain('<s>C</s> → No data')
+  })
+
+  it('keeps the full previous assessment available in a folded run', () => {
+    const from =
+      'Control: orange · Ability to exit: red · Autonomy: red · Open Access: orange · Verifiability: green'
+    const html = render(record({}), [
+      { ...change, to: null },
+      { ...change, ts: '2026-12-01T01:00:00Z', from, to: 'C' },
+    ])
+    expect(html).toContain('Latest: No data')
+    expect(html).toContain('Show 2 changes')
+    expect(html).toContain(`<summary>Previous value</summary>${from}</details>`)
+    expect(html).not.toContain(`<s>${from}</s>`)
+  })
+})
 
 describe('OverviewTab TVL card', () => {
   it('says why a protocol has no TVL, in the source’s words', () => {

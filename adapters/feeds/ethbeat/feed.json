@@ -9,6 +9,7 @@
   "methodologyUrl": "https://ethbeat.org/defi/liquid-staking",
   "enabled": true,
   "detailStatus": {
+    "shortRule": "Good: Positive · Neutral: Neutral · Warning: Negative",
     "rule": "ETHBEAT publishes a sentiment with every cell of its liquid staking risk comparison — good, neutral or warning — and colours the cell by it. The sentiment is the last word of each cell here; good reads as positive, neutral as neutral, warning as negative.",
     "match": "·\\s*(good|neutral|warning)\\s*$",
     "values": {

@@ -8,6 +8,7 @@
   "methodologyUrl": "https://foreshock.tech/foreshock-methodology-summary.pdf",
   "enabled": true,
   "status": {
+    "shortRule": "DeFi DNA colours: below 33 Positive · 33 to below 66 Neutral · 66 and above Negative. Foreshock bands: Moderate below 50, Elevated from 50. Low-signal has no colour.",
     "rule": "Foreshock scores from 0, the safest reading, to 100, the riskiest. DeFi DNA reads the score in thirds on its one colour scale: below 33 as positive, from 33 as neutral, from 66 as negative. Foreshock’s own band stays in the value: Elevated at 50 or above, Moderate below. A Low-signal score, where too little of the weight is evidenced, gives no reading.",
     "match": "^(\\d+(?:\\.\\d+)?)\\s*·\\s*(?:elevated|moderate)\\s*$",
     "bands": [

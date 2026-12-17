@@ -67,7 +67,7 @@ describe('the governance metric view', () => {
         ]}
       />,
     )
-    expect(html).toContain('2 days')
+    expect(html).toMatch(/>Timelock<\/div><div[^>]*>2 days<\/div>/)
     expect(html).toContain('172,800 seconds')
     expect(html).toContain('Community multisig')
     expect(html).toContain('5 of 9 signers')
@@ -85,8 +85,8 @@ describe('the governance metric view', () => {
         facts={[{ name: 'Morpho Blue owner', value: '0xcba2 (Safe)' }]}
       />,
     )
-    expect(html).toContain('—')
-    expect(html).toContain('None of the contracts read for this version is a timelock.')
+    expect(html).toContain('No timelock found in the contracts checked.')
+    expect(html).not.toContain('>Timelock<')
     expect(html).toContain('Morpho Blue owner')
   })
 })

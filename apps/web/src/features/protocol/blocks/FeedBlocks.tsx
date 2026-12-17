@@ -152,7 +152,7 @@ const TableView = ({ block }: { block: TableBlock }) => {
       </div>
       {block.rows.length > ROWS_SHOWN ? (
         <button className="text-btn b-more" type="button" onClick={() => setAll(!all)}>
-          {all ? `Show the first ${ROWS_SHOWN}` : `Show all ${block.rows.length} rows`}
+          {all ? `Show first ${ROWS_SHOWN}` : `Show all ${block.rows.length} rows`}
         </button>
       ) : null}
     </Block>
@@ -191,7 +191,7 @@ const BarsView = ({ block }: { block: BarsBlock }) => {
       </ul>
       {block.items.length > ROWS_SHOWN ? (
         <button className="text-btn b-more" type="button" onClick={() => setAll(!all)}>
-          {all ? `Show the first ${ROWS_SHOWN}` : `Show all ${block.items.length} bars`}
+          {all ? `Show first ${ROWS_SHOWN}` : `Show all ${block.items.length} bars`}
         </button>
       ) : null}
     </Block>

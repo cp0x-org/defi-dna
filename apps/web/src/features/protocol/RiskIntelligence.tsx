@@ -1,7 +1,8 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import type { Feed, FeedData, IndexBundle, Protocol, ProtocolDetail } from '@defi-dna/data'
 import { feedById, feeds } from '../../shared/lib/registry.ts'
-import type { RecordSummary } from './record.ts'
+import { scopeLabel, type RecordSummary } from './record.ts'
 import { coverageCount } from '../dashboard/rows.ts'
 import {
   TONE_LABELS,
@@ -11,7 +12,7 @@ import {
   toneOf,
   type Tone,
 } from '../../shared/lib/status.ts'
-import { ageLabel, assessesLabel, dateInfo, hostOf, timeLabel } from '../../shared/lib/view.ts'
+import { ageLabel, dateInfo, hostOf, timeLabel } from '../../shared/lib/view.ts'
 import { HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
 import { FeedBlocks } from './blocks/FeedBlocks.tsx'
 import { SliceChips } from './SliceChips.tsx'
@@ -19,8 +20,8 @@ import { Block, DataAgeHelp, ExternalLink, SourceMark } from '../../shared/ui/UI
 
 /** Sidebar groups: feeds with a reading of their own first, then data without one, then gaps. */
 const GROUPS: [Tone[], string][] = [
-  [['neg', 'neu', 'pos'], 'Reporting · own reading'],
-  [['inf'], 'Reporting · no reading on its scale'],
+  [['neg', 'neu', 'pos'], 'Assigned rating'],
+  [['inf'], 'No assigned rating'],
   [['none'], TONE_LABELS.none],
   [['error'], 'Collection error'],
 ]
@@ -72,13 +73,19 @@ export const FeedSource = ({
           <span>{feed.topic}</span>
           {status === 'ok' ? (
             <span className="src-date">
-              Assessed <b className={assessed.older ? 'older' : undefined}>{assessed.label}</b>
+              {assessed.age === null ? (
+                'Assessment date unavailable'
+              ) : (
+                <>
+                  Assessed <b className={assessed.older ? 'older' : undefined}>{assessed.label}</b>
+                </>
+              )}
               <DataAgeHelp />
             </span>
           ) : null}
-          {lastRead ? <span>Last read {ageLabel(lastRead)} ago</span> : null}
+          {status === 'ok' && lastRead ? <span>Last read {ageLabel(lastRead)} ago</span> : null}
           <span>
-            Scope: <b>{assessesLabel(feed.assesses)}</b>
+            Scope: <b>{scopeLabel[feed.assesses]}</b>
           </span>
         </div>
       </div>
@@ -104,24 +111,19 @@ export const FeedSource = ({
           <h3>
             {failed
               ? `We could not read ${feed.name} for ${protocol.name}.`
-              : `${feed.name} has not published anything we could map to ${protocol.name}.`}
+              : `No current ${feed.name} data for ${protocol.name}.`}
           </h3>
-          <div className="es-note">
-            {failed ? (
+          {failed ? (
+            <div className="es-note">
               <span>
                 <b>This is our failure.</b> It says nothing about coverage, and nothing about the
                 protocol. The previous value, if any, is kept until a read succeeds.
               </span>
-            ) : (
-              <span>
-                <b>No data is not a signal.</b> It means this feed has not covered {protocol.name}{' '}
-                under anything we map — not that it looked and found nothing.
-              </span>
-            )}
-          </div>
+            </div>
+          ) : null}
           <dl className="facts one">
             <div>
-              <dt>Last read by defidna</dt>
+              <dt>Last successful read</dt>
               <dd>{timeLabel(lastRead) ?? 'Not known'}</dd>
             </div>
             <div>
@@ -153,28 +155,15 @@ export const FeedSource = ({
       {head}
       <div className="mapping">
         {feed.status && tone !== 'inf' ? (
-          <span>
-            Status colour: {feed.status.rule} “{data.value}” reads as <b>{TONE_LABELS[tone]}</b>
-            {word ? ` (“${word}”)` : ''}.
-          </span>
+          <span>{feed.status.shortRule ?? feed.status.rule}</span>
         ) : (
           <span>
-            No status colour: {feed.name}’s own scale gives no reading of this value, so it is shown
-            as neutral data.{feed.status?.bands ? '' : ' We set no threshold of our own.'}
+            No status colour:{' '}
+            {feed.detailStatus && !feed.status
+              ? `${feed.name} gives no single rating, so the rating is shown as neutral.`
+              : `No overall colour applies to this ${feed.name} value.`}
           </span>
         )}
-      </div>
-      <div className="mapping">
-        <span>
-          {feed.name} assesses {assessesLabel(feed.assesses)}. Its values appear exactly as
-          published and are not converted into any other feed’s scale.
-        </span>
-      </div>
-      <div className="attrib">
-        <span>
-          Everything below is published by <b>{feed.name}</b> and shown as collected. defidna does
-          not edit, summarise or score it.
-        </span>
       </div>
       <div className="blocks">
         {data.value ? (
@@ -192,7 +181,7 @@ export const FeedSource = ({
                     {data.value}
                   </HeadlineValue>
                 </span>
-                <span className="scale">as {feed.name} publishes it</span>
+                {feed.status?.display && word ? <span className="scale">{word}</span> : null}
               </div>
             </div>
           </Block>
@@ -214,7 +203,9 @@ export const FeedSource = ({
           <Block>
             <h4 className="b-title">{feed.name}’s breakdown</h4>
             {feed.detailStatus ? (
-              <p className="b-note">Chip colours: {feed.detailStatus.rule}</p>
+              <p className="b-note">
+                Chip colours: {feed.detailStatus.shortRule ?? feed.detailStatus.rule}
+              </p>
             ) : null}
             <dl className="b-dims">
               {details.map((detail) => {
@@ -276,6 +267,27 @@ export const RiskIntelligence = ({
   const base = `/protocol/${protocol.id}/risk`
   const toneFor = (feed: Feed): Tone => summary.tones[feeds.indexOf(feed)] ?? 'none'
   const selected = feedById(feedId) ?? summary.withData[0] ?? feeds[0]
+  const sidebar = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const panel = sidebar.current
+    if (!panel) return
+
+    // The feed groups and the legend can change height without a window resize.
+    const update = () => {
+      const top = parseFloat(getComputedStyle(panel).top)
+      const fits =
+        top + panel.getBoundingClientRect().height <= document.documentElement.clientHeight
+      panel.classList.toggle('fits', fits)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(panel, { box: 'border-box' })
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [])
 
   const item = (feed: Feed) => {
     const tone = toneFor(feed)
@@ -308,7 +320,7 @@ export const RiskIntelligence = ({
 
   return (
     <div className="risk">
-      <aside className="card rside" aria-label="Risk feeds">
+      <aside className="card rside" aria-label="Risk feeds" ref={sidebar}>
         {GROUPS.map(([tones, label]) => {
           const members = feeds.filter((feed) => tones.includes(toneFor(feed)))
           return members.length > 0 ? (
@@ -322,8 +334,9 @@ export const RiskIntelligence = ({
           ) : null
         })}
         <div className="rs-foot">
-          Every feed is coloured on one scale, by the rule shown with it. Data whose scale gives no
-          reading is neutral; no data is grey. Dates are each feed’s own.
+          <p>Positive, Neutral and Negative follow the rule shown with each feed.</p>
+          <p>Data available means no overall colour applies to this value.</p>
+          <p>No data is different from a collection error.</p>
         </div>
       </aside>
 

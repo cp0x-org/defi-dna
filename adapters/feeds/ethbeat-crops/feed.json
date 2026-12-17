@@ -9,6 +9,7 @@
   "methodologyUrl": "https://ethbeat.org/crops",
   "enabled": true,
   "detailStatus": {
+    "shortRule": "Good: Positive · Warning: Neutral · Bad: Negative · Neutral: Uncoloured",
     "rule": "ETHBEAT rates each CROPS property with a sentiment its API publishes as good, warning or bad; its guide reads them as “Good: The property holds”, “Medium: The property mostly holds, but something is missing” and “Bad: The property does not hold in practice”. A property marked neutral is either not reviewed or, for privacy, “fully transparent”, and stays uncoloured.",
     "match": "^(good|warning|bad)\\b",
     "values": {

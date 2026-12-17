@@ -32,7 +32,11 @@ describe('defisentinel adapter', () => {
   it('carries the grade and score verbatim, the last update and the protocol page', async () => {
     const ctx = fakeContext(responses, { mapping })
     const prepared = await adapter.prepare!(ctx)
-    const result = await adapter.collect({ protocol: row('aave-v3', 'Aave v3'), ctx, prepared })
+    const result = await adapter.collect({
+      protocol: { ...row('aave-v3', 'Aave v3'), group: 'Aave' },
+      ctx,
+      prepared,
+    })
 
     expect(result).toEqual({
       value: 'AAA · 97/100',
@@ -49,7 +53,7 @@ describe('defisentinel adapter', () => {
       updatedAt: '2026-09-16',
       url: 'https://defisentinel.org/protocols/aave',
       note:
-        'DeFi Sentinel rates Aave as a whole, not Aave v3 alone, across 15 chain(s), Ethereum among them. ' +
+        'DeFi Sentinel rates Aave across 15 chains, including Ethereum. The rating is not specific to Aave v3. ' +
         'Its five field scores are on the protocol page; the API does not publish them.',
       blocks: [
         {
@@ -83,6 +87,15 @@ describe('defisentinel adapter', () => {
     })
     // Both pages of the listing, then the detail; the key goes only in a header.
     expect(ctx.requests).toEqual([listingUrl(1), listingUrl(2), detailUrl('aave')])
+  })
+
+  it('does not contrast a protocol with itself or assume Ethereum coverage', () => {
+    const single = assess('aave', 'Aave', { ...aave, chains: ['Arbitrum'] })
+    expect(single.note).toContain('DeFi Sentinel rates Aave on Arbitrum. Ethereum is not listed.')
+    const multiple = assess('aave', 'Aave', aave)
+    expect(multiple.note).toContain(
+      'DeFi Sentinel rates Aave across 15 chains, including Ethereum.',
+    )
   })
 
   it('reads a protocol from the second page of the listing', async () => {

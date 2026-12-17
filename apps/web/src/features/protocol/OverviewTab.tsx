@@ -8,15 +8,9 @@ import {
   feedName,
   feeds,
 } from '../../shared/lib/registry.ts'
-import { runsOf, type RecordSummary } from './record.ts'
-import {
-  assessesLabel,
-  dateInfo,
-  dayAndTime,
-  formatDuration,
-  formatUsd,
-  hostOf,
-} from '../../shared/lib/view.ts'
+import { governanceSource, runsOf, scopeLabel, type RecordSummary } from './record.ts'
+import { coverageOf } from '../../shared/lib/status.ts'
+import { dateInfo, dayAndTime, formatDuration, formatUsd, hostOf } from '../../shared/lib/view.ts'
 import { CoverageRing, HeadlineValue, StatusPill } from '../../shared/ui/Coverage.tsx'
 import { Linked } from '../../shared/ui/Linked.tsx'
 import { ExternalLink, Info, SourceMark } from '../../shared/ui/UI.tsx'
@@ -26,11 +20,29 @@ import { SliceChips } from './SliceChips.tsx'
 
 const TIMELINE_SHOWN = 8
 
-/**
- * The summary, in the order a reader needs it: size and where to read on,
- * then what each risk feed publishes, then the run log and the protocol's
- * own figures, each stated once.
- */
+const INLINE_PREVIOUS_LIMIT = 80
+
+const ChangedValue = ({ from, to }: Change) => {
+  const current = to ?? 'No data'
+  if (from === null) return current
+  if (from.length > INLINE_PREVIOUS_LIMIT) {
+    return (
+      <>
+        {current}
+        <details className="tl-previous">
+          <summary>Previous value</summary>
+          {from}
+        </details>
+      </>
+    )
+  }
+  return (
+    <>
+      <s>{from}</s> → {current}
+    </>
+  )
+}
+
 export const OverviewTab = ({
   protocol,
   record,
@@ -67,82 +79,82 @@ export const OverviewTab = ({
       : []
   })
 
-  return (
-    <div className="stack overview">
-      <div className="pair">
-        <section className="card">
-          <div className="card-h">
-            <h2>TVL</h2>
-            <span className="aside">via DefiLlama · data cut {dateInfo(tvl?.fetchedAt).label}</span>
-          </div>
-          <div className="card-b">
-            <div className="tvl-big">
-              {formatUsd(tvl?.value) ?? (record.metrics ? 'Not available' : 'Could not be loaded')}
-            </div>
-            <p className="tvl-note">
-              {tvl?.value === null && tvl.note ? (
-                <Linked text={tvl.note} />
-              ) : (
-                'The Ethereum-mainnet figure, as DefiLlama publishes it. A measured quantity — never combined with what a feed says.'
-              )}
-            </p>
-            <TvlComponentsExtra components={tvl?.extra?.components} />
-            <TextExtra text={tvl?.extra?.text} />
-            {volume?.url && (typeof volume.value === 'number' || volume.note) ? (
-              <section className="tvl-components">
-                <h3>30-day volume</h3>
-                <div className="tvl-big">{formatUsd(volume.value) ?? 'Not available'}</div>
-                <p className="tvl-note">
-                  {volume.note ? `${volume.note} ` : ''}
-                  Data cut {dateInfo(volume.updatedAt ?? volume.fetchedAt).label}.
-                </p>
-                {volume.url ? <ExternalLink href={volume.url}>DefiLlama</ExternalLink> : null}
-              </section>
-            ) : null}
-          </div>
-        </section>
-        <section className="card">
-          <div className="card-h">
-            <h2>Links</h2>
-          </div>
-          <div className="card-b links-list">
-            {protocol.website ? (
-              <ExternalLink className="link-row" href={protocol.website}>
-                <b>Website</b>
-                <span>{hostOf(protocol.website)}</span>
-              </ExternalLink>
-            ) : null}
-            {tvl?.url ? (
-              <ExternalLink className="link-row" href={tvl.url}>
-                <b>DefiLlama</b>
-                <span>{hostOf(tvl.url)}</span>
-              </ExternalLink>
-            ) : null}
-            {feedLinks.map((feed) => (
-              // The name opens our reading of the feed; only the host leaves the site.
-              <div className="link-row" key={feed.id}>
-                <Link className="link-name" to={`${base}/risk/${feed.id}`}>
-                  <b>{feed.name}</b>
-                </Link>
-                <ExternalLink className="link-ext" href={record.feeds[feed.id]?.url}>
-                  {hostOf(record.feeds[feed.id]?.url)}
-                </ExternalLink>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+  const metricsAndLinks = (
+    <div className="pair">
       <section className="card">
         <div className="card-h">
-          <h2>What the risk feeds publish</h2>
+          <h2>TVL</h2>
+          <span className="aside">via DefiLlama · data cut {dateInfo(tvl?.fetchedAt).label}</span>
+        </div>
+        <div className="card-b">
+          <div className="tvl-big">
+            {formatUsd(tvl?.value) ?? (record.metrics ? 'Not available' : 'Could not be loaded')}
+          </div>
+          {tvl?.value === null && tvl.note ? (
+            <p className="tvl-note">
+              <Linked text={tvl.note} />
+            </p>
+          ) : null}
+          <TvlComponentsExtra components={tvl?.extra?.components} />
+          <TextExtra text={tvl?.extra?.text} />
+          {volume?.url && (typeof volume.value === 'number' || volume.note) ? (
+            <section className="tvl-components">
+              <h3>30-day volume</h3>
+              <div className="tvl-big">{formatUsd(volume.value) ?? 'Not available'}</div>
+              <p className="tvl-note">
+                {volume.note ? `${volume.note} ` : ''}
+                Data cut {dateInfo(volume.updatedAt ?? volume.fetchedAt).label}.
+              </p>
+              {volume.url ? <ExternalLink href={volume.url}>DefiLlama</ExternalLink> : null}
+            </section>
+          ) : null}
+        </div>
+      </section>
+      <section className="card">
+        <div className="card-h">
+          <h2>Links</h2>
+        </div>
+        <div className="card-b links-list">
+          {protocol.website ? (
+            <ExternalLink className="link-row" href={protocol.website}>
+              <b>Website</b>
+              <span>{hostOf(protocol.website)}</span>
+            </ExternalLink>
+          ) : null}
+          {tvl?.url ? (
+            <ExternalLink className="link-row" href={tvl.url}>
+              <b>DefiLlama</b>
+              <span>{hostOf(tvl.url)}</span>
+            </ExternalLink>
+          ) : null}
+          {feedLinks.map((feed) => (
+            // The name opens our reading of the feed; only the host leaves the site.
+            <div className="link-row" key={feed.id}>
+              <Link className="link-name" to={`${base}/risk/${feed.id}`}>
+                <b>{feed.name}</b>
+              </Link>
+              <ExternalLink className="link-ext" href={record.feeds[feed.id]?.url}>
+                {hostOf(record.feeds[feed.id]?.url)}
+              </ExternalLink>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+
+  return (
+    <div className="stack overview">
+      <section className="card">
+        <div className="card-h">
+          <h2>Risk feed data</h2>
           <span className="aside">
             <CoverageRing states={summary.tones} size={26} />
             <span>
-              {summary.withData.length} of {feeds.length} risk feeds publish data about{' '}
-              {protocol.name}
+              {summary.withData.length} of {feeds.length} feeds with data
             </span>
             <Link className="text-link" to={`${base}/risk`}>
-              Read each feed in full →
+              View feed details
             </Link>
           </span>
         </div>
@@ -175,7 +187,11 @@ export const OverviewTab = ({
                     )}
                   </span>
                   <span className="ft-meta">
-                    {assessesLabel(feed.assesses)}
+                    {coverageOf(feed, data) === 'partial' ? (
+                      <strong>{scopeLabel[feed.assesses]}</strong>
+                    ) : (
+                      scopeLabel[feed.assesses]
+                    )}
                     {data.status === 'ok' ? ` · ${dateInfo(data.updatedAt).label}` : ''}
                   </span>
                 </Link>
@@ -194,7 +210,6 @@ export const OverviewTab = ({
         <section className="card">
           <div className="card-h">
             <h2>Latest changes</h2>
-            <span className="aside">Changed · when a value moved between our runs</span>
           </div>
           <div className="card-b tl-body">
             {changelogError ? (
@@ -231,13 +246,7 @@ export const OverviewTab = ({
                                   : 'changed its value'}
                               </div>
                               <div className="det">
-                                {newest.from === null ? null : (
-                                  <>
-                                    <q>{newest.from}</q> →{' '}
-                                  </>
-                                )}
-                                {newest.to === null ? 'no value' : <q>{newest.to}</q>}, as
-                                published.
+                                <ChangedValue {...newest} />
                               </div>
                             </>
                           ) : (
@@ -250,12 +259,11 @@ export const OverviewTab = ({
                                   : `changed its value ${moves} times`}
                               </div>
                               <div className="det">
-                                {dayAndTime(oldest.ts)[0]} – {day} · latest{' '}
-                                {newest.to === null ? 'no value' : <q>{newest.to}</q>}, as
-                                published.
+                                {dayAndTime(oldest.ts)[0]} – {day} · Latest:{' '}
+                                {newest.to ?? 'No data'}
                               </div>
                               <details className="tl-runs">
-                                <summary>Show the {moves} moves</summary>
+                                <summary>Show {moves} changes</summary>
                                 <ul>
                                   {run.entries.map((change) => {
                                     const [moveDay, moveTime] = dayAndTime(change.ts)
@@ -264,14 +272,10 @@ export const OverviewTab = ({
                                         <span className="d">
                                           {moveDay} {moveTime}
                                         </span>
-                                        <span>
-                                          {change.from === null ? (
-                                            'first value'
-                                          ) : (
-                                            <q>{change.from}</q>
-                                          )}{' '}
-                                          → {change.to === null ? 'no value' : <q>{change.to}</q>}
-                                        </span>
+                                        <div>
+                                          {change.from === null ? 'First value: ' : null}
+                                          <ChangedValue {...change} />
+                                        </div>
                                       </li>
                                     )
                                   })}
@@ -290,10 +294,7 @@ export const OverviewTab = ({
             )}
           </div>
           <div className="card-f">
-            <span>
-              A change is logged when a feed’s published value moves between two runs. Values are
-              quoted from the feed.
-            </span>
+            <span>Changes between data updates</span>
             <Link className="text-link" to="/changelog">
               Full log →
             </Link>
@@ -304,7 +305,6 @@ export const OverviewTab = ({
           <section className="card">
             <div className="card-h">
               <h2>Key figures</h2>
-              <span className="aside">registry · DefiLlama · on-chain</span>
             </div>
             <div className="card-b kv-body">
               <dl className="kv">
@@ -319,7 +319,7 @@ export const OverviewTab = ({
                   </dt>
                   <dd>
                     {formatDuration(governance?.value) ?? '—'}
-                    <small>read on-chain</small>
+                    <small>{governanceSource(record)}</small>
                   </dd>
                 </div>
                 <div>
@@ -349,25 +349,18 @@ export const OverviewTab = ({
                   <dt>Protocol versions tracked</dt>
                   <dd>{versions.length}</dd>
                 </div>
-                <div>
-                  <dt>Registry id</dt>
-                  <dd>{protocol.id}</dd>
-                </div>
               </dl>
             </div>
             <div className="card-f">
-              <span>
-                {record.metrics
-                  ? `Data cut ${dateInfo(tvl?.fetchedAt).label} · DefiLlama and on-chain`
-                  : 'DefiLlama’s figures could not be loaded'}
-              </span>
+              {!record.metrics ? <span>Metrics could not be loaded</span> : null}
               <Link className="text-link" to={`${base}/governance`}>
-                All figures →
+                Governance and incidents
               </Link>
             </div>
           </section>
         </aside>
       </div>
+      {metricsAndLinks}
     </div>
   )
 }

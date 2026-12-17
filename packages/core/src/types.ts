@@ -82,6 +82,8 @@ export type Reading = (typeof READINGS)[number]
 export interface StatusRule {
   /** One sentence for readers: what the feed publishes and how it reads. Shown next to the colour. */
   rule: string
+  /** Compact legend beside a protocol's assessment. The full rule stays on Risk feeds. */
+  shortRule?: string
   /**
    * A regular expression over the headline `value`; its first group is the
    * feed's own word or band, or, with `bands`, its score.
