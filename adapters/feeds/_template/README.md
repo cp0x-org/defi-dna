@@ -37,16 +37,17 @@ Write the answers into the pull request; they are the review.
 
 ## 2. `feed.json`
 
-| Field            | Required | What to put there                                                                                              |
-| ---------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `id`             | yes      | the folder name, exactly                                                                                       |
-| `name`           | yes      | the feed's name as it writes it: "DeFiScan", "pigi.finance"                                                    |
-| `topic`          | yes      | two or three words under the name in the column header: "Decentralization", "Vault risk"                       |
-| `focus`          | yes      | one line on what the feed looks at, in its own terms; shown on the feeds page and in the card's help           |
-| `assesses`       | yes      | `protocol`, `deployment`, `vault`, `vault-protocol`, `pool`, `asset` or `research`                             |
-| `homepage`       | yes      | the feed's site                                                                                                |
-| `methodologyUrl` | no       | where the feed explains its scale; linked from the feeds page                                                  |
-| `enabled`        | yes      | `true` to collect and show the feed. `false` hides it and stops collecting, but keeps the cells already stored |
+| Field            | Required | What to put there                                                                                                        |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `id`             | yes      | the folder name, exactly                                                                                                 |
+| `name`           | yes      | the feed's name as it writes it: "DeFiScan", "pigi.finance"                                                              |
+| `topic`          | yes      | two or three words under the name in the column header: "Decentralization", "Vault risk"                                 |
+| `focus`          | yes      | one line on what the feed looks at, in its own terms; shown on the feeds page and in the card's help                     |
+| `assesses`       | yes      | `protocol`, `deployment`, `vault`, `vault-protocol`, `pool`, `asset` or `research`                                       |
+| `homepage`       | yes      | the feed's site                                                                                                          |
+| `methodologyUrl` | no       | where the feed explains its scale; linked from the feeds page                                                            |
+| `links`          | no       | links the feed asks to show on its card, each { "url": "https://…", "title": "…" }; drawn as an icon, the title on hover |
+| `enabled`        | yes      | `true` to collect and show the feed. `false` hides it and stops collecting, but keeps the cells already stored           |
 
 ## 3. `mapping.json`
 

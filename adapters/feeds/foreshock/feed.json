@@ -6,6 +6,12 @@
   "assesses": "protocol",
   "homepage": "https://foreshock.tech/categories",
   "methodologyUrl": "https://foreshock.tech/foreshock-methodology-summary.pdf",
+  "links": [
+    {
+      "url": "https://foreshock.tech/check?src=defidna",
+      "title": "Check your wallet against these readings"
+    }
+  ],
   "enabled": true,
   "status": {
     "shortRule": "DeFi DNA colours: below 33 Positive · 33 to below 66 Neutral · 66 and above Negative. Foreshock bands: Moderate below 50, Elevated from 50. Low-signal has no colour.",

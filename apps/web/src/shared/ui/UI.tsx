@@ -17,14 +17,23 @@ export const ExternalLink = ({
   href,
   children,
   className = 'text-link',
+  title,
 }: {
   href?: string | null
-  children: ReactNode
+  children?: ReactNode
   className?: string
+  title?: string
 }) => {
   const url = safeUrl(href)
   return url ? (
-    <a className={className} href={url} target="_blank" rel="noreferrer noopener">
+    <a
+      className={className}
+      href={url}
+      target="_blank"
+      rel="noreferrer noopener"
+      title={title}
+      aria-label={title}
+    >
       {children}
       <IconExternal />
     </a>

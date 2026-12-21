@@ -93,6 +93,9 @@ export const SourcesPage = ({ index }: { index: IndexBundle | null }) => (
                 View covered protocols
               </Link>
               <ExternalLink href={feed.homepage}>Website</ExternalLink>
+              {feed.links?.map((link) => (
+                <ExternalLink key={link.url} href={link.url} title={link.title} />
+              ))}
             </div>
           </article>
         )

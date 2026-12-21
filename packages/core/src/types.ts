@@ -61,6 +61,8 @@ export interface Feed {
   methodologyUrl?: string
   /** false: the feed is not collected and does not appear. */
   enabled: boolean
+  /** Links the feed asks to show on its card: an icon each, the title on hover. */
+  links?: FeedLink[]
   /** How the feed's own published scale reads, when it says. Absent: no colour beyond neutral. */
   status?: StatusRule
   /**
@@ -68,6 +70,11 @@ export interface Feed {
    * of its assessment on its own scale and publishes no grade for the whole.
    */
   detailStatus?: StatusRule
+}
+
+export interface FeedLink {
+  url: string
+  title: string
 }
 
 /** The feed's own characterization of a value, never ours. */
