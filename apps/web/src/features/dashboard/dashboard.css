@@ -63,8 +63,8 @@
   box-shadow: var(--shadow);
 }
 .page-head .feed-promo .source-mark {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 5px;
   padding: 2px;
 }
