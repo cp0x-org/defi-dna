@@ -67,9 +67,8 @@ describe('dashboard rows and cards', () => {
     expect(html).toContain('Curve')
     expect(html).toContain('NEW · 1')
     expect(html).toMatch(/\$2(?:\.0+)?B/)
-    for (const feed of feeds) {
-      expect(html).toContain(`aria-label="${feed.name}:`)
-    }
+    expect(html).toContain('assess-col')
+    expect(html).toContain(`href="/protocol/curve/risk/${feedId}"`)
     // Governance as the contracts report it: the delay in words, the seconds behind it, each body by what it is.
     expect(html).toContain('2 days')
     expect(html).toContain('title="172,800 seconds"')

@@ -345,19 +345,10 @@ export const DashboardPage = ({
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, ${
-                    view === 'columns'
-                      ? 'one column per risk feed, coloured on one scale,'
-                      : 'one Risk feeds column for each feed that publishes something, coloured on that feed’s own scale,'
-                  } and incidents recorded by DefiLlama.`
+                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one Risk feeds column for each feed that publishes something, coloured on that feed’s own scale, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
-            <MatrixHead
-              query={query}
-              onSort={(sort) => setQuery({ ...query, sort })}
-              show={show}
-              view={view}
-            />
+            <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
             <tbody>
               {groups.map((group) =>
                 group.rows.length === 1 && group.rows[0] ? (
@@ -369,7 +360,7 @@ export const DashboardPage = ({
                   />
                 ) : (
                   <Fragment key={group.key}>
-                    <GroupRow group={group} show={show} view={view} />
+                    <GroupRow group={group} show={show} />
                     {group.rows.map((row) => (
                       <VersionRow key={row.protocol.id} row={row} nested {...rowProps} />
                     ))}
@@ -384,7 +375,6 @@ export const DashboardPage = ({
           query={query}
           onSort={(sort) => setQuery({ ...query, sort })}
           show={show}
-          view={view}
         />
 
         {!index ? (

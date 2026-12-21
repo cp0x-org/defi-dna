@@ -8,9 +8,6 @@ import { assessmentItems, scopeChip, type AssessmentItem } from './assessments.t
 import { FeedReadingTipBody } from './FeedReadingCell.tsx'
 import { FeedTip } from './FeedTip.tsx'
 
-/** A combined layout. Per-feed columns stay on `columns`. */
-export type CombinedView = Exclude<AssessmentView, 'columns'>
-
 const RING = 36
 
 const chipLabel = (item: AssessmentItem): string => {
@@ -149,7 +146,7 @@ export const AssessmentCell = ({
   protocolId: string
   tones: Record<string, Tone | undefined>
   briefs: Record<string, FeedBrief | undefined>
-  view: CombinedView
+  view: AssessmentView
 }) => {
   const { shown } = assessmentItems(feeds, tones, briefs)
 

@@ -1,5 +1,5 @@
-import { feedSortDir, feedSortKey, isFeedSort, type MatrixQuery, type SortKey } from './matrix.ts'
-import type { AssessmentView, ColumnKey } from '../../shared/lib/prefs.ts'
+import { feedSortDir, isFeedSort, type MatrixQuery, type SortKey } from './matrix.ts'
+import type { ColumnKey } from '../../shared/lib/prefs.ts'
 import { feeds } from '../../shared/lib/registry.ts'
 import { Info, SourceMark } from '../../shared/ui/UI.tsx'
 import { FeedTip } from './FeedTip.tsx'
@@ -21,14 +21,11 @@ export const MatrixHead = ({
   query,
   onSort,
   show,
-  view = 'columns',
 }: {
   query: MatrixQuery
   onSort: (sort: SortKey) => void
   /** Whether the visitor keeps a column in the table; the protocol column always stays. */
   show: (key: ColumnKey) => boolean
-  /** `columns` is one header per feed. The other layouts share one Risk feeds header. */
-  view?: AssessmentView
 }) => {
   /** First click applies `key`; a second click on the same column flips to `alternate`. */
   const sortButton = (key: SortKey, label: string, alternate: SortKey) => {
@@ -89,7 +86,7 @@ export const MatrixHead = ({
             </Info>
           </th>
         ) : null}
-        {show('coverage') && view !== 'columns' ? (
+        {show('coverage') ? (
           <th className="assess-col">
             <FeedTip
               label="Risk feeds"
@@ -101,34 +98,6 @@ export const MatrixHead = ({
             </FeedTip>
           </th>
         ) : null}
-        {show('coverage') && view === 'columns'
-          ? feeds.map((feed) => {
-              const primary = feedSortKey(feed.id, 'desc')
-              const reverse = feedSortKey(feed.id, 'asc')
-              const active = query.sort === primary || query.sort === reverse
-              const reversed = query.sort === reverse
-              return (
-                <th
-                  key={feed.id}
-                  className="feed-col"
-                  aria-sort={active ? (reversed ? 'ascending' : 'descending') : undefined}
-                >
-                  <FeedTip
-                    label={`Sort by ${feed.name}${reversed ? ', no data first' : ', positive first'}`}
-                    triggerClassName={`th-sort feed-head${active ? ' sorted' : ''}`}
-                    tip={<strong>{feed.name}</strong>}
-                    placement="above"
-                    onTriggerClick={() => onSort(query.sort === primary ? reverse : primary)}
-                  >
-                    <SourceMark id={feed.id} />
-                    <span className="arr" aria-hidden="true">
-                      {reversed ? '↑' : active ? '↓' : '↕'}
-                    </span>
-                  </FeedTip>
-                </th>
-              )
-            })
-          : null}
         {show('incidents') ? (
           <th aria-sort={ariaSort('incidents-desc', 'incidents-asc')}>
             {sortButton('incidents-desc', 'Incidents (DefiLlama)', 'incidents-asc')}

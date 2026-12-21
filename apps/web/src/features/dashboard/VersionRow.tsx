@@ -1,11 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
 import type { AssessmentView, ColumnKey } from '../../shared/lib/prefs.ts'
-import { feeds } from '../../shared/lib/registry.ts'
 import { changedWithinDay, type Row } from './rows.ts'
 import { categoryLabel, dateInfo, formatUsd } from '../../shared/lib/view.ts'
 import { ProtocolAvatar } from '../../shared/ui/UI.tsx'
 import { AssessmentCell } from './AssessmentCell.tsx'
-import { FeedReadingCell } from './FeedReadingCell.tsx'
 import { GovernanceCell, TimelockCell } from './GovernanceCells.tsx'
 import type { PopKind, PopTarget } from './usePopover.ts'
 
@@ -18,7 +16,7 @@ export const VersionRow = ({
   noGovernanceTitle,
   popTarget,
   show,
-  view = 'columns',
+  view = 'bars',
 }: {
   row: Row
   nested: boolean
@@ -28,7 +26,7 @@ export const VersionRow = ({
   popTarget: (kind: PopKind, protocolId: string) => PopTarget
   /** Whether the visitor keeps a column in the table; the protocol column always stays. */
   show: (key: ColumnKey) => boolean
-  /** Per-feed columns, or one cell that keeps only the feeds with something to show. */
+  /** Bars or ring: one cell that keeps only the feeds with something to show. */
   view?: AssessmentView
 }) => {
   const navigate = useNavigate()
@@ -81,7 +79,7 @@ export const VersionRow = ({
           <GovernanceCell governance={row.governance} absent={noGovernanceTitle} />
         </td>
       ) : null}
-      {show('coverage') && view !== 'columns' ? (
+      {show('coverage') ? (
         <td className="assess-col">
           <AssessmentCell
             protocolId={protocol.id}
@@ -91,18 +89,6 @@ export const VersionRow = ({
           />
         </td>
       ) : null}
-      {show('coverage') && view === 'columns'
-        ? feeds.map((feed) => (
-            <td key={feed.id} className="feed-col">
-              <FeedReadingCell
-                protocolId={protocol.id}
-                feed={feed}
-                tone={row.tones[feed.id] ?? 'none'}
-                brief={row.briefs[feed.id]}
-              />
-            </td>
-          ))
-        : null}
       {show('incidents') ? (
         <td>
           {incidents == null ? (
