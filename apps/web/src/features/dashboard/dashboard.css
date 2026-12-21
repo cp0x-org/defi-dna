@@ -44,28 +44,29 @@
 }
 .feed-promo {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 280px;
 }
-.feed-promo a {
+.feed-promo-mark {
   display: block;
-  border-radius: 10px;
+  border-radius: 6px;
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-.feed-promo a:hover {
-  transform: translateY(-2px);
+.feed-promo-mark:hover {
+  transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
-.feed-promo .source-mark.large {
-  width: 40px;
-  height: 40px;
+.page-head .feed-promo .source-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  padding: 2px;
 }
 .ph-stats {
   display: flex;

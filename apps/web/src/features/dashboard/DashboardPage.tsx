@@ -30,6 +30,7 @@ import {
 } from '../../shared/lib/status.ts'
 import { StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FilterDrawer } from './FilterDrawer.tsx'
+import { FeedTip } from './FeedTip.tsx'
 import { GroupRow } from './GroupRow.tsx'
 import { MatrixHead } from './MatrixHead.tsx'
 import { PinnedHead } from './PinnedHead.tsx'
@@ -45,10 +46,15 @@ const FeedPromo = () => (
   <ul className="feed-promo" aria-label="Connected risk feeds">
     {feeds.map((feed) => (
       <li key={feed.id}>
-        <Link to={`/sources#feed-${feed.id}`} title={feed.name}>
-          <SourceMark id={feed.id} large />
-          <span className="sr-only">{feed.name}</span>
-        </Link>
+        <FeedTip
+          label={feed.name}
+          to={`/sources#feed-${feed.id}`}
+          tip={<strong>{feed.name}</strong>}
+          placement="above"
+          triggerClassName="feed-promo-mark"
+        >
+          <SourceMark id={feed.id} />
+        </FeedTip>
       </li>
     ))}
   </ul>
