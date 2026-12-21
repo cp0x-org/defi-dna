@@ -38,7 +38,21 @@ import { POP_LABELS, usePopover } from './usePopover.ts'
 import { VersionRow } from './VersionRow.tsx'
 import { IconFilters, IconSearch } from '../../shared/ui/Icons.tsx'
 import { LoadState } from '../../shared/ui/LoadState.tsx'
-import { Anchored } from '../../shared/ui/UI.tsx'
+import { Anchored, SourceMark } from '../../shared/ui/UI.tsx'
+
+/** Logos of the connected feeds, above the page figures — a quiet “these are our sources”. */
+const FeedPromo = () => (
+  <ul className="feed-promo" aria-label="Connected risk feeds">
+    {feeds.map((feed) => (
+      <li key={feed.id}>
+        <Link to={`/sources#feed-${feed.id}`} title={feed.name}>
+          <SourceMark id={feed.id} large />
+          <span className="sr-only">{feed.name}</span>
+        </Link>
+      </li>
+    ))}
+  </ul>
+)
 
 /** The registry joined with nothing: names and categories without any collected fact. */
 const NO_DATA: IndexBundle = { generatedAt: '', rows: [] }
@@ -215,28 +229,31 @@ export const DashboardPage = ({
             </p>
           ) : null}
         </div>
-        <dl className="ph-stats">
-          <div>
-            <dt>DeFi protocols</dt>
-            <dd>{groupRows(rows).length}</dd>
-          </div>
-          <div>
-            <dt>Risk feeds</dt>
-            <dd>{feeds.length}</dd>
-          </div>
-          <div>
-            <dt>Changed in 24h</dt>
-            <dd>
-              {index && changelog.data ? (
-                <Link className="ph-stat-link" to="/changelog">
-                  {changesToday}
-                </Link>
-              ) : (
-                '—'
-              )}
-            </dd>
-          </div>
-        </dl>
+        <div className="page-head-aside">
+          <FeedPromo />
+          <dl className="ph-stats">
+            <div>
+              <dt>DeFi protocols</dt>
+              <dd>{groupRows(rows).length}</dd>
+            </div>
+            <div>
+              <dt>Risk feeds</dt>
+              <dd>{feeds.length}</dd>
+            </div>
+            <div>
+              <dt>Changed in 24h</dt>
+              <dd>
+                {index && changelog.data ? (
+                  <Link className="ph-stat-link" to="/changelog">
+                    {changesToday}
+                  </Link>
+                ) : (
+                  '—'
+                )}
+              </dd>
+            </div>
+          </dl>
+        </div>
       </div>
 
       <div className="panel">

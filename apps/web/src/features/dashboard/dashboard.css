@@ -35,6 +35,38 @@
 .page-head p strong {
   color: var(--ink);
 }
+.page-head-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.feed-promo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 280px;
+}
+.feed-promo a {
+  display: block;
+  border-radius: 10px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.feed-promo a:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.feed-promo .source-mark.large {
+  width: 40px;
+  height: 40px;
+}
 .ph-stats {
   display: flex;
   flex-shrink: 0;
@@ -773,6 +805,13 @@ button.hit:hover {
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
+  }
+  .page-head-aside {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .feed-promo {
+    display: none;
   }
   .ph-stats > div:first-child {
     padding-left: 0;
