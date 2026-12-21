@@ -125,7 +125,7 @@ export const DashboardPage = ({
   const groups = useMemo(() => (index ? matrixGroups(rows, query) : []), [index, rows, query])
   const shown = groups.reduce((total, group) => total + group.rows.length, 0)
   const chips = filterChips(query)
-  const changedToday = rows.filter((row) => changedWithinDay(row, now).length > 0)
+  const changesToday = rows.reduce((total, row) => total + changedWithinDay(row, now).length, 0)
   const popRow = pop ? rows.find((row) => row.protocol.id === pop.protocolId) : undefined
   const noIncidentsTitle = metrics.error
     ? 'DefiLlama’s incident list could not be loaded'
@@ -226,7 +226,15 @@ export const DashboardPage = ({
           </div>
           <div>
             <dt>Changed in 24h</dt>
-            <dd>{index && changelog.data ? changedToday.length : '—'}</dd>
+            <dd>
+              {index && changelog.data ? (
+                <Link className="ph-stat-link" to="/changelog">
+                  {changesToday}
+                </Link>
+              ) : (
+                '—'
+              )}
+            </dd>
           </div>
         </dl>
       </div>

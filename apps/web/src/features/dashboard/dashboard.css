@@ -54,6 +54,15 @@
 .ph-stats dd {
   font: 600 18px/1.4 var(--mono);
 }
+.ph-stats .ph-stat-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.ph-stats .ph-stat-link:hover {
+  color: var(--accent);
+}
 
 .panel {
   background: var(--surface);
