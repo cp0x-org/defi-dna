@@ -28,9 +28,17 @@ interface Export {
   protocols?: Reading[]
 }
 
-/** Foreshock's own id for a protocol: the library slug at the end of its url. */
+/**
+ * Foreshock's own id for a protocol: the library slug at the end of its url,
+ * without the referral query (`?src=defidna&…`) the export adds to it.
+ */
 const slugOf = (url: string | undefined): string | undefined =>
-  url?.startsWith(`${LIBRARY}/`) ? url.slice(LIBRARY.length + 1).replace(/\/+$/, '') : undefined
+  url?.startsWith(`${LIBRARY}/`)
+    ? url
+        .slice(LIBRARY.length + 1)
+        .replace(/[?#].*$/, '')
+        .replace(/\/+$/, '')
+    : undefined
 
 const isDate = (text: string | undefined): text is string =>
   !!text && /^\d{4}-\d{2}-\d{2}/.test(text) && !text.startsWith('1970-01-01')
@@ -95,6 +103,15 @@ const adapter: FeedAdapter<Map<string, Reading>> = {
       if (slug) bySlug.set(slug, reading)
     }
     ctx.log(`${bySlug.size} readings in the export generated ${body.generated_at ?? '(no date)'}`)
+
+    // Readings that match none of our slugs mean the export changed shape, not
+    // that Foreshock dropped every protocol: fail, so the column keeps its values.
+    const mapped = Object.values(ctx.mapping).flat()
+    if (body.protocols.length > 0 && !mapped.some((slug) => bySlug.has(slug))) {
+      throw new Error(
+        `none of the ${body.protocols.length} readings in the Foreshock export matches mapping.json`,
+      )
+    }
 
     for (const [ours, slugs] of Object.entries(ctx.mapping)) {
       for (const slug of slugs) {

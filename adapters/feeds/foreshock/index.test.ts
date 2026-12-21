@@ -75,6 +75,33 @@ describe('foreshock adapter', () => {
     await expect(adapter.prepare!(ctx)).rejects.toThrow(/protocols/)
   })
 
+  it('reads the slug from a url that carries a referral query, and keeps the url as published', async () => {
+    const url = 'https://foreshock.tech/library/curve-dex?src=defidna&utm_source=defidna'
+    const tagged = {
+      ...listing,
+      protocols: listing.protocols.map((reading) => ({
+        ...reading,
+        url: `${reading.url}?src=defidna&utm_source=defidna`,
+      })),
+    }
+    const ctx = fakeContext({ [EXPORT]: tagged }, { mapping })
+    const prepared = await adapter.prepare!(ctx)
+    const result = await adapter.collect({ protocol: row('curve', 'Curve'), ctx, prepared })
+    expect(result).toMatchObject({ value: '51.8 · Elevated', url })
+  })
+
+  it('throws when no reading matches the mapping, so the previous values are kept', async () => {
+    const moved = {
+      ...listing,
+      protocols: listing.protocols.map((reading) => ({
+        ...reading,
+        url: reading.url.replace('/library/', '/protocols/'),
+      })),
+    }
+    const ctx = fakeContext({ [EXPORT]: moved }, { mapping })
+    await expect(adapter.prepare!(ctx)).rejects.toThrow(/none of the 4 readings/)
+  })
+
   it('stores no value and no date where the export carries none', () => {
     expect(
       assess('aave-v3', 'Aave v3', {
