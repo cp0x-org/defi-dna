@@ -93,7 +93,7 @@ export const DataGaps = ({
         ) : null}
         {changelogError ? (
           <li>
-            <b>The run log could not be loaded.</b> The NEW marks and the “Changed in 24h” figure
+            <b>The run log could not be loaded.</b> The NEW marks and the “Changes in 24h” figure
             have nothing to show until it is.
           </li>
         ) : null}
@@ -250,7 +250,7 @@ export const DashboardPage = ({
               <dd>{feeds.length}</dd>
             </div>
             <div>
-              <dt>Changed in 24h</dt>
+              <dt>Changes in 24h</dt>
               <dd>
                 {index && changelog.data ? (
                   <Link className="ph-stat-link" to="/changelog">
