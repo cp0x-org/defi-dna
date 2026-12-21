@@ -79,6 +79,36 @@ describe('dashboard rows and cards', () => {
     expect(html).toContain('Emergency DAO')
   })
 
+  it('folds the feed columns into one cell and leaves gaps out of it', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <table>
+          <tbody>
+            <VersionRow
+              row={row}
+              nested={false}
+              now={NOW}
+              noIncidentsTitle="Not collected"
+              noGovernanceTitle="Nothing read"
+              popTarget={() => ({
+                onMouseEnter: () => {},
+                onMouseLeave: () => {},
+                onClick: () => {},
+              })}
+              show={() => true}
+              view="bars"
+            />
+          </tbody>
+        </table>
+      </MemoryRouter>,
+    )
+    expect(html).toContain('Curve')
+    expect(html).not.toContain('feed-col')
+    expect(html).not.toContain('No data')
+    expect(html).not.toContain('publish nothing')
+    expect(html).toContain(`href="/protocol/curve/risk/${feedId}"`)
+  })
+
   it('leaves out the columns the visitor hid, and the protocol column never', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>

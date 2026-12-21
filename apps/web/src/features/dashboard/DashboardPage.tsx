@@ -11,9 +11,13 @@ import {
   type MatrixQuery,
 } from './matrix.ts'
 import {
+  ASSESSMENT_VIEWS,
   COLUMNS,
+  readAssessmentView,
   readHiddenColumns,
+  writeAssessmentView,
   writeHiddenColumns,
+  type AssessmentView,
   type ColumnKey,
 } from '../../shared/lib/prefs.ts'
 import { feeds } from '../../shared/lib/registry.ts'
@@ -104,6 +108,7 @@ export const DashboardPage = ({
   const [now] = useState(() => Date.now())
   const [drawer, setDrawer] = useState(false)
   const [hidden, setHidden] = useState<Set<ColumnKey>>(readHiddenColumns)
+  const [view, setView] = useState(readAssessmentView)
   const [columnsMenu, setColumnsMenu] = useState<HTMLElement | null>(null)
   const columnsCard = useRef<HTMLDivElement | null>(null)
   const search = useRef<HTMLInputElement>(null)
@@ -169,6 +174,10 @@ export const DashboardPage = ({
     setHidden(next)
     writeHiddenColumns(next)
   }
+  const chooseView = (next: AssessmentView) => {
+    setView(next)
+    writeAssessmentView(next)
+  }
 
   // A newcomer's way in: the largest protocols, by a measured size, never by a rating.
   const largest = groupRows(rows)
@@ -182,6 +191,7 @@ export const DashboardPage = ({
     noGovernanceTitle,
     popTarget: target,
     show,
+    view,
   }
 
   return (
@@ -263,6 +273,21 @@ export const DashboardPage = ({
             Columns
             {hidden.size > 0 ? <span className="badge">{hidden.size} hidden</span> : null}
           </button>
+          <div className="layout-switch">
+            <div className="seg" role="group" aria-label="Assessment layout">
+              {ASSESSMENT_VIEWS.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={view === id ? 'on' : undefined}
+                  aria-pressed={view === id}
+                  onClick={() => chooseView(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           {/* The count appears only once a filter or the search has narrowed the table. */}
           <span className="result-count" aria-live="polite">
             {!index ? (
@@ -320,10 +345,19 @@ export const DashboardPage = ({
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one column per risk feed, coloured on one scale, and incidents recorded by DefiLlama.`
+                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, ${
+                    view === 'columns'
+                      ? 'one column per risk feed, coloured on one scale,'
+                      : 'one Risk feeds column for each feed that publishes something, coloured on that feed’s own scale,'
+                  } and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
-            <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
+            <MatrixHead
+              query={query}
+              onSort={(sort) => setQuery({ ...query, sort })}
+              show={show}
+              view={view}
+            />
             <tbody>
               {groups.map((group) =>
                 group.rows.length === 1 && group.rows[0] ? (
@@ -335,7 +369,7 @@ export const DashboardPage = ({
                   />
                 ) : (
                   <Fragment key={group.key}>
-                    <GroupRow group={group} show={show} />
+                    <GroupRow group={group} show={show} view={view} />
                     {group.rows.map((row) => (
                       <VersionRow key={row.protocol.id} row={row} nested {...rowProps} />
                     ))}
@@ -350,6 +384,7 @@ export const DashboardPage = ({
           query={query}
           onSort={(sort) => setQuery({ ...query, sort })}
           show={show}
+          view={view}
         />
 
         {!index ? (

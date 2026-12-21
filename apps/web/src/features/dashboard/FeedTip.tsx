@@ -28,6 +28,8 @@ export const FeedTip = ({
   to,
   /** Prefer above or below the trigger; flip only when that side does not fit. */
   placement = 'below',
+  /** Keep the preferred side even when it runs off the viewport. */
+  allowFlip = true,
 }: {
   label: string
   tip: ReactNode | ((close: () => void) => ReactNode)
@@ -36,6 +38,7 @@ export const FeedTip = ({
   onTriggerClick?: (event: MouseEvent<HTMLElement>) => void
   to?: string
   placement?: 'above' | 'below'
+  allowFlip?: boolean
 }) => {
   const [open, setOpen] = useState(false)
   const [style, setStyle] = useState<CSSProperties>({ visibility: 'hidden' })
@@ -90,8 +93,11 @@ export const FeedTip = ({
       const below = rect.bottom + 8
       const fitsAbove = above >= 16
       const fitsBelow = below + height + 16 <= window.innerHeight
-      const top =
-        placement === 'above'
+      const top = !allowFlip
+        ? placement === 'above'
+          ? above
+          : below
+        : placement === 'above'
           ? fitsAbove
             ? above
             : fitsBelow
@@ -118,7 +124,7 @@ export const FeedTip = ({
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [open, placement])
+  }, [open, placement, allowFlip])
 
   useEffect(() => {
     if (!open) return
