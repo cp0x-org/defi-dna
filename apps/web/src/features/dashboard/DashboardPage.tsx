@@ -44,19 +44,22 @@ import { Anchored, SourceMark } from '../../shared/ui/UI.tsx'
 /** Logos of the connected feeds, above the page figures — a quiet “these are our sources”. */
 const FeedPromo = () => (
   <ul className="feed-promo" aria-label="Connected risk feeds">
-    {feeds.map((feed) => (
-      <li key={feed.id}>
-        <FeedTip
-          label={feed.name}
-          to={`/sources#feed-${feed.id}`}
-          tip={<strong>{feed.name}</strong>}
-          placement="above"
-          triggerClassName="feed-promo-mark"
-        >
-          <SourceMark id={feed.id} />
-        </FeedTip>
-      </li>
-    ))}
+    {feeds
+      // EthBeat Crops shares EthBeat’s mark; one logo is enough on this strip.
+      .filter((feed) => feed.id !== 'ethbeat-crops')
+      .map((feed) => (
+        <li key={feed.id}>
+          <FeedTip
+            label={feed.name}
+            to={`/sources#feed-${feed.id}`}
+            tip={<strong>{feed.name}</strong>}
+            placement="above"
+            triggerClassName="feed-promo-mark"
+          >
+            <SourceMark id={feed.id} />
+          </FeedTip>
+        </li>
+      ))}
   </ul>
 )
 
