@@ -6,6 +6,7 @@ import { dateInfo } from '../../shared/lib/view.ts'
 import { Linked } from '../../shared/ui/Linked.tsx'
 import { GovernanceExtra } from './extra/MetricExtras.tsx'
 import { IncidentSources } from './IncidentSources.tsx'
+import { governanceSource } from './record.ts'
 import { ExternalLink } from '../../shared/ui/UI.tsx'
 
 /**
@@ -23,9 +24,8 @@ export const GovernanceTab = ({
 }) => {
   const governance = record.metrics?.[GOVERNANCE_METRIC]
   const facts = governance?.extra?.facts
-  const hasFacts = !!(governance && facts?.length)
-  const gapNote = hasFacts ? undefined : governance?.note
-  const factsNote = hasFacts ? governance.note : undefined
+  const source = governanceSource(record)
+  const hasFacts = !!facts?.length
   const location = useLocation()
   const incidentsRef = useRef<HTMLElement>(null)
 
@@ -59,22 +59,22 @@ export const GovernanceTab = ({
         <div className="card-h">
           <h2>Governance</h2>
           <span className="aside">
-            {gapNote && governance?.url
-              ? 'curated note'
-              : `read on-chain · data cut ${dateInfo(governance?.updatedAt ?? governance?.fetchedAt).label}`}
+            {hasFacts
+              ? `${source} · data cut ${dateInfo(governance?.updatedAt ?? governance?.fetchedAt).label}`
+              : source}
           </span>
         </div>
         <div className="card-b">
-          {hasFacts ? (
+          {hasFacts && governance ? (
             <GovernanceExtra value={governance.value} facts={facts} />
-          ) : gapNote ? (
+          ) : governance?.note && governance.url ? (
             <>
               <p className="muted">
-                <Linked text={gapNote} />
+                <Linked text={governance.note} />
               </p>
-              {governance?.url ? <ExternalLink href={governance.url}>Source</ExternalLink> : null}
+              <ExternalLink href={governance.url}>Governance documentation</ExternalLink>
             </>
-          ) : record.metrics ? (
+          ) : record.metrics && !governance?.note ? (
             <p className="muted">
               No governance contracts are mapped for this version; nothing was read.
             </p>
@@ -85,25 +85,18 @@ export const GovernanceTab = ({
             </p>
           )}
         </div>
-        <div className="card-f">
-          <span>
-            {factsNote ? (
-              <>
-                <Linked text={factsNote} /> Each fact names the view and the contract it was read
-                from; open the contract on Etherscan (Contract → Read) to repeat it.
-              </>
-            ) : (
-              <>
-                Contracts, the views called on them and their sources are listed in systems.json in
-                the repository.
-                {gapNote ? null : ' A measured quantity — never combined with what a feed says.'}
-              </>
-            )}
-          </span>
-          {!gapNote && governance?.url ? (
-            <ExternalLink href={governance.url}>Etherscan</ExternalLink>
-          ) : null}
-        </div>
+        {hasFacts && governance ? (
+          <div className="card-f">
+            <div>
+              {governance.note ? <Linked text={governance.note} /> : null}
+              <p>
+                To check a value, open the address next to it on Etherscan. Under Contract → Read
+                Contract, find the function named in that row.
+              </p>
+            </div>
+            {governance.url ? <ExternalLink href={governance.url}>Etherscan</ExternalLink> : null}
+          </div>
+        ) : null}
       </section>
 
       <section className="card" id="incidents" ref={incidentsRef} tabIndex={-1}>

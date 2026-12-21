@@ -24,11 +24,11 @@ describe('GovernanceTab without contracts to read', () => {
     const html = render(record({ value: null, note: NOTE, url: SOURCE, fetchedAt }))
     expect(html.split(NOTE)).toHaveLength(2) // shown once, not repeated in the footer
     expect(html).toContain(`href="${SOURCE}"`)
-    expect(html).toContain('>Source<')
+    expect(html).toContain('>Governance documentation<')
     expect(html).not.toContain('No governance contracts are mapped')
     // Nothing was read from a contract, so nothing points at Etherscan or at read facts.
     expect(html).not.toContain('>Etherscan<')
-    expect(html).not.toContain('Each fact names the view')
+    expect(html).not.toContain('Read Contract')
   })
 
   it('still says nothing is mapped when there is neither a reading nor a note', () => {
@@ -51,7 +51,8 @@ describe('GovernanceTab header', () => {
       record({ value: null, note: 'HTTP 503 for https://rpc.example.org', fetchedAt }),
     )
     expect(html).not.toContain('curated note')
-    expect(html).toContain('read on-chain · data cut')
+    expect(html).not.toContain('read on-chain')
+    expect(html).toContain('could not be loaded')
   })
 
   it('keeps the on-chain label and the data cut when facts were read', () => {
@@ -66,6 +67,8 @@ describe('GovernanceTab header', () => {
       }),
     )
     expect(html).toContain('read on-chain · data cut')
+    expect(html).toContain('<h2>Governance</h2>')
+    expect(html).toContain('Contract → Read Contract')
     expect(html).not.toContain('curated note')
   })
 })

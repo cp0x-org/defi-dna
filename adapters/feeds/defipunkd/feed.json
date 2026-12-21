@@ -9,6 +9,7 @@
   "methodologyUrl": "https://defipunkd.com/methodology",
   "enabled": true,
   "detailStatus": {
+    "shortRule": "Green: Positive · Orange: Neutral · Red: Negative · Unknown: No grade",
     "rule": "DeFiPunk’d grades each slice green, orange or red, and its methodology (“What each slice checks”) describes green and red as the two ends of every slice’s scale. Green reads as positive, orange as neutral, red as negative; a gray slice (“unknown”, no grade earned yet) is not coloured. “Tentative” stays in the value next to the colour.",
     "match": "^(?:tentative\\s+)?(green|orange|red)\\b",
     "values": {

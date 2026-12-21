@@ -134,12 +134,18 @@ const Where = ({ text }: { text: string }) => (
  */
 export const GovernanceExtra = ({ value, facts }: { value: number | null; facts?: Detail[] }) => (
   <>
-    <div className="tvl-big">{formatDuration(value) ?? '—'}</div>
-    <p className="tvl-note">
-      {value == null
-        ? 'None of the contracts read for this version is a timelock.'
-        : `${value.toLocaleString('en-US')} seconds between scheduling and execution, as the timelock contract reports it.`}
-    </p>
+    {value === null ? (
+      <p className="muted">No timelock found in the contracts checked.</p>
+    ) : (
+      <>
+        <div className="b-title">Timelock</div>
+        <div className="tvl-big">{formatDuration(value)}</div>
+        <p className="tvl-note">
+          {value.toLocaleString('en-US')} seconds between scheduling and execution, as the timelock
+          contract reports it.
+        </p>
+      </>
+    )}
     {Array.isArray(facts) && facts.length > 0 ? (
       <dl className="facts one governance-facts">
         {facts.map((fact) => (

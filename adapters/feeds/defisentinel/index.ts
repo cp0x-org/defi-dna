@@ -98,8 +98,8 @@ const productTable = (products: NonNullable<Rated['products']>): FeedBlock => ({
   })),
 })
 
-/** Map DeFi Sentinel's detail for `slug` into the cell of the row `protocolName`. */
-export function assess(slug: string, protocolName: string, rated: Rated): FeedResult {
+/** A protocol-wide rating can appear on more than one version's page. */
+export function assess(slug: string, version: string | undefined, rated: Rated): FeedResult {
   const url = pageUrl(slug)
   const name = rated.name?.trim() || slug
   const value = headline(rated)
@@ -107,6 +107,14 @@ export function assess(slug: string, protocolName: string, rated: Rated): FeedRe
 
   const chains = rated.chains ?? []
   const onEthereum = chains.some((chain) => chain.trim().toLowerCase() === 'ethereum')
+  const scope = version && version !== name ? ` The rating is not specific to ${version}.` : ''
+  const networks =
+    chains.length === 1
+      ? ` on ${chains[0]}`
+      : chains.length > 1
+        ? ` across ${chains.length} chains${onEthereum ? ', including Ethereum' : ''}`
+        : ''
+  const missingEthereum = chains.length && !onEthereum ? ' Ethereum is not listed.' : ''
   const versions = rated.defillamaSlug ?? []
   const products = (rated.products ?? []).filter((product) => product.name)
   const updatedAt = day(rated.lastUpdated) ?? day(rated.ratedDate)
@@ -117,11 +125,8 @@ export function assess(slug: string, protocolName: string, rated: Rated): FeedRe
     ...(updatedAt ? { updatedAt } : {}),
     url,
     note:
-      `DeFi Sentinel rates ${name} as a whole, not ${protocolName} alone` +
-      (chains.length > 0
-        ? `, across ${chains.length} chain(s), Ethereum ${onEthereum ? 'among them' : 'not listed'}`
-        : '') +
-      '. Its five field scores are on the protocol page; the API does not publish them.',
+      `DeFi Sentinel rates ${name}${networks}.${missingEthereum}${scope} ` +
+      'Its five field scores are on the protocol page; the API does not publish them.',
     blocks: [
       {
         type: 'facts',
@@ -190,7 +195,7 @@ const adapter: FeedAdapter<Prepared> = {
       ttlSeconds: TTL,
       headers: prepared.headers,
     })
-    return assess(slug, protocol.name, rated)
+    return assess(slug, protocol.group ? protocol.name : undefined, rated)
   },
 }
 

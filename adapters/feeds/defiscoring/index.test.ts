@@ -59,7 +59,7 @@ describe('assess', () => {
       {
         type: 'bars',
         title: 'Score and pillars',
-        scale: 'Out of 100: the score and each pillar, as DeFi Scoring publishes them',
+        scale: 'Scores out of 100',
         max: 100,
         items: [
           { label: 'Score', value: 46, display: '46 · red' },
@@ -77,7 +77,7 @@ describe('assess', () => {
     const odd = { ...sample, pillars: { trust: { value: 120 } } }
     const bars = assess('lido', odd).blocks?.[0]
     expect(bars).toMatchObject({
-      scale: 'The score and each pillar, as DeFi Scoring publishes them',
+      scale: 'Scores as published by DeFi Scoring',
     })
     expect(bars).not.toHaveProperty('max')
   })
