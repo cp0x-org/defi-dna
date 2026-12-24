@@ -71,13 +71,11 @@ export const writeHiddenColumns = (hidden: Set<ColumnKey>): void =>
   write(COLUMNS_KEY, COLUMNS_COOKIE, [...hidden].join(','))
 
 /**
- * How the dashboard draws feed readings. `columns` is one column per feed.
- * `bars` and `ring` fold every feed that publishes something into one cell,
- * as colour only. A review choice: nothing here is the agreed layout until
- * one of them is.
+ * How the dashboard draws feed readings. Both options fold every feed that
+ * publishes something into one cell, as colour only. A review choice: nothing
+ * here is the agreed layout until one of them is.
  */
 export const ASSESSMENT_VIEWS = [
-  ['columns', 'Per feed'],
   ['bars', 'Bars'],
   ['ring', 'Ring'],
 ] as const
@@ -89,10 +87,10 @@ const VIEW_COOKIE = 'defi-dna_assessment_view'
 const isAssessmentView = (value: string): value is AssessmentView =>
   ASSESSMENT_VIEWS.some(([view]) => view === value)
 
-/** Per-feed columns until the visitor picks a combined layout. */
+/** Bars until the visitor picks another combined layout. */
 export const readAssessmentView = (): AssessmentView => {
   const stored = read(VIEW_KEY, VIEW_COOKIE)
-  return stored != null && isAssessmentView(stored) ? stored : 'columns'
+  return stored != null && isAssessmentView(stored) ? stored : 'bars'
 }
 
 export const writeAssessmentView = (view: AssessmentView): void =>

@@ -30,6 +30,7 @@ import {
 } from '../../shared/lib/status.ts'
 import { StatusDot } from '../../shared/ui/Coverage.tsx'
 import { FilterDrawer } from './FilterDrawer.tsx'
+import { FeedTip } from './FeedTip.tsx'
 import { GroupRow } from './GroupRow.tsx'
 import { MatrixHead } from './MatrixHead.tsx'
 import { PinnedHead } from './PinnedHead.tsx'
@@ -38,7 +39,29 @@ import { POP_LABELS, usePopover } from './usePopover.ts'
 import { VersionRow } from './VersionRow.tsx'
 import { IconFilters, IconSearch } from '../../shared/ui/Icons.tsx'
 import { LoadState } from '../../shared/ui/LoadState.tsx'
-import { Anchored } from '../../shared/ui/UI.tsx'
+import { Anchored, SourceMark } from '../../shared/ui/UI.tsx'
+
+/** Logos of the connected feeds, above the page figures — a quiet “these are our sources”. */
+const FeedPromo = () => (
+  <ul className="feed-promo" aria-label="Connected risk feeds">
+    {feeds
+      // EthBeat Crops shares EthBeat’s mark; one logo is enough on this strip.
+      .filter((feed) => feed.id !== 'ethbeat-crops')
+      .map((feed) => (
+        <li key={feed.id}>
+          <FeedTip
+            label={feed.name}
+            to={`/sources#feed-${feed.id}`}
+            tip={<strong>{feed.name}</strong>}
+            placement="above"
+            triggerClassName="feed-promo-mark"
+          >
+            <SourceMark id={feed.id} />
+          </FeedTip>
+        </li>
+      ))}
+  </ul>
+)
 
 /** The registry joined with nothing: names and categories without any collected fact. */
 const NO_DATA: IndexBundle = { generatedAt: '', rows: [] }
@@ -70,7 +93,7 @@ export const DataGaps = ({
         ) : null}
         {changelogError ? (
           <li>
-            <b>The run log could not be loaded.</b> The NEW marks and the “Changed in 24h” figure
+            <b>The run log could not be loaded.</b> The NEW marks and the “Changes in 24h” figure
             have nothing to show until it is.
           </li>
         ) : null}
@@ -125,7 +148,7 @@ export const DashboardPage = ({
   const groups = useMemo(() => (index ? matrixGroups(rows, query) : []), [index, rows, query])
   const shown = groups.reduce((total, group) => total + group.rows.length, 0)
   const chips = filterChips(query)
-  const changedToday = rows.filter((row) => changedWithinDay(row, now).length > 0)
+  const changesToday = rows.reduce((total, row) => total + changedWithinDay(row, now).length, 0)
   const popRow = pop ? rows.find((row) => row.protocol.id === pop.protocolId) : undefined
   const noIncidentsTitle = metrics.error
     ? 'DefiLlama’s incident list could not be loaded'
@@ -215,20 +238,31 @@ export const DashboardPage = ({
             </p>
           ) : null}
         </div>
-        <dl className="ph-stats">
-          <div>
-            <dt>DeFi protocols</dt>
-            <dd>{groupRows(rows).length}</dd>
-          </div>
-          <div>
-            <dt>Risk feeds</dt>
-            <dd>{feeds.length}</dd>
-          </div>
-          <div>
-            <dt>Changed in 24h</dt>
-            <dd>{index && changelog.data ? changedToday.length : '—'}</dd>
-          </div>
-        </dl>
+        <div className="page-head-aside">
+          <FeedPromo />
+          <dl className="ph-stats">
+            <div>
+              <dt>DeFi protocols</dt>
+              <dd>{groupRows(rows).length}</dd>
+            </div>
+            <div>
+              <dt>Risk feeds</dt>
+              <dd>{feeds.length}</dd>
+            </div>
+            <div>
+              <dt>Changes in 24h</dt>
+              <dd>
+                {index && changelog.data ? (
+                  <Link className="ph-stat-link" to="/changelog">
+                    {changesToday}
+                  </Link>
+                ) : (
+                  '—'
+                )}
+              </dd>
+            </div>
+          </dl>
+        </div>
       </div>
 
       <div className="panel">
@@ -345,19 +379,10 @@ export const DashboardPage = ({
           <table className="grid">
             <caption className="sr-only">
               {index
-                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, ${
-                    view === 'columns'
-                      ? 'one column per risk feed, coloured on one scale,'
-                      : 'one Risk feeds column for each feed that publishes something, coloured on that feed’s own scale,'
-                  } and incidents recorded by DefiLlama.`
+                ? `${shown} protocol versions: size, the governance timelock and the bodies that decide as read on-chain, one Risk feeds column for each feed that publishes something, coloured on that feed’s own scale, and incidents recorded by DefiLlama.`
                 : 'The table is empty: the dataset is not loaded.'}
             </caption>
-            <MatrixHead
-              query={query}
-              onSort={(sort) => setQuery({ ...query, sort })}
-              show={show}
-              view={view}
-            />
+            <MatrixHead query={query} onSort={(sort) => setQuery({ ...query, sort })} show={show} />
             <tbody>
               {groups.map((group) =>
                 group.rows.length === 1 && group.rows[0] ? (
@@ -369,7 +394,7 @@ export const DashboardPage = ({
                   />
                 ) : (
                   <Fragment key={group.key}>
-                    <GroupRow group={group} show={show} view={view} />
+                    <GroupRow group={group} show={show} />
                     {group.rows.map((row) => (
                       <VersionRow key={row.protocol.id} row={row} nested {...rowProps} />
                     ))}
@@ -384,7 +409,6 @@ export const DashboardPage = ({
           query={query}
           onSort={(sort) => setQuery({ ...query, sort })}
           show={show}
-          view={view}
         />
 
         {!index ? (

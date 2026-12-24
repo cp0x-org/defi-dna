@@ -35,6 +35,39 @@
 .page-head p strong {
   color: var(--ink);
 }
+.page-head-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.feed-promo {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.feed-promo-mark {
+  display: block;
+  border-radius: 6px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.feed-promo-mark:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.page-head .feed-promo .source-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  padding: 2px;
+}
 .ph-stats {
   display: flex;
   flex-shrink: 0;
@@ -53,6 +86,15 @@
 }
 .ph-stats dd {
   font: 600 18px/1.4 var(--mono);
+}
+.ph-stats .ph-stat-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.ph-stats .ph-stat-link:hover {
+  color: var(--accent);
 }
 
 .panel {
@@ -764,6 +806,13 @@ button.hit:hover {
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
+  }
+  .page-head-aside {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .feed-promo {
+    display: none;
   }
   .ph-stats > div:first-child {
     padding-left: 0;

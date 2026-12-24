@@ -43,17 +43,17 @@ describe('readHiddenColumns', () => {
 describe('readAssessmentView', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('keeps per-feed columns until a layout is chosen', () => {
+  it('keeps bars until a layout is chosen', () => {
     browser({})
-    expect(readAssessmentView()).toBe('columns')
+    expect(readAssessmentView()).toBe('bars')
   })
 
   it('keeps a saved layout and drops one this page no longer draws', () => {
     const stored: Record<string, string> = {}
     browser(stored)
-    writeAssessmentView('bars')
+    writeAssessmentView('ring')
+    expect(readAssessmentView()).toBe('ring')
+    stored['defi-dna-assessment-view'] = 'columns'
     expect(readAssessmentView()).toBe('bars')
-    stored['defi-dna-assessment-view'] = 'rings'
-    expect(readAssessmentView()).toBe('columns')
   })
 })

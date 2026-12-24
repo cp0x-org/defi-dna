@@ -98,11 +98,13 @@ describe('the dashboard with the dataset', () => {
       />,
     )
     expect(html).toContain('Curve')
-    // A feed that rates individual vaults is marked partial next to its own reading.
-    const partial = first?.assesses === 'vault' ? 'Partial · ' : ''
-    expect(first && html).toContain(`aria-label="${first?.name}: ${partial}Data available"`)
+    expect(html).toContain('assess-bars')
+    // Combined layouts only draw feeds with something to show; the scope word
+    // is from the feed's assesses field, not a coverage mark of ours.
+    const scope = first?.assesses === 'vault' ? 'vaults · ' : ''
+    expect(first && html).toContain(`aria-label="${first?.name}: ${scope}Data available"`)
     for (const feed of feeds.slice(1)) {
-      expect(html).toContain(`aria-label="${feed.name}: No data"`)
+      expect(html).not.toContain(`aria-label="${feed.name}:`)
     }
     expect(html).not.toContain('Loading the latest collected data')
   })
