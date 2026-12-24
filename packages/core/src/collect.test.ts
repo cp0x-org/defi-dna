@@ -248,6 +248,7 @@ describe('bundle', () => {
     expect((await fs.readdir(web)).sort()).toEqual([
       'changelog.json',
       'index.json',
+      'llms-full.txt',
       'manifest.json',
       'metrics.json',
       'objects',

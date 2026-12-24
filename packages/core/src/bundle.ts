@@ -4,6 +4,7 @@ import { digest, manifestFor } from './release.ts'
 import path from 'node:path'
 import { readSnapshot, storedNames } from './snapshot.ts'
 import { asJson, installSnapshot, recordFile, obsoleteRecords } from './install.ts'
+import { llmsFull } from './llms.ts'
 import { dataPaths, loadRegistry, paths, type Registry } from './registry.ts'
 import { readStatus } from './status.ts'
 import type {
@@ -64,6 +65,7 @@ export const briefOf = (data: FeedData | undefined): FeedBrief | null => {
  * what it published, for the hover tip. The quote is the feed's own words under
  * its own feed id; nothing is combined into a score, and nothing
  * hand-maintained is copied in — names and grouping stay in registry/protocols.json.
+ * It also writes llms-full.txt, the same readings as plain text for AI assistants.
  */
 export async function bundle(
   options: BundleOptions = {},
@@ -123,6 +125,15 @@ export async function bundle(
     { file: outputIndex, body: json },
     { file: path.join(webDir, 'metrics.json'), body: asJson(metrics) },
     { file: path.join(webDir, 'changelog.json'), body: changelog },
+    {
+      file: path.join(webDir, 'llms-full.txt'),
+      body: llmsFull({
+        feeds,
+        protocols: registry.protocols,
+        records,
+        generatedAt: index.generatedAt,
+      }),
+    },
   )
   // Hash the exact exported bytes. Only the manifest changes location in place.
   const files: Record<string, string> = {}

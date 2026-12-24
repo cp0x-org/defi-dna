@@ -93,7 +93,8 @@ jobs:
           mkdir -p data-repo/objects
           cp -a apps/web/public/data/objects/. data-repo/objects/
           cp apps/web/public/data/manifest.json data-repo/manifest.json
-          git -C data-repo add -A -- index.json metrics.json status.json changelog.json protocols manifest.json objects
+          cp apps/web/public/data/llms-full.txt data-repo/llms-full.txt
+          git -C data-repo add -A -- index.json metrics.json status.json changelog.json protocols manifest.json objects llms-full.txt
           if git -C data-repo diff --cached --quiet; then
             echo "No data changes"
             exit 0
