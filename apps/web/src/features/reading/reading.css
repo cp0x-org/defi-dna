@@ -166,6 +166,9 @@ h2.section-heading,
 .directory-actions .text-link {
   font-size: 14px;
 }
+.directory-actions > :first-child {
+  margin-right: auto;
+}
 .contribute-panel {
   display: flex;
   flex-wrap: wrap;
